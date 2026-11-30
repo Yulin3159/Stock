@@ -8,7 +8,9 @@
 步驟：
 1. TWSE / TPEx openapi 的當日全市場收盤價，寫進 data/prices/<id>.csv.gz（一次兩個請求就涵蓋上市櫃全部）。
 2. 持股 + 各類排行前 100 名用 Yahoo Finance 近 3 個月日線覆蓋（含興櫃、盤後最新價），並補上新的除權息事件。
-3. 持股近 3 天新聞（Google News RSS，抓不到時用 FinMind TaiwanStockNews）、上市櫃重大訊息、加權指數，寫進 --news-out。
+3. 全部公司最新月營收與今年累計 EPS → output/dashboard/company.csv。
+   持股近 3 天新聞（Google News RSS，抓不到時用 FinMind TaiwanStockNews）、近 30 天法說會新聞、
+   上市櫃重大訊息（標記法說會）、加權指數，寫進 --news-out。
 4. （--dividends）持股重新抓 FinMind 配息公告（含新公告的發放日）。
 5. 重跑 analyze_dividends.py 與 export_dashboard.py。
 """
@@ -116,12 +118,12 @@ def finmind(dataset: str, sid: str, start: str):
     return j
 
 
-def google_news(query: str):
-    """Google News RSS（近 3 天）。偶爾回 503，退避重試；失敗回 None。"""
+def google_news(query: str, days: int = 3):
+    """Google News RSS（近 days 天）。偶爾回 503，退避重試；失敗回 None。"""
     import email.utils
     import urllib.parse
     import xml.etree.ElementTree as ET
-    url = ("https://news.google.com/rss/search?q=" + urllib.parse.quote(f"{query} when:3d")
+    url = ("https://news.google.com/rss/search?q=" + urllib.parse.quote(f"{query} when:{days}d")
            + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant")
     for wait in (4, 10, 20, 40):
         time.sleep(wait)
@@ -141,6 +143,47 @@ def google_news(query: str):
         except Exception:  # noqa: BLE001
             continue
     return None
+
+
+CONF_WORDS = ("法人說明會", "法說會", "投資人說明會", "業績說明會", "說明會")
+
+
+def company_fin() -> pd.DataFrame:
+    """上市 / 上櫃 / 興櫃最新月營收（千元）與今年累計 EPS（openapi，一次抓全部）。"""
+    rev, eps = {}, {}
+    for u in ["https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+              "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+              "https://www.tpex.org.tw/openapi/v1/t187ap05_R"]:
+        try:
+            for r in requests.get(u, timeout=60).json():
+                ym = str(r.get("資料年月", ""))
+                if len(ym) < 4:
+                    continue
+                rev[r["公司代號"]] = {
+                    "rev_month": f"{int(ym[:-2]) + 1911}-{ym[-2:]}", "rev": num(r.get("營業收入-當月營收")),
+                    "rev_mom": num(r.get("營業收入-上月比較增減(%)")), "rev_yoy": num(r.get("營業收入-去年同月增減(%)")),
+                    "rev_cum": num(r.get("累計營業收入-當月累計營收")), "rev_cum_yoy": num(r.get("累計營業收入-前期比較增減(%)")),
+                    "rev_note": (r.get("備註") or "").strip(" -"),
+                }
+        except Exception as e:  # noqa: BLE001
+            print("月營收失敗：", u, repr(e)[:150])
+    for kind in ["ci", "fh", "basi", "bd", "ins", "mim"]:
+        for u in [f"https://openapi.twse.com.tw/v1/opendata/t187ap06_L_{kind}",
+                  f"https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_{kind}",
+                  f"https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_U_{kind}"]:
+            try:
+                for r in requests.get(u, timeout=60).json():
+                    sid = r.get("公司代號") or r.get("SecuritiesCompanyCode")
+                    e = num(r.get("基本每股盈餘（元）"))
+                    if not sid or e is None:
+                        continue
+                    y, q = r.get("年度") or r.get("Year"), r.get("季別") or r.get("Season")
+                    eps[sid] = {"eps_cum": e, "eps_period": f"{int(y) + 1911} 年前 {q} 季" if y and q else ""}
+            except Exception as e:  # noqa: BLE001
+                print("損益表失敗：", u, repr(e)[:150])
+    ids = sorted(set(rev) | set(eps))
+    df = pd.DataFrame([{"id": i, **rev.get(i, {}), **eps.get(i, {})} for i in ids])
+    return df
 
 
 def main():
@@ -194,6 +237,12 @@ def main():
     log["last_date"] = log.stock_id.map(last).fillna(log["last_date"])
     log.to_csv(DATA / "fetch_log.csv", index=False)
 
+    # 2.5) 月營收與 EPS（全部公司，供儀表板「公司動態」）
+    fin = company_fin()
+    if len(fin):
+        fin.to_csv(ROOT / "output" / "dashboard" / "company.csv", index=False)
+    print(f"月營收 / EPS：{len(fin)} 家", flush=True)
+
     # 3) 新聞、重大訊息、加權指數
     if a.news_out:
         names = dict(zip(stocks.stock_id, stocks.stock_name))
@@ -233,9 +282,18 @@ def main():
                     if r.get(code_k) in mine:
                         material.append({"stock": r[code_k], "name": r.get(name_k), "date": roc(r["發言日期"]),
                                          "title": (r.get(subj_k) or r.get("主旨") or "").replace("\r\n", ""),
-                                         "detail": (r.get("說明") or "")[:600]})
+                                         "detail": (r.get("說明") or "")[:1200]})
+                        material[-1]["conference"] = any(w in material[-1]["title"] for w in CONF_WORDS)
             except Exception as e:  # noqa: BLE001
                 print("重大訊息失敗：", repr(e)[:200])
+        # 法說會相關新聞（近 30 天，只查個股）
+        conf_news = []
+        for sid in mine:
+            if sid.startswith("00"):
+                continue
+            for r in google_news(f"{names.get(sid, sid).rstrip('*')} 法說會", days=30) or []:
+                conf_news.append({"stock": sid, "name": names.get(sid, ""), **r})
+        fin_mine = {r["id"]: {k: v for k, v in r.items() if pd.notna(v)} for r in fin.to_dict("records") if r["id"] in mine} if len(fin) else {}
         index = None
         res, st = fetch_one("TAIEX", "^TWII", "1mo", session)
         if res:
@@ -247,8 +305,9 @@ def main():
         Path(a.news_out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.news_out).write_text(json.dumps({"generated_at": now.isoformat(timespec="minutes"), "index": index,
                                                 "news": sorted(news, key=lambda x: x["date"] or "", reverse=True),
-                                                "material": material}, ensure_ascii=False, indent=1))
-        print(f"新聞 {len(news)} 則、重大訊息 {len(material)} 則 → {a.news_out}", flush=True)
+                                                "material": material, "conference_news": conf_news,
+                                                "company": fin_mine}, ensure_ascii=False, indent=1, default=str))
+        print(f"新聞 {len(news)} 則、重大訊息 {len(material)} 則、法說會新聞 {len(conf_news)} 則 → {a.news_out}", flush=True)
 
     # 4) 持股的 FinMind 配息公告（免費額度很緊，排在新聞之後；只在 --dividends 時抓）
     if a.dividends:
