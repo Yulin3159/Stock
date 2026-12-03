@@ -138,6 +138,15 @@
   .ty-score i { display: inline-block; height: 6px; width: 50px; background: var(--color-bg); border-radius: 3px; overflow: hidden; position: relative; }
   .ty-score i b { position: absolute; inset: 0 auto 0 0; background: var(--color-fg); opacity: .7; }
   .ty-chip.mine { color: var(--color-fg); border-color: currentColor; font-weight: var(--cds-font-weight-medium); }
+  .ty-sim-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-sm); }
+  .ty-sim-kpis > div { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 10px 12px; background: var(--color-bg); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ty-sim-kpis span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ty-sim-kpis b { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+  .ty-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; padding-top: 18px; }
+  .ty-months .m { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; }
+  .ty-months .m i { display: block; width: 70%; max-width: 34px; background: var(--color-fg); opacity: .7; border-radius: 3px 3px 0 0; min-height: 1px; }
+  .ty-months .m small { font-size: 10px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; max-width: 100%; }
+  .ty-months .m span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 </style>
 
 <div class="ty">
@@ -558,6 +567,54 @@
       <label class="ty-etf-amt">試算投入金額（元）<input type="number" id="ty-etf-amount" min="10000" step="10000" value="1000000" inputmode="numeric"></label>
     </div>
 
+    <section class="ty-card" id="etf-sim">
+      <div class="ty-table-head">
+        <h2>配息試算表</h2>
+        <span class="ty-count" data-draw="sim-count">—</span>
+      </div>
+      <form class="ty-form" id="ty-sim-form" autocomplete="off">
+        <datalist id="ty-etf-list" data-draw="etf-options" data-source="etf_eval"></datalist>
+        <label class="ty-field">ETF 代號或名稱<input id="ty-sim-code" class="wide" list="ty-etf-list" required placeholder="例如 00919"></label>
+        <label class="ty-field">投入金額（元）<input id="ty-sim-amount" type="number" min="1000" step="1000" required placeholder="100000"></label>
+        <button type="submit" class="ty-btn">加入 / 更新</button>
+        <span class="ty-formmsg" role="status" data-draw="sim-msg"></span>
+      </form>
+      <p class="ty-hint">輸入每檔 ETF 打算投入的金額（同一檔再輸入一次會更新金額）。也可以在下方評比表按「加入試算」。股數 = 金額 ÷（現價 × 1.001425 手續費）取整數；每年預估配息照預估殖利率計算，近一年實領照過去 12 個月實際配息；每月分布依去年除息月份推估，實際入帳通常晚 3～4 週。單筆配息達 2 萬元會扣 2.11% 二代健保。試算內容只存在你自己的帳號。</p>
+      <div class="ty-sim-kpis">
+        <div><span>總投入（實際花費）</span><b class="ty-money" data-draw="sim-k-cost" data-source="sim_total" data-field="cost" data-row="0">—</b></div>
+        <div><span>每年預估配息</span><b class="ty-money" data-draw="sim-k-year" data-source="sim_total" data-field="cash_year" data-row="0">—</b></div>
+        <div><span>平均每月</span><b class="ty-money" data-draw="sim-k-month" data-source="sim_total" data-field="per_month" data-row="0">—</b></div>
+        <div><span>整體預估殖利率</span><b data-draw="sim-k-yield" data-source="sim_total" data-field="yield" data-row="0">—</b></div>
+        <div><span>近一年實領（同股數）</span><b class="ty-money" data-draw="sim-k-ttm" data-source="sim_total" data-field="cash_ttm" data-row="0">—</b></div>
+        <div><span>二代健保預估</span><b class="ty-money" data-draw="sim-k-nhi" data-source="sim_total" data-field="nhi" data-row="0">—</b></div>
+      </div>
+      <h3>每月預估配息（依除息月份）</h3>
+      <div class="ty-months ty-money" data-draw="sim-months" data-source="sim_month"></div>
+      <div class="ty-table-wrap">
+        <table class="ty-table" data-source="sim_rows" data-row-key="id">
+          <thead>
+            <tr>
+              <th data-field="id">代號</th>
+              <th data-field="name">名稱</th>
+              <th data-field="close" class="num">現價（元）</th>
+              <th data-field="amount" class="num">投入金額</th>
+              <th data-field="shares" class="num">可買股數</th>
+              <th data-field="cost" class="num">實際花費</th>
+              <th data-field="freq" class="num">配息頻率</th>
+              <th data-field="per_pay" class="num">每次約領</th>
+              <th data-field="exp_yield" class="num">預估殖利率</th>
+              <th data-field="cash_year" class="num">每年預估配息</th>
+              <th data-field="cash_ttm" class="num">近一年實領</th>
+              <th data-field="months">除息月份</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody data-draw="sim-body"></tbody>
+        </table>
+      </div>
+      <p class="ty-formmsg" id="ty-sim-del-msg" hidden>刪除沒有成功，請再試一次。</p>
+    </section>
+
     <section class="ty-card" id="etf-picks">
       <h2>綜合評比前 5 名</h2>
       <p class="ty-hint">「每年約領」= 試算金額在最新收盤價買進後，照預估殖利率一年拿到的現金（未扣二代健保與稅）。「近一年實領」照過去 12 個月實際配息計算。</p>
@@ -577,6 +634,7 @@
               <th data-field="rank_cat" class="num"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="rank_cat">名次</button></th>
               <th data-field="id">代號</th>
               <th data-field="name">名稱</th>
+              <th data-field="close" class="num">現價（元）</th>
               <th data-field="score" class="num"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="score">綜合分數</button></th>
               <th data-field="freq" class="num"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="freq">配息頻率</button></th>
               <th data-field="ttm_div" class="num">近一年每股配息（元）</th>
@@ -589,6 +647,7 @@
               <th data-field="price_1y" class="num">近一年股價</th>
               <th data-field="lots" class="num"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="lots">日均量（張）</button></th>
               <th data-field="note">提醒</th>
+              <th></th>
             </tr>
           </thead>
           <tbody data-draw="etf-body"></tbody>
@@ -958,6 +1017,56 @@ dash.calc('etf_view', {
       lots: n(r.lots), score: n(r.score), rank_cat: n(r.rank_cat), last_ex: r.last_ex || '', last_amt: n(r.last_amt), note: r.note || '', asof: r.asof || '',
       s_exp_yield: n(r.s_exp_yield), s_stability: n(r.s_stability), s_tr_ann: n(r.s_tr_ann), s_freq: n(r.s_freq), s_lots: n(r.s_lots),
     }));
+  },
+});
+
+dash.calc('sim_rows', {
+  inputs: ['etfsim', 'etf_eval'],
+  title: '配息試算明細',
+  description: '每檔：股數 = floor(投入金額 ÷（現價 × 1.001425）)；實際花費 = 股數 × 現價 × 1.001425；每年預估配息 = 股數 × 現價 × 預估殖利率；近一年實領 = 股數 × 近 12 個月每股配息；每次約領 = 每年預估配息 ÷ 配息次數；除息月份取近 12 個月的除息月。',
+  fn: (sim, etf) => {
+    const byId = new Map(etf.map((r) => [String(r.id), r]));
+    return sim.map((x) => {
+      const code = String(x.stock || x.id), amount = +x.amount || 0, r = byId.get(code);
+      if (!r) return { id: code, name: '不在評比清單', amount, found: false, shares: 0, cost: 0, cash_year: 0, cash_ttm: 0, events: [] };
+      const close = +r.close, shares = Math.floor(amount / (close * 1.001425));
+      const ey = +r.exp_yield || 0, ttm = +r.ttm_div || 0, freq = +r.freq || 0;
+      const perShareYear = close * ey / 100, factor = ttm ? perShareYear / ttm : 0;
+      const events = String(r.ttm_events || '').split(';').filter(Boolean).map((e) => { const [m, a] = e.split(':'); return { month: +m, cash: shares * (+a) * factor }; });
+      const cash_year = Math.round(shares * perShareYear);
+      return {
+        id: code, name: r.name, category: r.category, found: true, close, amount, shares, cost: Math.round(shares * close * 1.001425),
+        freq, exp_yield: ey, ttm_yield: +r.ttm_yield || 0, cash_year, cash_ttm: Math.round(shares * ttm),
+        per_pay: freq ? Math.round(cash_year / freq) : 0,
+        months: [...new Set(events.map((e) => e.month))].sort((a, b) => a - b),
+        events, nhi: Math.round(events.reduce((s, e) => s + (e.cash >= 20000 ? e.cash * 0.0211 : 0), 0)),
+      };
+    }).sort((a, b) => b.cash_year - a.cash_year);
+  },
+});
+
+dash.calc('sim_total', {
+  inputs: ['sim_rows'],
+  title: '配息試算合計',
+  description: '總投入 = 各檔實際花費合計；每年預估配息、近一年實領、二代健保為各檔合計；平均每月 = 每年預估配息 ÷ 12；整體預估殖利率 = 每年預估配息 ÷ 總投入。',
+  fn: (rows) => {
+    const cost = rows.reduce((s, r) => s + r.cost, 0), y = rows.reduce((s, r) => s + r.cash_year, 0);
+    return [{
+      count: rows.length, cost, cash_year: y, per_month: Math.round(y / 12),
+      yield: cost ? Math.round(y / cost * 10000) / 100 : 0,
+      cash_ttm: rows.reduce((s, r) => s + r.cash_ttm, 0), nhi: rows.reduce((s, r) => s + (r.nhi || 0), 0),
+    }];
+  },
+});
+
+dash.calc('sim_month', {
+  inputs: ['sim_rows'],
+  title: '每月預估配息',
+  description: '把各檔每次配息（依近 12 個月的除息月份，金額按預估殖利率等比例調整）加總到 1～12 月。',
+  fn: (rows) => {
+    const m = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, cash: 0 }));
+    rows.forEach((r) => (r.events || []).forEach((e) => { if (e.month >= 1 && e.month <= 12) m[e.month - 1].cash += e.cash; }));
+    return m.map((x) => ({ month: x.month, cash: Math.round(x.cash) }));
   },
 });
 </script>
@@ -1734,11 +1843,12 @@ dash.calc('etf_view', {
       const c = mk('div', 'ty-pick');
       const hd = mk('div', 'sm', `第 ${i + 1} 名 · 綜合 ${d.score?.toFixed(1)} 分`);
       const nm = mk('div', 'nm', `${d.id} ${d.name}`);
+      const px = mk('div', 'sm', `現價 ${TY.fmtPx(d.close)} 元`);
       if (d.mine) { nm.append(' '); nm.append(mk('span', 'ty-chip mine', '持有')); }
       const big = mk('div', 'big ty-money', `每年約領 ${TY.fmtInt(d.cash_year)} 元`);
       const ttm = mk('div', 'sm ty-money', `近一年實領約 ${TY.fmtInt(d.cash_ttm)} 元（${TY.fmtInt(d.shares)} 股）`);
       const sm = mk('div', 'sm', `預估殖利率 ${TY.pct(d.exp_yield)}（近一年 ${TY.pct(d.ttm_yield)}、${d.yield_years} 年平均 ${TY.pct(d.avg_yield)}）· ${freqShort(d.freq)} · 含息年化 ${d.tr_ann == null ? '—' : d.tr_ann.toFixed(1) + '%'}`);
-      c.append(hd, nm, big, ttm, sm);
+      c.append(hd, nm, px, big, ttm, sm);
       if (d.note) c.append(mk('div', 'sm', '⚠ ' + d.note));
       return c;
     }));
@@ -1746,7 +1856,7 @@ dash.calc('etf_view', {
   dash.draw('etf-body', (tb) => {
     const r = etfRows();
     const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; return c; };
-    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 15; tr.append(c); tb.replaceChildren(tr); };
+    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 17; tr.append(c); tb.replaceChildren(tr); };
     if (r.status === 'error') return empty('資料載入失敗');
     if (r.status !== 'ok') return empty('載入中…');
     if (!r.data.length) return empty('這個類別沒有符合條件的 ETF。');
@@ -1762,11 +1872,124 @@ dash.calc('etf_view', {
       w.append(bar, (d.score ?? 0).toFixed(1));
       sc.append(w);
       sc.title = `預估殖利率 ${d.s_exp_yield}、穩定度 ${d.s_stability}、含息報酬 ${d.s_tr_ann}、配息次數 ${d.s_freq}、流動性 ${d.s_lots}（同類別百分位）`;
-      tr.append(td(d.rank_cat ?? '—', 'num'), td(d.id), nm, sc, td(freqName(d.freq), 'num'), td(TY.div(d.ttm_div), 'num'),
+      const addc = td('');
+      const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'ty-btn ghost'; ab.textContent = '加入試算';
+      ab.setAttribute('aria-label', `把 ${d.id} 加入配息試算表`);
+      ab.addEventListener('click', (ev) => { ev.stopPropagation(); simPrefill(d.id); });
+      addc.append(ab);
+      tr.append(td(d.rank_cat ?? '—', 'num'), td(d.id), nm, td(TY.fmtPx(d.close), 'num'), sc, td(freqName(d.freq), 'num'), td(TY.div(d.ttm_div), 'num'),
         pc(d.ttm_yield), td(d.avg_yield == null ? '—' : `${d.avg_yield.toFixed(2)}%（${d.yield_years} 年）`, 'num'), pc(d.min_yield), pc(d.exp_yield),
-        td(TY.fmtInt(d.cash_year), 'num ty-money'), pc(d.tr_ann, true), pc(d.price_1y, true), td(TY.fmtInt(d.lots), 'num'), td(d.note || '—', 'ty-wrap'));
+        td(TY.fmtInt(d.cash_year), 'num ty-money'), pc(d.tr_ann, true), pc(d.price_1y, true), td(TY.fmtInt(d.lots), 'num'), td(d.note || '—', 'ty-wrap'), addc);
       return tr;
     }));
+  });
+
+
+  // ---------- 配息試算表 ----------
+  function simPrefill(code) {
+    document.querySelectorAll('#ty-sim-code').forEach((c) => { c.value = code; });
+    const card = document.getElementById('etf-sim');
+    if (card && card._fold) card._fold(false);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('#ty-sim-amount').forEach((a) => a.focus({ preventScroll: true }));
+  }
+  dash.draw('etf-options', (el) => {
+    const r = dash.data('etf_eval');
+    if (r.status !== 'ok') { el.replaceChildren(); return; }
+    el.replaceChildren(...r.data.map((x) => { const o = document.createElement('option'); o.value = x.id; o.label = x.name; o.textContent = x.name; return o; }));
+  });
+  dash.draw('sim-msg', (el) => { el.textContent = TY.st.simMsg || ''; el.classList.toggle('ok', !!TY.st.simOk); });
+  document.querySelectorAll('#ty-sim-form').forEach((form) => form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const c = form.querySelector('#ty-sim-code'), a = form.querySelector('#ty-sim-amount');
+    const raw = (c ? c.value : '').trim(), amount = Math.round(Number(a ? a.value : 0));
+    const e = dash.data('etf_eval');
+    let code = raw.split(/\s+/)[0];
+    if (e.status === 'ok' && !e.data.some((x) => String(x.id) === code)) {
+      const hit = e.data.find((x) => x.name === raw) || e.data.find((x) => x.name.includes(raw));
+      if (hit) code = String(hit.id);
+    }
+    TY.st.simOk = false;
+    if (e.status === 'ok' && !e.data.some((x) => String(x.id) === code)) TY.st.simMsg = '這檔不在評比清單（可能上市未滿 1 年、成交量太小或是槓桿 / 反向型）。';
+    else if (!(amount >= 1000)) TY.st.simMsg = '金額至少 1,000 元。';
+    else {
+      try {
+        const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+        await db.doc(`data/users/${await user.id()}/portfolio/etfsim/${code}`).set({ stock: code, amount });
+        TY.st.simMsg = `已儲存 ${code}：${amount.toLocaleString()} 元。`;
+        TY.st.simOk = true;
+        [c, a].forEach((x) => { if (x) x.value = ''; });
+      } catch (err) { TY.st.simMsg = '沒有儲存成功，請再試一次。'; }
+    }
+    dash.draw('sim-msg');
+  }));
+  dash.draw('sim-count', (el) => { const r = dash.data('sim_rows'); el.textContent = r.status === 'ok' ? `${r.data.length} 檔` : '—'; });
+  const simK = (field, fmt) => (el) => {
+    const r = dash.data('sim_total');
+    el.textContent = r.status === 'ok' && r.data.length && r.data[0].count ? fmt(r.data[0][field]) : '—';
+  };
+  dash.draw('sim-k-cost', simK('cost', (v) => `${TY.fmtInt(v)} 元`));
+  dash.draw('sim-k-year', simK('cash_year', (v) => `${TY.fmtInt(v)} 元`));
+  dash.draw('sim-k-month', simK('per_month', (v) => `${TY.fmtInt(v)} 元`));
+  dash.draw('sim-k-yield', simK('yield', (v) => TY.pct(v)));
+  dash.draw('sim-k-ttm', simK('cash_ttm', (v) => `${TY.fmtInt(v)} 元`));
+  dash.draw('sim-k-nhi', simK('nhi', (v) => `${TY.fmtInt(v)} 元`));
+  dash.draw('sim-months', (el) => {
+    const r = dash.data('sim_month');
+    if (r.status !== 'ok') { el.textContent = r.status === 'error' ? '資料載入失敗' : '載入中…'; return; }
+    const max = Math.max(...r.data.map((x) => x.cash), 0);
+    if (!max) { el.textContent = '加入 ETF 後，這裡會顯示每個月大約領多少。'; return; }
+    el.replaceChildren(...r.data.map((x) => {
+      const m = document.createElement('div'); m.className = 'm';
+      m.title = `${x.month} 月除息約 ${TY.fmtInt(x.cash)} 元`;
+      const v = document.createElement('small'); v.textContent = x.cash ? (x.cash >= 10000 ? `${(x.cash / 10000).toFixed(1)} 萬` : TY.fmtInt(x.cash)) : '';
+      const b = document.createElement('i'); b.style.height = `${Math.max(x.cash / max * 100, x.cash ? 2 : 0)}%`;
+      const l = document.createElement('span'); l.textContent = `${x.month}月`;
+      m.append(v, b, l);
+      return m;
+    }));
+  });
+  dash.draw('sim-body', (tb) => {
+    const r = dash.data('sim_rows');
+    const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; return c; };
+    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 13; tr.append(c); tb.replaceChildren(tr); };
+    if (r.status === 'error') return empty('資料載入失敗');
+    if (r.status !== 'ok') return empty(r.status === 'connect' || r.status === 'declined' ? '需要登入才能讀取你的試算' : '載入中…');
+    if (!r.data.length) return empty('還沒有試算項目。在上方輸入 ETF 代號和金額，或在評比表按「加入試算」。');
+    const rows = r.data.map((d) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(d.id);
+      const del = td('');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ty-btn ghost'; b.textContent = '刪除';
+      b.setAttribute('aria-label', `從試算表刪除 ${d.id}`);
+      b.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        let ok = true;
+        try {
+          const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+          await db.doc(`data/users/${await user.id()}/portfolio/etfsim/${d.id}`).delete();
+        } catch (e) { ok = false; }
+        document.querySelectorAll('#ty-sim-del-msg').forEach((p) => { p.hidden = ok; });
+      });
+      del.append(b);
+      if (!d.found) {
+        tr.append(td(d.id), td(d.name), td('—', 'num'), td(TY.fmtInt(d.amount), 'num ty-money'));
+        const c = td('這檔不在評比清單，無法試算。', 'ty-est'); c.colSpan = 8; tr.append(c, del);
+        return tr;
+      }
+      tr.append(td(d.id), td(d.name), td(TY.fmtPx(d.close), 'num'), td(TY.fmtInt(d.amount), 'num ty-money'), td(TY.fmtInt(d.shares), 'num ty-money'),
+        td(TY.fmtInt(d.cost), 'num ty-money'), td(freqShort(d.freq), 'num'), td(TY.fmtInt(d.per_pay), 'num ty-money'), td(TY.pct(d.exp_yield), 'num'),
+        td(TY.fmtInt(d.cash_year), 'num ty-money'), td(TY.fmtInt(d.cash_ttm), 'num ty-money'), td(d.months.map((m) => `${m}月`).join('、') || '—', 'ty-wrap'), del);
+      return tr;
+    });
+    const t = dash.data('sim_total');
+    if (t.status === 'ok' && t.data.length) {
+      const x = t.data[0], tr = document.createElement('tr'); tr.className = 'ty-total';
+      tr.append(td('合計'), td(''), td(''), td(TY.fmtInt(r.data.reduce((s, d) => s + d.amount, 0)), 'num ty-money'), td(''), td(TY.fmtInt(x.cost), 'num ty-money'),
+        td(''), td(''), td(TY.pct(x.yield), 'num'), td(TY.fmtInt(x.cash_year), 'num ty-money'), td(TY.fmtInt(x.cash_ttm), 'num ty-money'), td(''), td(''));
+      rows.push(tr);
+    }
+    tb.replaceChildren(...rows);
   });
 
   // ---------- 每個框框可收合 ----------

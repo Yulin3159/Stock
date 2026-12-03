@@ -14,6 +14,7 @@
 - price_1y：近 1 年價格變化（不含息）。殖利率高但價格持續下跌 = 賺股息賠價差
 - cash_per_1m：以 100 萬元在最新收盤價買進，照近 12 個月配息算每年拿到的現金
 - lots：近 1 年日均成交量（張）
+- ttm_events：近 12 個月每次除息「月份:每股金額」，以分號分隔
 
 - exp_yield：預估殖利率 = (現價殖利率 + 平均殖利率) ÷ 2；有 2 年以上紀錄時，現價殖利率最多採計平均的 1.3 倍，
   避免某一年配出大量資本利得而高估。exp_cash_1m = 100 萬元照預估殖利率一年拿到的現金
@@ -97,6 +98,10 @@ def evaluate() -> pd.DataFrame:
             "div_growth": round((win[0]["div"] / win[1]["div"] - 1) * 100, 1) if len(win) > 1 and win[1]["div"] > 0 else "",
             "last_ex": last["date"].iloc[0].strftime("%Y-%m-%d") if len(last) else "",
             "last_amt": round(float(last["cash_dividend"].iloc[0]), 4) if len(last) else "",
+            # 近 12 個月每次除息的「月份:每股金額」，供試算表推估每月入帳
+            "ttm_events": ";".join(f"{t.month}:{a:.4f}" for t, a in zip(
+                d[(d.date > end - pd.DateOffset(years=1)) & (d.date <= end)]["date"],
+                d[(d.date > end - pd.DateOffset(years=1)) & (d.date <= end)]["cash_dividend"])),
             "tr_1y": round((px["adjclose"].iloc[-1] / b1["adjclose"] - 1) * 100, 1),
             "tr_ann": round(tr_ann, 1), "tr_years": yrs,
             "price_1y": round((close / b1["close"] - 1) * 100, 1),
@@ -134,7 +139,7 @@ def evaluate() -> pd.DataFrame:
     df["rank_cat"] = df.groupby("category")["score"].rank(ascending=False, method="first").astype(int)
     keep = ["id", "name", "asof", "category", "market", "listed", "years", "close", "ttm_div", "freq", "ttm_yield", "avg_yield",
             "min_yield", "yield_years", "div_growth", "last_ex", "last_amt", "tr_1y", "tr_ann", "tr_years", "price_1y",
-            "cash_per_1m", "exp_yield", "exp_cash_1m", "lots", "score", "rank_cat", "s_exp_yield", "s_stability", "s_tr_ann", "s_freq", "s_lots", "note"]
+            "cash_per_1m", "exp_yield", "exp_cash_1m", "lots", "score", "rank_cat", "s_exp_yield", "s_stability", "s_tr_ann", "s_freq", "s_lots", "note", "ttm_events"]
     for c in [c for c in keep if c.startswith("s_")]:
         df[c] = df[c].round(0).astype(int)
     return df.sort_values(["category", "score"], ascending=[True, False])[keep]
