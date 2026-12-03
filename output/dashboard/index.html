@@ -107,6 +107,17 @@
   .ty-wbar .v { text-align: right; font-variant-numeric: tabular-nums; }
   .ty-range { display: inline-block; width: 70px; height: 6px; background: var(--color-bg); border-radius: 3px; position: relative; vertical-align: middle; margin-right: 6px; }
   .ty-range i { position: absolute; top: -3px; width: 3px; height: 12px; background: var(--color-fg); border-radius: 1px; }
+  .ty-co { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--cds-gap-md); }
+  .ty-co-card { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--color-bg); }
+  .ty-co-card h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); color: var(--color-fg); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .ty-co-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ty-co-stats div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ty-co-stats span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ty-co-stats b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .ty-co-sec { font-size: var(--cds-font-size-body); line-height: 1.55; margin: 0; }
+  .ty-co-sec .lb { display: block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ty-co-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--cds-font-size-caption); }
+  .ty-co-links a { color: var(--color-fg); text-underline-offset: 3px; }
 </style>
 
 <div class="ty">
@@ -327,6 +338,15 @@
       </div>
       <p class="ty-hint">從持股近 3 天的新聞與公司重大訊息中，挑出對你的部位影響最大的 10 則。排序考量：持股占比、消息對股價或配息的影響、時效。「偏多 / 偏空」是對該檔股價的初步判讀。</p>
       <ol class="ty-news" data-draw="an-news-list" data-source="news"></ol>
+    </section>
+
+    <section class="ty-card" id="an-company">
+      <div class="ty-table-head">
+        <h2>公司動態：法說會、營收與財報</h2>
+        <span class="ty-count" data-draw="an-co-count">—</span>
+      </div>
+      <p class="ty-hint">月營收與今年累計 EPS 來自證交所、櫃買中心公開資料（營收單位換算為億元）。法說會重點與近況由 Claude 依公司公告與新聞整理，每天更新。年報、財報與法說會簡報連到公開資訊觀測站，可直接下載官方檔案。ETF 沒有月營收與法說會，不列入。</p>
+      <div class="ty-co" data-draw="an-co-cards" data-source="an_company"></div>
     </section>
 
     <section class="ty-kpis" id="an-kpis">
@@ -795,6 +815,33 @@ dash.calc('an_total', {
       tsmc_weight: pct(val('2330') + (val('0050') + val('006208')) * 0.6),
       etf_weight: pct(etf), count: rows.length,
     }];
+  },
+});
+
+dash.calc('an_company', {
+  inputs: ['holdings', 'company_fin', 'company', 'forecast'],
+  title: '持股公司動態',
+  description: '目前持有的個股（不含 ETF）：最新月營收（千元換算億元）、月增率、年增率、今年累計年增率與今年累計 EPS，來自證交所 / 櫃買中心公開資料；法說會與近況為 Claude 整理的文字。依持股市值排序。',
+  fn: (holdings, fin, notes, forecast) => {
+    const f = new Map(fin.map((r) => [String(r.id), r]));
+    const nt = new Map(notes.map((r) => [String(r.stock || r.id), r]));
+    const fc = new Map(forecast.map((r) => [r.id, r]));
+    const n = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v);
+    return holdings.map((h) => {
+      const code = String(h.stock || h.id);
+      if (code.startsWith('00')) return null;
+      const lots = window.TYlots(h);
+      const shares = lots ? lots.reduce((s, x) => s + x.shares, 0) : (+h.shares || 0);
+      const r = f.get(code) || {}, t = nt.get(code) || {}, c = fc.get(code) || {};
+      return {
+        stock: code, name: c.name || t.name || code, value: Math.round(shares * (+c.close || 0)),
+        rev_month: r.rev_month || '', rev_e8: n(r.rev) == null ? null : Math.round(n(r.rev) / 1e3) / 100,
+        rev_mom: n(r.rev_mom), rev_yoy: n(r.rev_yoy), rev_cum_yoy: n(r.rev_cum_yoy), rev_note: r.rev_note || '',
+        eps_cum: n(r.eps_cum), eps_period: r.eps_period || '',
+        conf_date: t.conf_date || '', conf_title: t.conf_title || '', conf_summary: t.conf_summary || '', conf_link: t.conf_link || '',
+        note: t.note || '', note_updated: t.updated_at || '',
+      };
+    }).filter(Boolean).sort((a, b) => b.value - a.value);
   },
 });
 </script>
@@ -1479,6 +1526,53 @@ dash.calc('an_total', {
         td(d.recv_yield == null ? '—' : TY.pct(d.recv_yield), 'num'), td(d.avg_yield == null ? '—' : TY.pct(d.avg_yield), 'num'),
         td(d.notes || '—', 'ty-wrap'));
       return tr;
+    }));
+  });
+
+  dash.draw('an-co-count', (el) => { const r = dash.data('an_company'); el.textContent = r.status === 'ok' ? `${r.data.length} 家` : '—'; });
+  dash.draw('an-co-cards', (el) => {
+    const r = dash.data('an_company');
+    if (r.status === 'error') { el.textContent = '資料載入失敗'; return; }
+    if (r.status !== 'ok') { el.textContent = r.status === 'connect' || r.status === 'declined' ? '需要登入才能讀取你的持股' : '載入中…'; return; }
+    if (!r.data.length) { el.textContent = '目前沒有持有個股。'; return; }
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const sp = (v) => (v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`);
+    const tone = (b, v) => { if (v > 0) b.classList.add('ty-up'); else if (v < 0) b.classList.add('ty-down'); return b; };
+    const rocYear = String(+window.TY_TODAY.slice(0, 4) - 1912);
+    el.replaceChildren(...r.data.map((d) => {
+      const card = mk('article', 'ty-co-card');
+      const h = mk('h3'); h.append(`${d.stock} ${d.name}`);
+      card.append(h);
+      const stats = mk('div', 'ty-co-stats');
+      const stat = (label, val, v) => { const w = mk('div'); w.append(mk('span', '', label)); const b = mk('b', '', val); if (v !== undefined) tone(b, v); w.append(b); return w; };
+      const mon = d.rev_month ? `${+d.rev_month.slice(5)} 月營收` : '月營收';
+      stats.append(
+        stat(mon, d.rev_e8 == null ? '—' : `${d.rev_e8.toLocaleString('zh-TW', { maximumFractionDigits: 2 })} 億`),
+        stat('年增', sp(d.rev_yoy), d.rev_yoy),
+        stat('月增', sp(d.rev_mom), d.rev_mom),
+        stat('今年累計年增', sp(d.rev_cum_yoy), d.rev_cum_yoy),
+        stat(d.eps_period ? `EPS（${d.eps_period.replace(/^\d+ 年/, '')}）` : '今年累計 EPS', d.eps_cum == null ? '—' : `${d.eps_cum.toFixed(2)} 元`),
+      );
+      card.append(stats);
+      if (d.rev_note) { const p = mk('p', 'ty-co-sec'); p.append(mk('span', 'lb', '營收變動原因（公司說明）'), d.rev_note); card.append(p); }
+      const conf = mk('p', 'ty-co-sec');
+      conf.append(mk('span', 'lb', d.conf_date ? `法說會（${d.conf_date}）` : '法說會'));
+      if (d.conf_title || d.conf_summary) {
+        if (d.conf_title) { const b = mk('b', '', d.conf_title); b.style.fontWeight = 'var(--cds-font-weight-medium)'; conf.append(b, document.createElement('br')); }
+        if (d.conf_summary) conf.append(d.conf_summary);
+      } else conf.append(mk('span', 'ty-est', '近期沒有找到法說會資訊。'));
+      card.append(conf);
+      if (d.note) { const p = mk('p', 'ty-co-sec'); p.append(mk('span', 'lb', d.note_updated ? `近況（${d.note_updated}）` : '近況'), d.note); card.append(p); }
+      const links = mk('div', 'ty-co-links');
+      const a = (text, href) => { const x = mk('a', '', text); x.href = href; x.target = '_blank'; x.rel = 'noopener noreferrer'; return x; };
+      if (d.conf_link && /^https?:\/\//.test(d.conf_link)) links.append(a('法說會相關報導', d.conf_link));
+      links.append(
+        a('法說會簡報（觀測站）', 'https://mops.twse.com.tw/mops/#/web/t100sb02_1'),
+        a(`${rocYear} 年度年報`, `https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=${encodeURIComponent(d.stock)}&year=${rocYear}&mtype=F&`),
+        a('財務報告', `https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=${encodeURIComponent(d.stock)}&year=${+rocYear + 1}&mtype=A&`),
+      );
+      card.append(links);
+      return card;
     }));
   });
 })();
