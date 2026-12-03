@@ -12,7 +12,7 @@
    持股近 3 天新聞（Google News RSS，抓不到時用 FinMind TaiwanStockNews）、近 30 天法說會新聞、
    上市櫃重大訊息（標記法說會）、加權指數，寫進 --news-out。
 4. （--dividends）持股重新抓 FinMind 配息公告（含新公告的發放日）。
-5. 重跑 analyze_dividends.py 與 export_dashboard.py。
+5. 重跑 analyze_dividends.py、export_dashboard.py 與 etf_eval.py（ETF 配息評比）。
 """
 from __future__ import annotations
 
@@ -328,6 +328,7 @@ def main():
     if not a.skip_analysis:
         subprocess.run([sys.executable, "analyze_dividends.py"], cwd=src, check=True, stdout=subprocess.DEVNULL)
     subprocess.run([sys.executable, "export_dashboard.py"], cwd=src, check=True)
+    subprocess.run([sys.executable, "etf_eval.py"], cwd=src, check=True)
 
 
 if __name__ == "__main__":
