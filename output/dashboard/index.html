@@ -133,6 +133,8 @@
   .ty-pick { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); background: var(--color-bg); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .ty-pick .nm { font-weight: var(--cds-font-weight-medium); }
   .ty-pick .big { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+  .ty-grp-head { align-self: flex-start; font-weight: var(--cds-font-weight-medium); padding-inline: 0; }
+  .ty-grp-head[aria-pressed="true"] { color: var(--color-fg); text-decoration: underline; text-underline-offset: 4px; }
   .ty-pick .sm { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
   .ty-score { display: inline-flex; align-items: center; gap: 6px; }
   .ty-score i { display: inline-block; height: 6px; width: 50px; background: var(--color-bg); border-radius: 3px; overflow: hidden; position: relative; }
@@ -554,12 +556,19 @@
     </ul>
   </details>
   <section class="ty-panel" id="etf-tab" role="tabpanel" aria-labelledby="tab-etf" hidden>
-    <p class="ty-lede" lang="zh-TW">目標：同樣投入一筆錢，哪檔 ETF 每年發給你的現金最多、而且發得穩。綜合分數看的是<b>預估殖利率</b>、<b>配息穩定度</b>、<b>含息報酬</b>（避免賺股息賠價差）、<b>配息次數</b>與<b>流動性</b>。</p>
+    <p class="ty-lede" lang="zh-TW">目標：同樣投入一筆錢，哪檔 ETF 每年發給你的現金最多、而且發得穩。依<b>配息頻率</b>（月配 / 季配 / 半年配 / 年配）分組各自排名，綜合分數看的是<b>預估殖利率</b>、<b>配息穩定度</b>、<b>含息報酬</b>（避免賺股息賠價差）與<b>流動性</b>。</p>
     <p class="ty-sub">納入上市滿 1 年、日均量 50 張以上、近 12 個月有配息的 ETF，不含槓桿、反向、期貨型。股票型和債券型的風險與稅務不同，分開比較。資料截止 <span data-draw="etf-asof" data-source="etf_eval">—</span>，每天自動更新。</p>
 
     <div class="ty-controls">
+      <div class="ty-seg" role="group" aria-label="配息頻率">
+        <button type="button" class="ty-seg-btn ty-etf-freq" data-etffreq="月配" aria-pressed="false">月配</button>
+        <button type="button" class="ty-seg-btn ty-etf-freq" data-etffreq="季配" aria-pressed="true">季配</button>
+        <button type="button" class="ty-seg-btn ty-etf-freq" data-etffreq="半年配" aria-pressed="false">半年配</button>
+        <button type="button" class="ty-seg-btn ty-etf-freq" data-etffreq="年配" aria-pressed="false">年配</button>
+      </div>
       <div class="ty-seg" role="group" aria-label="ETF 類別">
-        <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="台股高股息" aria-pressed="true">台股高股息</button>
+        <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="全部" aria-pressed="true">全部類別</button>
+        <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="台股高股息" aria-pressed="false">台股高股息</button>
         <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="台股市值 / 主題" aria-pressed="false">台股市值 / 主題</button>
         <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="海外股票" aria-pressed="false">海外股票</button>
         <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="債券型" aria-pressed="false">債券型</button>
@@ -615,8 +624,14 @@
       <p class="ty-formmsg" id="ty-sim-del-msg" hidden>刪除沒有成功，請再試一次。</p>
     </section>
 
+    <section class="ty-card" id="etf-groups">
+      <h2>各配息頻率前 3 名</h2>
+      <p class="ty-hint">四種配息頻率分開排名，點標題可切換到該組的完整評比。類別篩選也會套用在這裡。</p>
+      <div class="ty-picks" data-draw="etf-groups" data-source="etf_view"></div>
+    </section>
+
     <section class="ty-card" id="etf-picks">
-      <h2>綜合評比前 5 名</h2>
+      <h2>綜合評比前 5 名 <span class="ty-count" data-draw="etf-picks-title">—</span></h2>
       <p class="ty-hint">「每年約領」= 試算金額在最新收盤價買進後，照預估殖利率一年拿到的現金（未扣二代健保與稅）。「近一年實領」照過去 12 個月實際配息計算。</p>
       <div class="ty-picks" data-draw="etf-picks" data-source="etf_view"></div>
     </section>
@@ -631,7 +646,7 @@
         <table class="ty-table" data-source="etf_view" data-row-key="id">
           <thead>
             <tr>
-              <th data-field="rank_cat" class="num"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="rank_cat">名次</button></th>
+              <th data-field="rank" class="num"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="rank">組內名次</button></th>
               <th data-field="id">代號</th>
               <th data-field="name">名稱</th>
               <th data-field="close" class="num">現價（元）</th>
@@ -661,13 +676,12 @@
         <div>
           <h3>綜合分數（0～100）</h3>
           <ul>
-            <li>預估殖利率 45%：拿到多少現金的核心。</li>
-            <li>配息穩定度 20%：最低 ÷ 平均殖利率（7 成）加上股利年增率（3 成）；上市未滿 2 年打 8 折。</li>
+            <li>預估殖利率 50%：拿到多少現金的核心。</li>
+            <li>配息穩定度 25%：最低 ÷ 平均殖利率（7 成）加上股利年增率（3 成）；上市未滿 2 年打 8 折。</li>
             <li>含息年化報酬 15%：殖利率高但淨值一直往下，等於拿自己的本金配息。</li>
-            <li>配息次數 10%：月配、季配現金流較平均，可以更早再投入。</li>
-            <li>流動性 10%：日均量越大，買賣價差越小。</li>
+            <li>流動性 10%：日均量 50 張以下不列入；50 張到 1000 張依對數逐步加分，1000 張以上拿滿分，不會因為量特別大一直加分。</li>
           </ul>
-          <p class="ty-hint">各項先在同類別內排百分位再加權，所以分數只適合同類別內比較。</p>
+          <p class="ty-hint">前三項在同一配息頻率組內排百分位再加權，所以分數適合同組比較。配息頻率改成分組、不再計分：同樣殖利率下，月配和年配一年拿到的現金一樣多。分組依近 12 個月配息次數：7 次以上月配、3～6 次季配、2 次半年配、1 次年配。</p>
         </div>
         <div>
           <h3>看配息之前要知道</h3>
@@ -1014,8 +1028,8 @@ dash.calc('etf_view', {
       id: String(r.id), name: r.name, category: r.category, mine: mine.has(String(r.id)), years: n(r.years), close: +r.close, freq: n(r.freq),
       ttm_div: n(r.ttm_div), ttm_yield: n(r.ttm_yield), avg_yield: n(r.avg_yield), min_yield: n(r.min_yield), yield_years: n(r.yield_years),
       exp_yield: n(r.exp_yield), div_growth: n(r.div_growth), tr_ann: n(r.tr_ann), tr_years: n(r.tr_years), tr_1y: n(r.tr_1y), price_1y: n(r.price_1y),
-      lots: n(r.lots), score: n(r.score), rank_cat: n(r.rank_cat), last_ex: r.last_ex || '', last_amt: n(r.last_amt), note: r.note || '', asof: r.asof || '',
-      s_exp_yield: n(r.s_exp_yield), s_stability: n(r.s_stability), s_tr_ann: n(r.s_tr_ann), s_freq: n(r.s_freq), s_lots: n(r.s_lots),
+      lots: n(r.lots), score: n(r.score), rank_cat: n(r.rank_cat), rank_grp: n(r.rank_grp), freq_group: r.freq_group || '', last_ex: r.last_ex || '', last_amt: n(r.last_amt), note: r.note || '', asof: r.asof || '',
+      s_exp_yield: n(r.s_exp_yield), s_stability: n(r.s_stability), s_tr_ann: n(r.s_tr_ann), s_lots: n(r.s_lots),
     }));
   },
 });
@@ -1803,8 +1817,14 @@ dash.calc('sim_month', {
   });
 
   // ---------- ETF 配息評比 ----------
-  TY.st.etfCat = '台股高股息'; TY.st.etfAmt = 1000000; TY.st.etfSort = 'score';
-  const etfRedraw = () => { dash.draw('etf-picks'); dash.draw('etf-body'); dash.draw('etf-count'); };
+  TY.st.etfCat = '全部'; TY.st.etfFreq = '季配'; TY.st.etfAmt = 1000000; TY.st.etfSort = 'score';
+  const etfRedraw = () => { ['etf-groups', 'etf-picks', 'etf-picks-title', 'etf-body', 'etf-count'].forEach((k) => dash.draw(k)); };
+  const setEtfFreq = (f) => {
+    TY.st.etfFreq = f;
+    document.querySelectorAll('.ty-etf-freq').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.etffreq === f)));
+    etfRedraw();
+  };
+  document.querySelectorAll('.ty-etf-freq').forEach((b) => b.addEventListener('click', () => setEtfFreq(b.dataset.etffreq)));
   document.querySelectorAll('.ty-etf-cat').forEach((b) => b.addEventListener('click', () => {
     TY.st.etfCat = b.dataset.etfcat;
     document.querySelectorAll('.ty-etf-cat').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -1819,29 +1839,59 @@ dash.calc('sim_month', {
   const etfRows = () => {
     const r = dash.data('etf_view');
     if (r.status !== 'ok') return r;
-    const amt = +TY.st.etfAmt || 1000000, k = TY.st.etfSort || 'score', asc = k === 'rank_cat';
-    const data = r.data.filter((d) => d.category === TY.st.etfCat).map((d) => {
-      const sh = Math.floor(amt / (d.close * 1.001425));
-      return { ...d, shares: sh, cash_year: Math.round(sh * d.close * (d.exp_yield || 0) / 100), cash_ttm: Math.round(sh * (d.ttm_div || 0)) };
-    }).sort((a, b) => (asc ? (a[k] ?? 1e9) - (b[k] ?? 1e9) : (b[k] ?? -1e9) - (a[k] ?? -1e9)));
+    const amt = +TY.st.etfAmt || 1000000, k = TY.st.etfSort || 'score', asc = k === 'rank';
+    const data = etfPool(r.data, TY.st.etfFreq).sort((a, b) => (asc ? (a[k] ?? 1e9) - (b[k] ?? 1e9) : (b[k] ?? -1e9) - (a[k] ?? -1e9)));
     return { status: 'ok', data };
   };
-  const freqName = (f) => (f >= 11 ? '月配' : f >= 4 ? `季配（${f} 次）` : f === 2 || f === 3 ? `半年配（${f} 次）` : f === 1 ? '年配' : '—');
-  const freqShort = (f) => (f >= 11 ? '月配' : f >= 4 ? '季配' : f >= 2 ? '半年配' : '年配');
+  // 依頻率組 + 類別篩選，名次 = 篩選後依綜合分數的順位
+  function etfPool(rows, freq) {
+    const amt = +TY.st.etfAmt || 1000000;
+    return rows.filter((d) => d.freq_group === freq && (TY.st.etfCat === '全部' || d.category === TY.st.etfCat))
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+      .map((d, i) => {
+        const sh = Math.floor(amt / (d.close * 1.001425));
+        return { ...d, rank: i + 1, shares: sh, cash_year: Math.round(sh * d.close * (d.exp_yield || 0) / 100), cash_ttm: Math.round(sh * (d.ttm_div || 0)) };
+      });
+  }
+  const freqShort = (f) => (f >= 7 ? '月配' : f >= 3 ? '季配' : f === 2 ? '半年配' : '年配');
+  const freqName = (f) => (f == null ? '—' : `${freqShort(f)}（${f} 次）`);
+  dash.draw('etf-picks-title', (el) => { el.textContent = `${TY.st.etfFreq} · ${TY.st.etfCat === '全部' ? '全部類別' : TY.st.etfCat}`; });
+  dash.draw('etf-groups', (el) => {
+    const r = dash.data('etf_view');
+    if (r.status === 'error') { el.textContent = '資料載入失敗'; return; }
+    if (r.status !== 'ok') { el.textContent = '載入中…'; return; }
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    el.replaceChildren(...['月配', '季配', '半年配', '年配'].map((f) => {
+      const pool = etfPool(r.data, f);
+      const c = mk('div', 'ty-pick');
+      const hb = mk('button', 'ty-btn ghost ty-grp-head', `${f} · ${pool.length} 檔 →`);
+      hb.type = 'button'; hb.setAttribute('aria-pressed', String(TY.st.etfFreq === f));
+      hb.addEventListener('click', () => { setEtfFreq(f); document.getElementById('etf-table')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      c.append(hb);
+      if (!pool.length) c.append(mk('div', 'sm', '這個類別沒有符合條件的 ETF。'));
+      pool.slice(0, 3).forEach((d) => {
+        const nm = mk('div', 'nm', `${d.rank}. ${d.id} ${d.name}`);
+        if (d.mine) { nm.append(' '); nm.append(mk('span', 'ty-chip mine', '持有')); }
+        c.append(nm, mk('div', 'sm ty-money', `${d.score?.toFixed(1)} 分 · 預估 ${TY.pct(d.exp_yield)} · 每年約領 ${TY.fmtInt(d.cash_year)} 元`));
+      });
+      return c;
+    }));
+  });
   dash.draw('etf-asof', (el) => {
     const r = dash.data('etf_eval');
     el.textContent = r.status === 'ok' && r.data.length ? r.data.reduce((m, x) => (x.asof > m ? x.asof : m), '') || '—' : '—';
   });
-  dash.draw('etf-count', (el) => { const r = etfRows(); el.textContent = r.status === 'ok' ? `${r.data.length} 檔` : '—'; });
+  dash.draw('etf-count', (el) => { const r = etfRows(); el.textContent = r.status === 'ok' ? `${TY.st.etfFreq} · ${r.data.length} 檔` : '—'; });
   dash.draw('etf-picks', (el) => {
     const r = etfRows();
     if (r.status === 'error') { el.textContent = '資料載入失敗'; return; }
     if (r.status !== 'ok') { el.textContent = '載入中…'; return; }
+    if (!r.data.length) { el.textContent = '這個組合沒有符合條件的 ETF。'; return; }
     const top = r.data.slice().sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 5);
     const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     el.replaceChildren(...top.map((d, i) => {
       const c = mk('div', 'ty-pick');
-      const hd = mk('div', 'sm', `第 ${i + 1} 名 · 綜合 ${d.score?.toFixed(1)} 分`);
+      const hd = mk('div', 'sm', `${TY.st.etfFreq}第 ${d.rank} 名 · 綜合 ${d.score?.toFixed(1)} 分`);
       const nm = mk('div', 'nm', `${d.id} ${d.name}`);
       const px = mk('div', 'sm', `現價 ${TY.fmtPx(d.close)} 元`);
       if (d.mine) { nm.append(' '); nm.append(mk('span', 'ty-chip mine', '持有')); }
@@ -1859,7 +1909,7 @@ dash.calc('sim_month', {
     const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 17; tr.append(c); tb.replaceChildren(tr); };
     if (r.status === 'error') return empty('資料載入失敗');
     if (r.status !== 'ok') return empty('載入中…');
-    if (!r.data.length) return empty('這個類別沒有符合條件的 ETF。');
+    if (!r.data.length) return empty('這個頻率與類別的組合沒有符合條件的 ETF。');
     const pc = (v, cls) => td(v == null ? '—' : `${v > 0 && cls ? '+' : ''}${v.toFixed(cls ? 1 : 2)}%`, 'num' + (cls && v > 0 ? ' ty-up' : cls && v < 0 ? ' ty-down' : ''));
     tb.replaceChildren(...r.data.map((d) => {
       const tr = document.createElement('tr');
@@ -1871,13 +1921,13 @@ dash.calc('sim_month', {
       const bar = document.createElement('i'); const fill = document.createElement('b'); fill.style.width = `${d.score || 0}%`; bar.append(fill);
       w.append(bar, (d.score ?? 0).toFixed(1));
       sc.append(w);
-      sc.title = `預估殖利率 ${d.s_exp_yield}、穩定度 ${d.s_stability}、含息報酬 ${d.s_tr_ann}、配息次數 ${d.s_freq}、流動性 ${d.s_lots}（同類別百分位）`;
+      sc.title = `預估殖利率 ${d.s_exp_yield}、穩定度 ${d.s_stability}、含息報酬 ${d.s_tr_ann}（同頻率組百分位）、流動性 ${d.s_lots}（飽和分數）`;
       const addc = td('');
       const ab = document.createElement('button'); ab.type = 'button'; ab.className = 'ty-btn ghost'; ab.textContent = '加入試算';
       ab.setAttribute('aria-label', `把 ${d.id} 加入配息試算表`);
       ab.addEventListener('click', (ev) => { ev.stopPropagation(); simPrefill(d.id); });
       addc.append(ab);
-      tr.append(td(d.rank_cat ?? '—', 'num'), td(d.id), nm, td(TY.fmtPx(d.close), 'num'), sc, td(freqName(d.freq), 'num'), td(TY.div(d.ttm_div), 'num'),
+      tr.append(td(d.rank ?? '—', 'num'), td(d.id), nm, td(TY.fmtPx(d.close), 'num'), sc, td(freqName(d.freq), 'num'), td(TY.div(d.ttm_div), 'num'),
         pc(d.ttm_yield), td(d.avg_yield == null ? '—' : `${d.avg_yield.toFixed(2)}%（${d.yield_years} 年）`, 'num'), pc(d.min_yield), pc(d.exp_yield),
         td(TY.fmtInt(d.cash_year), 'num ty-money'), pc(d.tr_ann, true), pc(d.price_1y, true), td(TY.fmtInt(d.lots), 'num'), td(d.note || '—', 'ty-wrap'), addc);
       return tr;

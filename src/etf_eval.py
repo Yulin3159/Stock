@@ -19,10 +19,16 @@
 - exp_yield：預估殖利率 = (現價殖利率 + 平均殖利率) ÷ 2；有 2 年以上紀錄時，現價殖利率最多採計平均的 1.3 倍，
   避免某一年配出大量資本利得而高估。exp_cash_1m = 100 萬元照預估殖利率一年拿到的現金
 
-綜合分數（0～100，同類別內的百分位加權）：
-  預估殖利率 45%、配息穩定度（最低 ÷ 平均殖利率 70%、股利成長 30%）20%、
-  年化含息報酬 15%（避免賺息賠價）、配息次數 10%、流動性 10%。
-排除：槓桿 / 反向 / 期貨 ETF、上市未滿 1 年、近 12 個月沒配息、日均量 < 50 張。
+配息頻率分組 freq_group：依近 12 個月配息次數分成 月配（≥7）/ 季配（3～6）/ 半年配（2）/ 年配（1），
+  各組分開排名（rank_grp = 同頻率內名次；rank_cat = 同類別內名次）。頻率本身不再加分——
+  同樣殖利率下，月配跟年配一年拿到的現金一樣多，只是入帳節奏不同。
+
+綜合分數（0～100）：
+  預估殖利率 50%、配息穩定度（最低 ÷ 平均殖利率 70%、股利成長 30%）25%、年化含息報酬 15%（避免賺息賠價）
+  → 以上三項為「同頻率組內」的百分位；
+  流動性 10%：日均量的飽和分數 = log10(張數/50) ÷ log10(1000/50)，日均 1000 張以上就拿滿分，
+  不會因為成交量特別大（例如 00878、0056）而一直加分。
+排除：槓桿 / 反向 / 期貨 ETF、上市未滿 1 年、近 12 個月沒配息、日均量 < 50 張（太冷門價差大、可能溢價）。
 """
 from __future__ import annotations
 
@@ -33,7 +39,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 EXCLUDE_WORDS = ("正2", "反1", "反向", "槓桿", "期貨", "2X", "-1X", "正向", "VIX", "原油", "黃金", "白銀", "美元指數")
-WEIGHTS = {"exp_yield": .45, "stability": .20, "tr_ann": .15, "freq": .10, "lots": .10}
+WEIGHTS = {"exp_yield": .50, "stability": .25, "tr_ann": .15, "lots": .10}
+FREQ_ORDER = ["月配", "季配", "半年配", "年配"]
+
+
+def freq_group(n: int) -> str:
+    return "月配" if n >= 7 else "季配" if n >= 3 else "半年配" if n == 2 else "年配"
 
 
 def category(sid: str, name: str) -> str:
@@ -117,11 +128,14 @@ def evaluate() -> pd.DataFrame:
     g = df["div_growth"].replace("", np.nan).astype(float)
     df["stability_raw"] = (df["min_yield"] / df["avg_yield"]).clip(0, 1) * 0.7 + (g.clip(-30, 30).fillna(0) + 30) / 60 * 0.3
     df.loc[df["yield_years"] < 2, "stability_raw"] *= 0.8  # 歷史太短，穩定度打折
-    parts = {"exp_yield": "exp_yield", "stability": "stability_raw", "tr_ann": "tr_ann", "freq": "freq", "lots": "lots"}
+    df["freq_group"] = df["freq"].map(freq_group)
+    parts = {"exp_yield": "exp_yield", "stability": "stability_raw", "tr_ann": "tr_ann"}
     df["score"] = 0.0
     for k, col in parts.items():
-        df[f"s_{k}"] = df.groupby("category")[col].rank(pct=True) * 100
+        df[f"s_{k}"] = df.groupby("freq_group")[col].rank(pct=True) * 100
         df["score"] += df[f"s_{k}"] * WEIGHTS[k]
+    df["s_lots"] = (np.log10(df["lots"].clip(lower=50) / 50) / np.log10(1000 / 50)).clip(0, 1) * 100
+    df["score"] += df["s_lots"] * WEIGHTS["lots"]
     df["score"] = df["score"].round(1)
     notes = []
     for r in df.itertuples():
@@ -137,12 +151,15 @@ def evaluate() -> pd.DataFrame:
         notes.append("；".join(n))
     df["note"] = notes
     df["rank_cat"] = df.groupby("category")["score"].rank(ascending=False, method="first").astype(int)
+    df["rank_grp"] = df.groupby("freq_group")["score"].rank(ascending=False, method="first").astype(int)
     keep = ["id", "name", "asof", "category", "market", "listed", "years", "close", "ttm_div", "freq", "ttm_yield", "avg_yield",
             "min_yield", "yield_years", "div_growth", "last_ex", "last_amt", "tr_1y", "tr_ann", "tr_years", "price_1y",
-            "cash_per_1m", "exp_yield", "exp_cash_1m", "lots", "score", "rank_cat", "s_exp_yield", "s_stability", "s_tr_ann", "s_freq", "s_lots", "note", "ttm_events"]
+            "cash_per_1m", "exp_yield", "exp_cash_1m", "lots", "score", "rank_cat", "s_exp_yield", "s_stability", "s_tr_ann", "s_lots", "note",
+            "ttm_events", "freq_group", "rank_grp"]
     for c in [c for c in keep if c.startswith("s_")]:
         df[c] = df[c].round(0).astype(int)
-    return df.sort_values(["category", "score"], ascending=[True, False])[keep]
+    df["_g"] = df["freq_group"].map(FREQ_ORDER.index)
+    return df.sort_values(["_g", "score"], ascending=[True, False])[keep]
 
 
 def main():
@@ -150,7 +167,9 @@ def main():
     out = ROOT / "output" / "dashboard" / "etf_eval.csv"
     df.to_csv(out, index=False)
     print(f"ETF 評比：{len(df)} 檔 → {out}")
-    print(df["category"].value_counts().to_string())
+    print(df["freq_group"].value_counts().to_string())
+    for g in FREQ_ORDER:
+        print(g, df[df.freq_group == g].head(5)[["id", "name", "exp_yield", "lots", "score"]].to_string(index=False))
 
 
 if __name__ == "__main__":
