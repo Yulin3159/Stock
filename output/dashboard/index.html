@@ -244,6 +244,9 @@
   .ty-day:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
   #mk-sector .ty-dbars { display: block; columns: 2 320px; column-gap: 32px; }
   #mk-sector .ty-dbar { break-inside: avoid; margin-bottom: 2px; }
+  .ty-ses { display: inline-block; font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); vertical-align: 3px; margin-right: 4px; }
+  .ty-ses.live { color: var(--color-bad); border-color: currentColor; }
+  .ty-ses.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 1px; }
   .ty-grp-head { align-self: flex-start; font-weight: var(--cds-font-weight-medium); padding-inline: 0; }
   .ty-grp-head[aria-pressed="true"] { color: var(--color-fg); text-decoration: underline; text-underline-offset: 4px; }
   .ty-pick .sm { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
@@ -466,7 +469,7 @@
 
   <section class="ty-panel" id="market" role="tabpanel" aria-labelledby="tab-market" hidden>
     <p class="ty-lede" lang="zh-TW" data-draw="mk-head" data-source="market_summary">台股每日總覽</p>
-    <p class="ty-sub">上市櫃全部個股的收盤行情，和前一個交易日比較。紅色漲、綠色跌。資料來自證交所與櫃買中心，每天 8:00、14:00 更新（14:00 那次是前一交易日收盤，收盤資料約傍晚公布）。</p>
+    <p class="ty-sub">上市櫃全部個股行情，和前一個交易日收盤比較。紅色漲、綠色跌。交易日 9:00～13:00 每個整點更新盤中狀況（Yahoo 報價，約延遲 20 分鐘，畫面上的時間是報價時間），14:00 補上收盤價；17:00 以證交所、櫃買中心官方收盤資料做今日總匯。</p>
     <div class="ty-mk-kpis" data-draw="mk-kpis" data-source="market_summary"></div>
 
     <section class="ty-card" id="mk-trend">
@@ -475,7 +478,7 @@
     </section>
     <section class="ty-card" id="mk-sector">
       <div class="ty-table-head">
-        <h2>類股漲跌</h2>
+        <h2 data-draw="mk-sector-title" data-source="market_summary">類股漲跌</h2>
         <span class="ty-legend"><span><i class="ty-sw" style="background:var(--color-bad)"></i>今日</span><span><i class="ty-tick"></i>前一日</span></span>
       </div>
       <div class="ty-dbars" data-draw="mk-sector-bars" data-source="market_sector"></div>
@@ -2363,12 +2366,21 @@ dash.calc('sim_month', {
   };
   dash.draw('mk-head', (el) => {
     const m = summ(); if (!m) { el.textContent = '台股每日總覽'; return; }
-    el.textContent = `${md(m.date.t)} 收盤，與前一交易日 ${md(m.date.p)} 比較`;
+    const ses = m.session ? m.session.t : '收盤總匯', at = m.updated ? m.updated.t : '';
+    el.replaceChildren();
+    const badge = E('span', 'ty-ses' + (ses === '盤中' ? ' live' : ''), ses === '盤中' ? `盤中 ${at}` : ses === '收盤' ? `收盤 ${at}（盤後總匯 17:00 更新）` : '今日總匯（官方收盤）');
+    el.append(badge, ` ${md(m.date.t)}，與前一交易日 ${md(m.date.p)} 收盤比較`);
   });
+  const isLive = () => { const m = summ(); return !!(m && m.session && m.session.t !== '收盤總匯'); };
+  dash.draw('mk-sector-title', (el) => { el.textContent = isLive() ? '類股漲跌（同產業個股平均）' : '類股漲跌（類股指數）'; });
   dash.draw('mk-kpis', (el) => {
     const m = summ();
     if (!m) { TY.msg(el, dash.data('market_summary').status === 'error' ? '資料載入失敗' : '載入中…'); return; }
     const ix = (k, label) => {
+      if (k === 'otc' && num2(m.otc.t) == null && m.otc_avg) {
+        const a = num2(m.otc_avg.t), a0 = num2(m.otc_avg.p);
+        return kpiTile('上櫃個股平均漲跌（盤中無即時櫃買指數）', sgn(a), null, `前一日 ${sgn(a0)}・櫃買指數前一日收 ${TY.fmtPx(+m.otc.p)}`);
+      }
       const t = num2(m[k].t), p = num2(m[k + '_pct'].t), pp = num2(m[k + '_pct'].p);
       return kpiTile(label, t == null ? '—' : TY.fmtPx(t), E('span', 'c ' + ud(p), sgn(p)), `前一日 ${sgn(pp)}`);
     };
@@ -2378,7 +2390,9 @@ dash.calc('sim_month', {
     const bt = E('div'); bt.append(breadthBar(u, f, d), breadthBar(u0, f0, d0, true));
     el.replaceChildren(
       ix('taiex', '加權指數'), ix('otc', '櫃買指數'),
-      kpiTile('成交金額（上市＋上櫃）', yi(v), E('span', 'c', `比前一日 ${sgn(vc, 1)}`), `前一日 ${yi(v0)}`),
+      isLive() && m.session.t === '盤中'
+        ? kpiTile('盤中累計成交金額（估）', yi(v), E('span', 'c', `前一日同時段約 ${yi(v0 * (+m.elapsed.t || 1))}`), `前一日全天 ${yi(v0)}`)
+        : kpiTile('成交金額（上市＋上櫃）', yi(v), E('span', 'c', `比前一日 ${sgn(vc, 1)}`), `前一日 ${yi(v0)}`),
       kpiTile('漲跌家數（個股）', `${u} 漲 / ${d} 跌`, null, `前一日 ${u0} 漲 / ${d0} 跌（細條）`, bt),
     );
   });
@@ -2436,7 +2450,7 @@ dash.calc('sim_month', {
     up: { hint: '今日漲幅最大（成交 100 張以上）', f: (d) => d.lots >= 100 && d.chg_pct != null, s: (a, b) => b.chg_pct - a.chg_pct },
     down: { hint: '今日跌幅最大（成交 100 張以上）', f: (d) => d.lots >= 100 && d.chg_pct != null, s: (a, b) => a.chg_pct - b.chg_pct },
     value: { hint: '今日成交金額最大', f: (d) => d.value_m > 0, s: (a, b) => b.value_m - a.value_m },
-    surge: { hint: '成交量比前一日放大最多（今日 1,000 張以上）', f: (d) => d.lots >= 1000 && d.vol_ratio != null, s: (a, b) => b.vol_ratio - a.vol_ratio },
+    surge: { hint: '成交量比前一日放大最多（今日 1,000 張以上；盤中依經過時間換算全日量）', f: (d) => d.lots >= 1000 && d.vol_ratio != null, s: (a, b) => b.vol_ratio - a.vol_ratio },
   };
   function movers(el, scope) {
     const r = dash.data('mkt_rows');
@@ -2478,7 +2492,7 @@ dash.calc('sim_month', {
   });
 
   // ETF 每日動態
-  dash.draw('etf-d-head', (el) => { const m = summ(); el.textContent = m ? `${md(m.date.t)} 收盤，與前一交易日 ${md(m.date.p)} 比較。上市櫃全部 ETF。` : '—'; });
+  dash.draw('etf-d-head', (el) => { const m = summ(); if (!m) { el.textContent = '—'; return; } const ses = m.session ? m.session.t : '收盤總匯'; el.textContent = `${ses === '盤中' ? `盤中 ${m.updated.t}` : ses === '收盤' ? `${md(m.date.t)} 收盤` : `${md(m.date.t)} 官方收盤`}，與前一交易日 ${md(m.date.p)} 收盤比較。上市櫃全部 ETF。`; });
   dash.draw('etf-d-kpis', (el) => {
     const r = dash.data('mkt_rows'), m = summ();
     if (r.status !== 'ok' || !m) { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }

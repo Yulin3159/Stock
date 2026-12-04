@@ -13,6 +13,10 @@
 - market_summary.csv：大盤指標（key, label, today, prev）
 - market_sector.csv：上市各類股指數今日與前一日漲跌幅
 - market_index.csv：近 6 個月加權指數與櫃買指數收盤
+
+--live（盤中模式，交易日 9:00～13:30 每小時跑）：今日行情改用 Yahoo 批次報價（約 2 秒拿到上市櫃全部），
+前一交易日仍用證交所 / 櫃買官方收盤；成交金額為盤中累計（個股 + ETF 價量估算），量比依盤中經過時間換算成
+全日預估，類股漲跌以同產業個股平均估算。非交易日或不在交易時段時不輸出任何檔案。
 """
 from __future__ import annotations
 
@@ -179,17 +183,49 @@ def index_history() -> pd.DataFrame:
     return out.sort_values("date") if out is not None else pd.DataFrame(columns=["date", "taiex", "otc"])
 
 
-def main():
-    today = dt.datetime.now(TZ).date()
-    (d, tw, tp), (p, tw0, tp0) = last_two_days(today)
-    D, P = d.isoformat(), p.isoformat()
-    print(f"交易日 {D}，前一交易日 {P}", flush=True)
+def last_day_before(day: dt.date):
+    """day 之前（不含）最近一個有官方收盤資料的交易日。"""
+    d = day - dt.timedelta(days=1)
+    for _ in range(15):
+        if d.weekday() < 5:
+            tw = twse_day(d)
+            if tw:
+                tp = tpex_day(d)
+                if tp:
+                    return d, tw, tp
+            time.sleep(1)
+        d -= dt.timedelta(days=1)
+    raise SystemExit("找不到前一交易日的收盤資料")
 
-    stocks = pd.read_csv(ROOT / "data" / "stock_list.csv", dtype={"stock_id": str})
-    ind = dict(zip(stocks.stock_id, stocks.industry))
-    now_q = {**tw["quotes"], **tp["quotes"]}
-    prev_q = {**tw0["quotes"], **tp0["quotes"]}
 
+def yahoo_spark(symbols: list[str]) -> dict[str, dict]:
+    """Yahoo 批次報價（每次最多 20 檔）：回傳 symbol → meta。"""
+    from concurrent.futures import ThreadPoolExecutor
+    s = requests.Session()
+    def one(b):
+        for k in range(4):
+            try:
+                # 完整瀏覽器 UA 容易被 Yahoo 限流（429），用精簡 UA
+                r = s.get("https://query1.finance.yahoo.com/v7/finance/spark",
+                          params={"symbols": ",".join(b), "range": "1d", "interval": "1d"}, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+                if r.status_code == 200:
+                    return [(x["symbol"], x["response"][0]["meta"]) for x in r.json()["spark"]["result"] if x.get("response")]
+            except Exception:  # noqa: BLE001
+                pass
+            time.sleep(2 * (k + 1))
+        return []
+    batches = [symbols[i:i + 20] for i in range(0, len(symbols), 20)]
+    with ThreadPoolExecutor(4) as ex:
+        return {sym: m for res in ex.map(one, batches) for sym, m in res}
+
+
+def keep_id(sid: str, ind: dict) -> bool:
+    if sid.startswith("00"):
+        return not (sid.endswith(("L", "R")) and sid not in ind)  # 排除 ETN 等
+    return sid in ind and re.fullmatch(r"\d{4}", sid) is not None  # 只收個股（排除權證、特別股、債券）
+
+
+def make_rows(now_q: dict, prev_q: dict, D: str, P: str, ind: dict, frac: float = 1.0) -> pd.DataFrame:
     # ETF 近 12 個月配息
     dv = pd.read_csv(ROOT / "data" / "dividends.csv", dtype={"stock_id": str}, parse_dates=["date"])
     dv = dv[dv.date <= pd.Timestamp(D)]
@@ -197,14 +233,11 @@ def main():
     last = dv.sort_values("date").groupby("stock_id").tail(1).set_index("stock_id")
     ev = pd.read_csv(OUT / "etf_eval.csv", dtype={"id": str}).set_index("id") if (OUT / "etf_eval.csv").exists() else pd.DataFrame()
     nxt = upcoming_ex(D)
-
     rows = []
     for sid, q in now_q.items():
+        if not keep_id(sid, ind):
+            continue
         is_etf = sid.startswith("00")
-        if not is_etf and not (sid in ind and re.fullmatch(r"\d{4}", sid)):
-            continue  # 只收個股與 ETF（排除權證、特別股、債券等）
-        if is_etf and sid.endswith(("L", "R")) and sid not in ind:
-            continue  # ETN 等
         pq = prev_q.get(sid, {})
         close, chg = q["close"], q["chg"]
         prev_close = close - chg if not (np.isnan(close) or np.isnan(chg)) else np.nan
@@ -219,14 +252,15 @@ def main():
             "prev_close": pq.get("close", np.nan), "prev_chg_pct": round(pchg / pprev * 100, 2) if pprev and pprev > 0 else np.nan,
             "prev_lots": round(pq["vol"] / 1000) if pq and not np.isnan(pq["vol"]) else np.nan,
         }
-        r["vol_ratio"] = round(r["lots"] / r["prev_lots"], 2) if r["prev_lots"] and r["prev_lots"] > 0 else np.nan
+        # 量比 = 今日成交量 ÷ 前一日；盤中依經過時間換算成全日預估
+        r["vol_ratio"] = round(r["lots"] / (r["prev_lots"] * frac), 2) if r["prev_lots"] and r["prev_lots"] > 0 else np.nan
         if is_etf:
             r["etf_cat"] = etf_kind(sid, q["name"])
             r["active"] = "主動" if sid.endswith("A") or q["name"].startswith("主動") else ""
             if sid in ttm.index:
-                s, n = ttm.loc[sid]
-                r.update(ttm_div=round(s, 4), freq=int(n), freq_group=freq_group(int(n)),
-                         ttm_yield=round(s / close * 100, 2) if close > 0 else np.nan)
+                tot, n = ttm.loc[sid]
+                r.update(ttm_div=round(tot, 4), freq=int(n), freq_group=freq_group(int(n)),
+                         ttm_yield=round(tot / close * 100, 2) if close > 0 else np.nan)
             if sid in last.index:
                 r.update(last_ex=last.loc[sid, "date"].strftime("%Y-%m-%d"), last_amt=round(float(last.loc[sid, "cash_dividend"]), 4))
             if sid in nxt:
@@ -249,25 +283,132 @@ def main():
     cols = ["date", "prev_date", "id", "name", "market", "kind", "industry", "etf_cat", "active", "close", "chg", "chg_pct", "open", "high", "low",
             "lots", "value_m", "prev_close", "prev_chg_pct", "prev_lots", "vol_ratio", "ttm_div", "freq", "freq_group", "ttm_yield",
             "last_ex", "last_amt", "next_ex", "next_amt", "exp_yield", "score", "rank_grp", "eval_status"]
-    df = df.reindex(columns=cols).sort_values(["kind", "id"])
+    return df.reindex(columns=cols).sort_values(["kind", "id"])
+
+
+def breadth(q: dict, ind: dict, etf: bool):
+    c = [v["chg"] for k, v in q.items() if keep_id(k, ind) and k.startswith("00") == etf and not np.isnan(v["close"])]
+    c = [x for x in c if not np.isnan(x)]
+    return sum(x > 0 for x in c), sum(x < 0 for x in c), sum(x == 0 for x in c)
+
+
+def qsum(q: dict, ind: dict, cond) -> float:
+    return sum(v["value"] for k, v in q.items() if keep_id(k, ind) and cond(k, v) and not np.isnan(v["value"])) / 1e8
+
+
+def write_summary(rows: list, session: str, updated: str):
+    pd.DataFrame([("session", "時段", session, ""), ("updated", "更新時間", updated, "")] + rows,
+                 columns=["key", "label", "today", "prev"]).to_csv(OUT / "market_summary.csv", index=False)
+
+
+def avg_chg(q: dict, ind: dict, market: str) -> float:
+    x = [v["chg"] / (v["close"] - v["chg"]) * 100 for k, v in q.items()
+         if keep_id(k, ind) and not k.startswith("00") and v["market"] == market and not np.isnan(v["chg"]) and v["close"] - v["chg"] > 0]
+    return round(float(np.mean(x)), 2) if x else np.nan
+
+
+def sector_avg(q: dict, ind: dict) -> dict:
+    g = {}
+    for k, v in q.items():
+        if keep_id(k, ind) and not k.startswith("00") and not np.isnan(v["chg"]) and v["close"] - v["chg"] > 0:
+            name = str(ind.get(k, "")).split("/")[0].removesuffix("業").removesuffix("類") or "其他"
+            g.setdefault(name, []).append(v["chg"] / (v["close"] - v["chg"]) * 100)
+    return {k: round(float(np.mean(x)), 2) for k, x in g.items() if len(x) >= 3}
+
+
+def run_live():
+    now = dt.datetime.now(TZ)
+    today = now.date()
+    if today.weekday() >= 5 or not (dt.time(8, 55) <= now.time() <= dt.time(14, 40)):
+        print("SKIP 非交易時段")
+        return
+    stocks = pd.read_csv(ROOT / "data" / "stock_list.csv", dtype={"stock_id": str})
+    ind = dict(zip(stocks.stock_id, stocks.industry))
+    p, tw0, tp0 = last_day_before(today)
+    P, D = p.isoformat(), today.isoformat()
+    prev_q = {**tw0["quotes"], **tp0["quotes"]}
+    ids = [k for k in prev_q if keep_id(k, ind)]
+    sym = {k: f"{k}.TW" if prev_q[k]["market"] == "上市" else f"{k}.TWO" for k in ids}
+    meta = yahoo_spark(["^TWII", "^TWOII"] + list(sym.values()))
+    tx = meta.get("^TWII")
+    if not tx or dt.datetime.fromtimestamp(tx.get("regularMarketTime", 0), TZ).date() != today:
+        print("SKIP 今天沒有開盤（休市或資料尚未開始）")
+        return
+    # Yahoo 台股報價約延遲 20 分鐘：時間以報價時間為準
+    qt = dt.datetime.fromtimestamp(tx["regularMarketTime"], TZ)
+    elapsed = (min(qt, qt.replace(hour=13, minute=30)) - qt.replace(hour=9, minute=0)).total_seconds() / 60
+    frac = min(1.0, max(0.05, elapsed / 270))
+    session = "收盤" if qt.time() >= dt.time(13, 30) else "盤中"
+    now_q = {}
+    for k in ids:
+        m = meta.get(sym[k])
+        if not m:
+            continue
+        traded = dt.datetime.fromtimestamp(m.get("regularMarketTime", 0), TZ).date() == today
+        px, pc = m.get("regularMarketPrice"), m.get("chartPreviousClose")
+        vol = float(m.get("regularMarketVolume") or 0) if traded else 0.0
+        now_q[k] = {"name": prev_q[k]["name"], "market": prev_q[k]["market"], "open": np.nan,
+                    "high": m.get("regularMarketDayHigh", np.nan) if traded else np.nan, "low": m.get("regularMarketDayLow", np.nan) if traded else np.nan,
+                    "close": float(px) if px else np.nan, "chg": float(px - pc) if traded and px and pc else np.nan,  # 今天還沒成交：不算漲跌
+                    "vol": vol, "value": vol * float(px or 0)}
+    df = make_rows(now_q, prev_q, D, P, ind, frac)
     df.to_csv(OUT / "market_all.csv", index=False)
 
-    # 大盤摘要
-    def breadth(q: dict, etf: bool):
-        c = [v["chg"] for k, v in q.items() if (k.startswith("00") if etf else (k in ind and re.fullmatch(r"\d{4}", k) is not None)) and not np.isnan(v["close"])]
-        c = [x for x in c if not np.isnan(x)]
-        return sum(x > 0 for x in c), sum(x < 0 for x in c), sum(x == 0 for x in c)
-    up, dn, fl = breadth(now_q, False)
-    up0, dn0, fl0 = breadth(prev_q, False)
-    eup, edn, efl = breadth(now_q, True)
-    eup0, edn0, efl0 = breadth(prev_q, True)
-    etf_val = sum(v["value"] for k, v in now_q.items() if k.startswith("00") and not np.isnan(v["value"])) / 1e8
-    etf_val0 = sum(v["value"] for k, v in prev_q.items() if k.startswith("00") and not np.isnan(v["value"])) / 1e8
+    def pct(m):
+        return round((m["regularMarketPrice"] / m["chartPreviousClose"] - 1) * 100, 2) if m and m.get("chartPreviousClose") else np.nan
+    to = meta.get("^TWOII") or {}
+    (otc0, otc_p0), _ = otc_index(P, P)
+    up, dn, fl = breadth(now_q, ind, False); up0, dn0, fl0 = breadth(prev_q, ind, False)
+    eup, edn, efl = breadth(now_q, ind, True); eup0, edn0, efl0 = breadth(prev_q, ind, True)
+    tw_c = lambda k, v: v["market"] == "上市"  # noqa: E731
+    tp_c = lambda k, v: v["market"] == "上櫃"  # noqa: E731
+    et_c = lambda k, v: k.startswith("00")  # noqa: E731
+    write_summary([
+        ("date", "資料日期", D, P),
+        ("taiex", "加權指數", tx.get("regularMarketPrice"), tw0["index"].get("發行量加權股價指數", {}).get("close")),
+        ("taiex_pct", "加權指數漲跌幅 %", pct(tx), tw0["index"].get("發行量加權股價指數", {}).get("pct")),
+        ("otc", "櫃買指數", to.get("regularMarketPrice", np.nan), otc0),
+        ("otc_pct", "櫃買指數漲跌幅 %", pct(to), otc_p0),
+        # Yahoo 沒有櫃買指數即時值時，改提供上櫃個股平均漲跌幅
+        ("otc_avg", "上櫃個股平均漲跌幅 %", avg_chg(now_q, ind, "上櫃"), avg_chg(prev_q, ind, "上櫃")),
+        ("value_twse", "上市成交金額（億，個股＋ETF 估算）", round(qsum(now_q, ind, tw_c), 1), round(qsum(prev_q, ind, tw_c), 1)),
+        ("value_otc", "上櫃成交金額（億，個股＋ETF 估算）", round(qsum(now_q, ind, tp_c), 1), round(qsum(prev_q, ind, tp_c), 1)),
+        ("up", "上漲家數（上市櫃個股）", up, up0), ("down", "下跌家數", dn, dn0), ("flat", "平盤家數", fl, fl0),
+        ("etf_up", "ETF 上漲檔數", eup, eup0), ("etf_down", "ETF 下跌檔數", edn, edn0), ("etf_flat", "ETF 平盤檔數", efl, efl0),
+        ("etf_value", "ETF 成交金額（億）", round(qsum(now_q, ind, et_c), 1), round(qsum(prev_q, ind, et_c), 1)),
+        ("elapsed", "盤中經過比例", round(frac, 3), 1),
+    ], session, qt.strftime("%H:%M"))
+    a, b = sector_avg(now_q, ind), sector_avg(prev_q, ind)
+    pd.DataFrame([{"sector": k, "close": "", "pct": v, "prev_pct": b.get(k, np.nan)} for k, v in a.items()]
+                 ).sort_values("pct", ascending=False).to_csv(OUT / "market_sector.csv", index=False)
+    hist = index_history()
+    if len(hist):
+        hist = hist[hist.date.astype(str) <= D]
+        hist.assign(date=hist.date.astype(str)).round(2).to_csv(OUT / "market_index.csv", index=False)
+    print(f"盤中總覽（{session}，報價時間 {qt:%H:%M}）：{len(df)} 檔，與 {P} 收盤比較；加權指數 {tx.get('regularMarketPrice')}（{pct(tx)}%）")
+
+
+def main():
+    if "--live" in sys.argv:
+        run_live()
+        return
+    today = dt.datetime.now(TZ).date()
+    (d, tw, tp), (p, tw0, tp0) = last_two_days(today)
+    D, P = d.isoformat(), p.isoformat()
+    print(f"交易日 {D}，前一交易日 {P}", flush=True)
+    stocks = pd.read_csv(ROOT / "data" / "stock_list.csv", dtype={"stock_id": str})
+    ind = dict(zip(stocks.stock_id, stocks.industry))
+    now_q = {**tw["quotes"], **tp["quotes"]}
+    prev_q = {**tw0["quotes"], **tp0["quotes"]}
+    df = make_rows(now_q, prev_q, D, P, ind)
+    df.to_csv(OUT / "market_all.csv", index=False)
+
+    up, dn, fl = breadth(now_q, ind, False); up0, dn0, fl0 = breadth(prev_q, ind, False)
+    eup, edn, efl = breadth(now_q, ind, True); eup0, edn0, efl0 = breadth(prev_q, ind, True)
+    et_c = lambda k, v: k.startswith("00")  # noqa: E731
     tx, tx0 = tw["index"].get("發行量加權股價指數", {}), tw0["index"].get("發行量加權股價指數", {})
     (otc, otc_p), (otc0, otc_p0) = otc_index(D, P)
-    hist = index_history()
-    hist = hist[hist.date.astype(str) <= D]
-    summ = [
+    write_summary([
         ("date", "資料日期", D, P),
         ("taiex", "加權指數", tx.get("close"), tx0.get("close")),
         ("taiex_pct", "加權指數漲跌幅 %", tx.get("pct"), tx0.get("pct")),
@@ -277,13 +418,15 @@ def main():
         ("value_otc", "上櫃成交金額（億）", round(tp["value"] / 1e8, 1), round(tp0["value"] / 1e8, 1)),
         ("up", "上漲家數（上市櫃個股）", up, up0), ("down", "下跌家數", dn, dn0), ("flat", "平盤家數", fl, fl0),
         ("etf_up", "ETF 上漲檔數", eup, eup0), ("etf_down", "ETF 下跌檔數", edn, edn0), ("etf_flat", "ETF 平盤檔數", efl, efl0),
-        ("etf_value", "ETF 成交金額（億）", round(etf_val, 1), round(etf_val0, 1)),
-    ]
-    pd.DataFrame(summ, columns=["key", "label", "today", "prev"]).to_csv(OUT / "market_summary.csv", index=False)
+        ("etf_value", "ETF 成交金額（億）", round(qsum(now_q, ind, et_c), 1), round(qsum(prev_q, ind, et_c), 1)),
+        ("elapsed", "盤中經過比例", 1, 1),
+    ], "收盤總匯", dt.datetime.now(TZ).strftime("%H:%M"))
 
     sec = [{"sector": k.replace("類指數", ""), "close": v["close"], "pct": v["pct"], "prev_pct": tw0["index"].get(k, {}).get("pct", np.nan)}
            for k, v in tw["index"].items() if k.endswith("類指數") and "兩倍" not in k and "反向" not in k]
     pd.DataFrame(sec).sort_values("pct", ascending=False).to_csv(OUT / "market_sector.csv", index=False)
+    hist = index_history()
+    hist = hist[hist.date.astype(str) <= D]
     hist.assign(date=hist.date.astype(str)).round(2).to_csv(OUT / "market_index.csv", index=False)
     print(f"市場總覽：{len(df)} 檔（個股 {int((df.kind == '個股').sum())}、ETF {int((df.kind == 'ETF').sum())}）、類股 {len(sec)}、指數 {len(hist)} 天")
 
