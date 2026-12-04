@@ -15,13 +15,15 @@
 - market_index.csv：近 6 個月加權指數與櫃買指數收盤
 
 --live（盤中模式，交易日 9:00～13:30 每小時跑）：今日行情改用 Yahoo 批次報價（約 2 秒拿到上市櫃全部），
-前一交易日仍用證交所 / 櫃買官方收盤；成交金額為盤中累計（個股 + ETF 價量估算），量比依盤中經過時間換算成
+前一交易日仍用證交所 / 櫃買官方收盤；並把兩天的收盤寫進 data/prices、重跑 export_dashboard.py 與 etf_eval.py，
+讓持股、配息評比等頁面一起更新；成交金額為盤中累計（個股 + ETF 價量估算），量比依盤中經過時間換算成
 全日預估，類股漲跌以同產業個股平均估算。非交易日或不在交易時段時不輸出任何檔案。
 """
 from __future__ import annotations
 
 import datetime as dt
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -316,6 +318,24 @@ def sector_avg(q: dict, ind: dict) -> dict:
     return {k: round(float(np.mean(x)), 2) for k, x in g.items() if len(x) >= 3}
 
 
+def write_prices(q: dict, day: str) -> int:
+    """把 {代號: 行情} 寫成 data/prices/<代號>.csv.gz 的 day 那一列（已有同日資料就覆蓋）；沒有股價檔的略過。"""
+    n = 0
+    for k, v in q.items():
+        p = ROOT / "data" / "prices" / f"{k}.csv.gz"
+        c = v.get("close", np.nan)
+        if not p.exists() or c is None or np.isnan(c):
+            continue
+        hi, lo, op = (v.get(x, np.nan) for x in ("high", "low", "open"))
+        row = {"date": day, "open": op if op == op else c, "high": hi if hi == hi else c, "low": lo if lo == lo else c,
+               "close": c, "adjclose": c, "volume": v.get("vol", 0) or 0}
+        old = pd.read_csv(p)
+        df = pd.concat([old[old["date"].astype(str) != day], pd.DataFrame([row])]).sort_values("date")
+        df.to_csv(p, index=False, compression="gzip")
+        n += 1
+    return n
+
+
 def run_live():
     now = dt.datetime.now(TZ)
     today = now.date()
@@ -345,17 +365,27 @@ def run_live():
         if not m:
             continue
         traded = dt.datetime.fromtimestamp(m.get("regularMarketTime", 0), TZ).date() == today
-        px, pc = m.get("regularMarketPrice"), m.get("chartPreviousClose")
+        # 漲跌一律對照官方前一交易日收盤（Yahoo 的 chartPreviousClose 有時不是前一日）
+        px, pc = m.get("regularMarketPrice"), prev_q[k].get("close")
+        pc = pc if pc and pc == pc else m.get("chartPreviousClose")
         vol = float(m.get("regularMarketVolume") or 0) if traded else 0.0
         now_q[k] = {"name": prev_q[k]["name"], "market": prev_q[k]["market"], "open": np.nan,
                     "high": m.get("regularMarketDayHigh", np.nan) if traded else np.nan, "low": m.get("regularMarketDayLow", np.nan) if traded else np.nan,
-                    "close": float(px) if px else np.nan, "chg": float(px - pc) if traded and px and pc else np.nan,  # 今天還沒成交：不算漲跌
+                    "close": float(px) if px else np.nan, "chg": round(float(px - pc), 4) if traded and px and pc else np.nan,  # 今天還沒成交：不算漲跌
                     "vol": vol, "value": vol * float(px or 0)}
+    # 讓「我的持股」「ETF 配息評比」等頁面一起更新：把前一交易日官方收盤與今天盤中價寫進股價檔，再重算
+    write_prices(prev_q, P)
+    write_prices({k: v for k, v in now_q.items() if not np.isnan(v["chg"])}, D)
+    for script in ("export_dashboard.py", "etf_eval.py"):
+        r = subprocess.run([sys.executable, script], cwd=ROOT / "src", stdout=subprocess.DEVNULL)
+        print(f"{script} {'完成' if r.returncode == 0 else '失敗'}", flush=True)
     df = make_rows(now_q, prev_q, D, P, ind, frac)
     df.to_csv(OUT / "market_all.csv", index=False)
 
-    def pct(m):
-        return round((m["regularMarketPrice"] / m["chartPreviousClose"] - 1) * 100, 2) if m and m.get("chartPreviousClose") else np.nan
+    def pct(m, base=None):
+        base = base if base and base == base else (m or {}).get("chartPreviousClose")
+        return round((m["regularMarketPrice"] / base - 1) * 100, 2) if m and base else np.nan
+    tx_prev = tw0["index"].get("發行量加權股價指數", {}).get("close")
     to = meta.get("^TWOII") or {}
     (otc0, otc_p0), _ = otc_index(P, P)
     up, dn, fl = breadth(now_q, ind, False); up0, dn0, fl0 = breadth(prev_q, ind, False)
@@ -366,9 +396,9 @@ def run_live():
     write_summary([
         ("date", "資料日期", D, P),
         ("taiex", "加權指數", tx.get("regularMarketPrice"), tw0["index"].get("發行量加權股價指數", {}).get("close")),
-        ("taiex_pct", "加權指數漲跌幅 %", pct(tx), tw0["index"].get("發行量加權股價指數", {}).get("pct")),
+        ("taiex_pct", "加權指數漲跌幅 %", pct(tx, tx_prev), tw0["index"].get("發行量加權股價指數", {}).get("pct")),
         ("otc", "櫃買指數", to.get("regularMarketPrice", np.nan), otc0),
-        ("otc_pct", "櫃買指數漲跌幅 %", pct(to), otc_p0),
+        ("otc_pct", "櫃買指數漲跌幅 %", pct(to, otc0), otc_p0),
         # Yahoo 沒有櫃買指數即時值時，改提供上櫃個股平均漲跌幅
         ("otc_avg", "上櫃個股平均漲跌幅 %", avg_chg(now_q, ind, "上櫃"), avg_chg(prev_q, ind, "上櫃")),
         ("value_twse", "上市成交金額（億，個股＋ETF 估算）", round(qsum(now_q, ind, tw_c), 1), round(qsum(prev_q, ind, tw_c), 1)),
@@ -385,7 +415,7 @@ def run_live():
     if len(hist):
         hist = hist[hist.date.astype(str) <= D]
         hist.assign(date=hist.date.astype(str)).round(2).to_csv(OUT / "market_index.csv", index=False)
-    print(f"盤中總覽（{session}，報價時間 {qt:%H:%M}）：{len(df)} 檔，與 {P} 收盤比較；加權指數 {tx.get('regularMarketPrice')}（{pct(tx)}%）")
+    print(f"盤中總覽（{session}，報價時間 {qt:%H:%M}）：{len(df)} 檔，與 {P} 收盤比較；加權指數 {tx.get('regularMarketPrice')}（{pct(tx, tx_prev)}%）")
 
 
 def main():

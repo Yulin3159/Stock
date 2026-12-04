@@ -269,7 +269,7 @@
 <div class="ty">
   <header class="ty-head" id="overview">
     <h1 class="ty-title">台股配息規劃</h1>
-    <p class="ty-sub">資料截止 <span data-draw="asof" data-source="forecast">—</span>。股價取自證交所、櫃買中心與 Yahoo Finance，配息取自 Yahoo Finance 與 FinMind；每天早上 8 點、下午 2 點自動更新。</p>
+    <p class="ty-sub">資料截止 <span data-draw="asof" data-source="forecast">—</span>。股價取自證交所、櫃買中心與 Yahoo Finance，配息取自 Yahoo Finance 與 FinMind。交易日 9:22～14:22 每小時更新盤中價（約延遲 20 分鐘），17:00 以官方收盤做今日總匯，早上 8 點更新配息與報告。</p>
   </header>
 
   <div class="ty-tabs" role="tablist" aria-label="頁面">
@@ -352,7 +352,7 @@
       <div class="ty-kpi" id="pf-kpi-value">
         <div class="ty-kpi-label">持股市值（元）</div>
         <div class="ty-kpi-value ty-money" data-draw="pf-value" data-source="pf_total" data-field="value" data-row="0">—</div>
-        <div class="ty-kpi-note">以 <span data-draw="asof2" data-source="forecast">—</span> 收盤價計算</div>
+        <div class="ty-kpi-note">以 <span data-draw="asof2" data-source="forecast">—</span> 價格計算</div>
       </div>
       <div class="ty-kpi" id="pf-kpi-yield">
         <div class="ty-kpi-label"><span data-draw="yr">—</span> 入帳殖利率</div>
@@ -952,7 +952,7 @@
 window.TY = (function () {
   const st = { cat: 'all', q: '', sort: 'avg_yield', sel: null };
   const num = (v) => (v === '' || v == null ? NaN : +v);
-  const pct = (v) => (isFinite(v) ? v.toFixed(2) + '%' : '—');
+  const pct = (v) => (v != null && v !== '' && isFinite(v) ? (+v).toFixed(2) + '%' : '—');
   const fmtInt = d3.format(',');
   const fmtPx = d3.format(',.2f');
   let sortedCache = null, sortedSrc = null;
@@ -1934,7 +1934,14 @@ dash.calc('sim_month', {
     if (r.status !== 'ok' || !r.data.length) { el.textContent = '—'; return; }
     let m = '';
     for (const f of r.data) if (f.price_date && f.price_date > m) m = f.price_date;
-    el.textContent = m || '—';
+    // 盤中更新時標出報價時間
+    const sm = dash.data('market_summary');
+    let tag = '';
+    if (sm.status === 'ok') {
+      const g = (k) => (sm.data.find((x) => x.key === k) || {}).today;
+      if (g('date') === m && (g('session') === '盤中' || g('session') === '收盤')) tag = `（${g('session')} ${g('updated')} 報價）`;
+    }
+    el.textContent = m ? m + tag : '—';
   };
   dash.draw('asof', asof);
   dash.draw('asof2', asof);
@@ -2365,6 +2372,7 @@ dash.calc('sim_month', {
     return b;
   };
   dash.draw('mk-head', (el) => {
+    dash.draw('asof'); dash.draw('asof2'); // 持股頁的資料時間跟著盤中狀態更新
     const m = summ(); if (!m) { el.textContent = '台股每日總覽'; return; }
     const ses = m.session ? m.session.t : '收盤總匯', at = m.updated ? m.updated.t : '';
     el.replaceChildren();
