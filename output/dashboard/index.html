@@ -267,7 +267,12 @@
   .ty-flag { color: var(--color-warn); cursor: help; margin-left: 4px; }
   .ty-pies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-lg, 24px); }
   @media (max-width: 760px) { .ty-pies { grid-template-columns: minmax(0, 1fr); } }
-  .ty-pie { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: center; }
+  .ty-pie-info { grid-column: 1 / -1; margin: 0; min-height: 2.6em; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+  .ty-pie-info b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .ty-pie li { cursor: pointer; border-radius: 3px; }
+  .ty-pie li.on { background: var(--color-bg); }
+  .ty-pie svg path { cursor: pointer; transition: opacity .15s; }
+  .ty-pie { position: relative; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: center; }
   @media (max-width: 420px) { .ty-pie { grid-template-columns: 130px minmax(0, 1fr); gap: 10px; } }
   .ty-pie h3 { grid-column: 1 / -1; margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
   .ty-pie svg { width: 100%; height: auto; display: block; }
@@ -2548,29 +2553,43 @@ dash.calc('sim_month', {
         .attr('aria-label', `${title}家數的產業分布：` + items.map((x) => `${x.k} ${x.v} 家`).join('、'));
       const g = svg.append('g').attr('transform', `translate(${R},${R})`);
       const arcs = d3.pie().sort(null).value((x) => x.v)(items);
-      const tp = TY.tip(box);
-      g.selectAll('path').data(arcs).join('path').attr('d', d3.arc().innerRadius(R * 0.58).outerRadius(R - 2).padAngle(0.012))
-        .style('fill', (a) => a.data.c).style('opacity', (a) => (a.data.other ? 0.35 : 1))
-        .style('stroke', 'var(--color-panel)').style('stroke-width', 1)
-        .on('mousemove', (ev, a) => tp.show(ev, [a.data.k, `${title} ${a.data.v} 家（占 ${(a.data.v / n * 100).toFixed(1)}%）`,
-          ...(a.data.other ? [] : [`這個產業共 ${all.get(a.data.k) || 0} 家，${(a.data.v / (all.get(a.data.k) || 1) * 100).toFixed(0)}% ${title.slice(0, 2)}`])]))
-        .on('mouseleave', () => tp.hide());
-      g.append('text').attr('class', 'c1').attr('text-anchor', 'middle').attr('y', 4).text(n ? `${(n / (st.length || 1) * 100).toFixed(0)}%` : '—');
-      g.append('text').attr('class', 'c2').attr('text-anchor', 'middle').attr('y', 22).text(`的個股${title.slice(0, 2)}`);
+      const info = E('p', 'ty-pie-info');
+      const word = title.slice(0, 2);
+      const paths = g.selectAll('path').data(arcs).join('path').attr('d', d3.arc().innerRadius(R * 0.58).outerRadius(R - 2).padAngle(0.012))
+        .style('fill', (a) => a.data.c).style('stroke', 'var(--color-panel)').style('stroke-width', 1);
+      const lis = [];
+      const base = (x) => (x.other ? 0.35 : 1);
+      const pick = (i) => {
+        const x = items[i];
+        paths.style('opacity', (a, j) => (j === i ? base(a.data) : base(a.data) * 0.3));
+        lis.forEach((li, j) => li.classList.toggle('on', j === i));
+        const tot = x.other ? null : (all.get(x.k) || 0);
+        const B = (t) => E('b', null, t);
+        info.replaceChildren(B(x.k), `：${word} `, B(`${x.v} 家`), `，占全部${word}的 ${(x.v / (n || 1) * 100).toFixed(0)}%`,
+          ...(tot ? ['。這個產業共 ', B(`${tot} 家`), `，其中 `, B(`${(x.v / tot * 100).toFixed(0)}%`), ` ${word}`] : ['（8 大以外產業合計）']), '。');
+      };
+      const reset = () => {
+        paths.style('opacity', (a) => base(a.data)); lis.forEach((li) => li.classList.remove('on'));
+        info.textContent = '點一下或停在扇形、產業名稱上，看這個產業有幾成個股' + word + '。';
+      };
+      paths.on('pointerenter', (ev, a) => pick(a.index)).on('click', (ev, a) => pick(a.index)).on('pointerleave', reset);
+      g.append('text').attr('class', 'c1').attr('text-anchor', 'middle').attr('y', 4).style('pointer-events', 'none').text(n ? `${(n / (st.length || 1) * 100).toFixed(0)}%` : '—');
+      g.append('text').attr('class', 'c2').attr('text-anchor', 'middle').attr('y', 22).style('pointer-events', 'none').text(`的個股${word}`);
       const ul = E('ul');
-      items.forEach((x) => {
+      items.forEach((x, i) => {
         const li = E('li', mine.has(x.k) ? 'hl' : '');
         const sw = E('i'); sw.style.background = x.c; if (x.other) sw.style.opacity = '.35';
         li.append(sw, E('span', null, x.k + (mine.has(x.k) ? ' ●' : '')), E('span', 'n', `${x.v}`), E('span', 'p', `${(x.v / (n || 1) * 100).toFixed(0)}%`));
-        li.title = x.other ? `其餘產業合計 ${x.v} 家` : `${x.k}：${title} ${x.v} 家，這個產業共 ${all.get(x.k) || 0} 家`;
-        ul.append(li);
+        li.addEventListener('pointerenter', () => pick(i)); li.addEventListener('click', () => pick(i)); li.addEventListener('pointerleave', reset);
+        lis.push(li); ul.append(li);
       });
-      box.append(ul);
+      reset();
+      box.append(ul, info);
       return box;
     };
     if (!st.length) { TY.msg(el, '沒有資料'); return; }
     el.replaceChildren(pie(up, '上漲', 1), pie(dn, '下跌', -1));
-    if (mine.size) el.append(Object.assign(E('p', 'ty-hint', '● 粗體 = 你有持股的產業。停在圓餅上可看該產業有幾成個股上漲或下跌。'), { style: 'grid-column: 1 / -1; margin: 0' }));
+    if (mine.size) el.append(Object.assign(E('p', 'ty-hint', '● 粗體 = 你有持股的產業。'), { style: 'grid-column: 1 / -1; margin: 0' }));
   });
   // 一句話總結
   dash.draw('mk-summary', (el) => {
