@@ -242,7 +242,42 @@
   .ty-day[aria-pressed="true"] i { background: var(--color-bg); opacity: .7; }
   .ty-day[aria-pressed="true"] .w { color: inherit; opacity: .75; }
   .ty-day:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
-  #mk-sector .ty-dbars { display: block; columns: 2 320px; column-gap: 32px; }
+  #mk-sector .ty-dbars.all { display: block; columns: 2 260px; column-gap: 28px; }
+  .ty-dbar-gap { text-align: center; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1; padding: 2px 0; }
+  .ty-pf-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+  .ty-kpis4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .ty-kpis4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ty-kpis-sm { margin: var(--cds-gap-sm) 0 var(--cds-gap-md); }
+  .ty-next-head { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); margin-top: var(--cds-gap-md); }
+  .ty-next-head h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .ty-next { list-style: none; margin: 0; padding: 0; }
+  .ty-next li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; }
+  .ty-next li.mh { display: block; border-top: 0; padding: 12px 0 2px; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+  .ty-next li.done { opacity: .55; }
+  .ty-next .dt { font-weight: var(--cds-font-weight-medium); }
+  .ty-next .dt small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10px; }
+  .ty-next .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-next .nm .ty-chip { margin-left: 6px; font-size: 10px; padding: 0 6px; }
+  .ty-next .am { text-align: right; font-weight: var(--cds-font-weight-medium); }
+  .ty-next .am small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10px; }
+  .ty-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-sm); margin: var(--cds-gap-md) 0 0; padding-top: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); }
+  .ty-stats dt { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ty-stats dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .ty-stats dd small { font-weight: 400; color: var(--color-fg-muted); }
+  .ty-flag { color: var(--color-warn); cursor: help; margin-left: 4px; }
+  .ty-mk-sum { margin: 0; font-size: var(--cds-font-size-body); line-height: 1.7; max-width: 72ch; }
+  .ty-mk-sum b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .ty-mv4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cds-gap-md); }
+  @media (max-width: 980px) { .ty-mv4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .ty-mv4 { grid-template-columns: minmax(0, 1fr); } }
+  .ty-mv4 h3 { margin: 0 0 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .ty-mv4 ol { list-style: none; margin: 0; padding: 0; }
+  .ty-mv4 li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 5px 0; border-top: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+  .ty-mv4 li .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-mv4 li .nm small { color: var(--color-fg-muted); font-size: 10px; margin-left: 4px; }
+  .ty-mv4 .ty-chip { font-size: 10px; padding: 0 5px; line-height: 1.5; }
+  .ty-mv4 li .v { text-align: right; font-weight: var(--cds-font-weight-medium); }
+  .ty-mv4 li .v small { display: block; font-weight: 400; font-size: 10px; color: var(--color-fg-muted); }
   #mk-sector .ty-dbar { break-inside: avoid; margin-bottom: 2px; }
   .ty-ses { display: inline-block; font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); vertical-align: 3px; margin-right: 4px; }
   .ty-ses.live { color: var(--color-bad); border-color: currentColor; }
@@ -275,16 +310,170 @@
   <div class="ty-tabs" role="tablist" aria-label="頁面">
     <button type="button" class="ty-tab" role="tab" id="tab-portfolio" data-tab="portfolio" aria-selected="true">我的持股</button>
     <button type="button" class="ty-tab" role="tab" id="tab-market" data-tab="market" aria-selected="false">台股每日總覽</button>
-    <button type="button" class="ty-tab" role="tab" id="tab-analysis" data-tab="analysis" aria-selected="false">持股分析</button>
     <button type="button" class="ty-tab" role="tab" id="tab-ranking" data-tab="ranking-tab" aria-selected="false">高殖利率排行</button>
     <button type="button" class="ty-tab" role="tab" id="tab-etf" data-tab="etf-tab" aria-selected="false">ETF 專區</button>
   </div>
 
   <section class="ty-panel" id="portfolio" role="tabpanel" aria-labelledby="tab-portfolio">
-    <div class="ty-privacy-bar">
+    <div class="ty-pf-bar">
+      <div class="ty-seg" role="group" aria-label="入帳年度">
+        <button type="button" class="ty-seg-btn ty-year-btn" data-year="2026" aria-pressed="true">2026</button>
+        <button type="button" class="ty-seg-btn ty-year-btn" data-year="2027" aria-pressed="false">2027 預估</button>
+      </div>
       <button type="button" class="ty-btn ghost" id="ty-privacy" aria-pressed="false" data-draw="privacy-label">—</button>
     </div>
-    <section class="ty-card" id="add-holding">
+
+    <section class="ty-kpis ty-kpis4" id="pf-kpis">
+      <div class="ty-kpi">
+        <div class="ty-kpi-label">持股市值（元）</div>
+        <div class="ty-kpi-value ty-money" data-draw="pf-value" data-source="pf_total" data-field="value" data-row="0">—</div>
+        <div class="ty-kpi-note">以 <span data-draw="asof2" data-source="forecast">—</span> 價格計算</div>
+      </div>
+      <div class="ty-kpi">
+        <div class="ty-kpi-label">今日損益（元）</div>
+        <div class="ty-kpi-value ty-money" data-draw="an-day" data-source="an_total" data-field="day_change" data-row="0">—</div>
+        <div class="ty-kpi-note" data-draw="an-day-note">—</div>
+      </div>
+      <div class="ty-kpi">
+        <div class="ty-kpi-label"><span data-draw="yr">—</span> 入帳現金股利（元）</div>
+        <div class="ty-kpi-value ty-money" data-draw="pf-income" data-source="pf_total" data-field="income" data-row="0">—</div>
+        <div class="ty-kpi-note ty-money" data-draw="pf-income-note">—</div>
+      </div>
+      <div class="ty-kpi">
+        <div class="ty-kpi-label"><span data-draw="yr">—</span> 入帳殖利率</div>
+        <div class="ty-kpi-value" data-draw="pf-yield" data-source="pf_total" data-field="yield" data-row="0">—</div>
+        <div class="ty-kpi-note ty-money" data-draw="pf-stock-note">—</div>
+      </div>
+    </section>
+
+  <section class="ty-card" id="an-brief">
+    <div class="ty-table-head">
+      <h2>今日重點</h2>
+      <span class="ty-count" data-draw="an-updated" data-source="brief">—</span>
+    </div>
+    <p class="ty-meta" data-draw="an-index" data-source="brief">—</p>
+    <p class="ty-brief" data-draw="an-summary" data-source="brief">—</p>
+    <ul class="ty-points" data-draw="an-points" data-source="brief"></ul>
+    <p class="ty-hint">由 Claude 依當天的持股、股價、新聞與公司重大訊息整理，每天早上 8 點、下午 2 點更新。僅供參考，不構成投資建議。</p>
+  </section>
+
+    <section class="ty-card" id="pf-pay">
+      <div class="ty-table-head">
+        <h2><span data-draw="yr">—</span> 股利入帳</h2>
+      </div>
+      <div class="ty-chart-sm" data-draw="pf-month-chart" data-source="pf_month"></div>
+      <div class="ty-next-head">
+        <h3 data-draw="pf-next-title">接下來入帳</h3>
+        <button type="button" class="ty-btn ghost" id="ty-cal-all" aria-pressed="false">看全部</button>
+      </div>
+      <ol class="ty-next" data-draw="pf-next" data-source="pf_cal"></ol>
+      <p class="ty-hint">長條深色是已入帳、淺色是還沒入帳。「約」= 推估的入帳日（用過去除息到發放的平均天數）。金額已算進定期定額在除息前買到的股數，實際以公司公告為準。</p>
+    </section>
+
+    <section class="ty-card" id="holdings">
+      <div class="ty-table-head">
+        <h2>持股明細</h2>
+        <span class="ty-count" data-draw="pf-count">—</span>
+      </div>
+      <div class="ty-tbl-tools">
+        <span class="ty-hint">⚠ 是體檢提醒，停在上面看內容</span>
+        <button type="button" class="ty-btn ghost" id="ty-pf-more" aria-pressed="false">顯示更多欄位</button>
+      </div>
+      <div class="ty-table-wrap">
+        <table class="ty-table" data-source="pf_rows" data-row-key="stock">
+          <thead>
+            <tr>
+              <th data-field="stock">代號</th>
+              <th data-field="name">名稱</th>
+              <th data-field="shares" class="num">股數</th>
+              <th data-field="close" class="num">股價</th>
+              <th data-field="chg_1d" class="num">今日</th>
+              <th data-field="value" class="num">市值</th>
+              <th data-field="weight" class="num">占比</th>
+              <th data-field="income" class="num"><span data-draw="yr">—</span> 入帳現金</th>
+              <th data-field="recv_yield" class="num">入帳殖利率</th>
+              <th data-field="recv_ps" class="num ty-x"><span data-draw="yr">—</span> 每股現金</th>
+              <th data-field="new_shares" class="num ty-x">配股（股）</th>
+              <th data-field="div_2025" class="num ty-x">2025 每股股利</th>
+              <th data-field="yield_2025" class="num ty-x">2025 殖利率</th>
+              <th data-field="cost_yield" class="num ty-x">成本殖利率</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody data-draw="pf-body"></tbody>
+        </table>
+      </div>
+      <span hidden data-draw="pf-an-sync" data-source="an_rows"></span>
+      <p class="ty-formmsg" id="ty-del-msg" hidden>刪除沒有成功，請再試一次。</p>
+    </section>
+
+    <div class="ty-grid">
+  <section class="ty-card" id="an-weights">
+    <h2>持股配置</h2>
+    <p class="ty-hint">各檔市值占總市值的比例。深色是個股，淺色是 ETF。</p>
+    <div data-draw="an-weight-bars" data-source="an_rows"></div>
+      <dl class="ty-stats">
+        <div><dt>最大持股</dt><dd><span data-draw="an-top" data-source="an_total" data-field="top_weight" data-row="0">—</span> <small data-draw="an-top-note">—</small></dd></div>
+        <div><dt>台積電曝險</dt><dd data-draw="an-tsmc" data-source="an_total" data-field="tsmc_weight" data-row="0">—</dd></div>
+        <div><dt>ETF : 個股</dt><dd data-draw="an-mix" data-source="an_total" data-field="etf_weight" data-row="0">—</dd></div>
+      </dl>
+  </section>
+    <section class="ty-card" id="pf-today">
+      <div class="ty-table-head">
+        <h2>今日漲跌</h2>
+        <span class="ty-legend"><span><i class="ty-sw" style="background:var(--color-bad)"></i>今日漲跌</span><span><i class="ty-tick"></i>前一日</span></span>
+      </div>
+      <div class="ty-dbars" data-draw="mk-mine-bars" data-source="mkt_rows"></div>
+    </section>
+    </div>
+
+  <section class="ty-card" id="an-news">
+    <div class="ty-table-head">
+      <h2>持股相關新聞 Top 10</h2>
+      <span class="ty-count" data-draw="an-news-count" data-source="news">—</span>
+    </div>
+    <p class="ty-hint">從持股近 3 天的新聞與公司重大訊息中，挑出對你的部位影響最大的 10 則。排序考量：持股占比、消息對股價或配息的影響、時效。「偏多 / 偏空」是對該檔股價的初步判讀。</p>
+    <ol class="ty-news" data-draw="an-news-list" data-source="news"></ol>
+  </section>
+
+  <section class="ty-card" data-fold-default="1" id="an-company">
+    <div class="ty-table-head">
+      <h2>公司動態：法說會、營收與財報</h2>
+      <span class="ty-count" data-draw="an-co-count">—</span>
+    </div>
+    <p class="ty-hint">月營收與今年累計 EPS 來自證交所、櫃買中心公開資料（營收單位換算為億元）。法說會重點與近況由 Claude 依公司公告與新聞整理，每天更新。年報、財報與法說會簡報連到公開資訊觀測站，可直接下載官方檔案。ETF 沒有月營收與法說會，不列入。</p>
+    <div class="ty-co" data-draw="an-co-cards" data-source="an_company"></div>
+  </section>
+
+  <section class="ty-card" data-fold-default="1" id="an-check">
+    <div class="ty-table-head">
+      <h2>個股體檢（詳細）</h2>
+      <span class="ty-count" data-draw="an-count">—</span>
+    </div>
+    <p class="ty-hint">漲跌以收盤價計算（紅漲綠跌）。52 週位置：最左是一年內最低價、最右是最高價。殖利率比較：今年入帳殖利率與近 5 年平均相比，高於平均表示以現價買進的配息報酬比過去好。</p>
+    <div class="ty-table-wrap">
+      <table class="ty-table" data-source="an_rows" data-row-key="stock">
+        <thead>
+          <tr>
+            <th data-field="stock">代號</th>
+            <th data-field="name">名稱</th>
+            <th data-field="weight" class="num">占比</th>
+            <th data-field="close" class="num">收盤價</th>
+            <th data-field="chg_1d" class="num">今日</th>
+            <th data-field="chg_1m" class="num">近 1 月</th>
+            <th data-field="chg_ytd" class="num">今年以來</th>
+            <th data-field="pos_52w">52 週位置</th>
+            <th data-field="recv_yield" class="num">2026 入帳殖利率</th>
+            <th data-field="avg_yield" class="num">近 5 年平均殖利率</th>
+            <th data-field="notes">提醒</th>
+          </tr>
+        </thead>
+        <tbody data-draw="an-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+    <section class="ty-card" data-fold-default="1" id="add-holding">
       <h2>新增或修改持股</h2>
       <form class="ty-form" id="ty-hold-form" autocomplete="off">
         <label class="ty-field">代號或名稱<input id="ty-hold-code" class="wide" list="ty-stock-list" required placeholder="例如 0056 或 元大高股息"></label>
@@ -298,7 +487,7 @@
       <p class="ty-hint">沒填買進日期：會覆蓋這檔的股數，視為今年一直持有。有填買進日期：會「加一筆」到這檔，配息只算除息日前已買進的股數，適合分批買進或定期定額。持股只存在你的帳號，其他看得到這個頁面的人看不到。</p>
     </section>
 
-    <section class="ty-card" id="dca">
+    <section class="ty-card" data-fold-default="1" id="dca">
       <h2>定期定額</h2>
       <form class="ty-form" id="ty-dca-form" autocomplete="off">
         <label class="ty-field">代號或名稱<input id="ty-dca-code" class="wide" list="ty-stock-list" required placeholder="例如 0050"></label>
@@ -330,114 +519,20 @@
       <p class="ty-formmsg" id="ty-dca-del-msg" hidden>刪除沒有成功，請再試一次。</p>
     </section>
 
-    <div class="ty-controls" id="pf-year">
-      <span class="ty-hint">看哪一年入帳：</span>
-      <div class="ty-seg" role="group" aria-label="入帳年度">
-        <button type="button" class="ty-seg-btn ty-year-btn" data-year="2026" aria-pressed="true">2026</button>
-        <button type="button" class="ty-seg-btn ty-year-btn" data-year="2027" aria-pressed="false">2027 預估</button>
+    <section class="ty-card" data-fold-default="1" id="tax">
+      <h2>稅與二代健保</h2>
+      <div class="ty-kpis ty-kpis-sm">
+        <div class="ty-kpi">
+          <div class="ty-kpi-label"><span data-draw="yr">—</span> 股利可抵減稅額（元）</div>
+          <div class="ty-kpi-value ty-money" data-draw="pf-credit" data-source="pf_total" data-field="credit" data-row="0">—</div>
+          <div class="ty-kpi-note">（現金 + 配股按面額 10 元）× 8.5%，每戶上限 80,000</div>
+        </div>
+        <div class="ty-kpi">
+          <div class="ty-kpi-label"><span data-draw="yr">—</span> 二代健保補充保費（元）</div>
+          <div class="ty-kpi-value ty-money" data-draw="pf-nhi" data-source="pf_total" data-field="nhi" data-row="0">—</div>
+          <div class="ty-kpi-note">單筆 ≥ 20,000 元者扣 2.11%</div>
+        </div>
       </div>
-    </div>
-
-    <section class="ty-kpis" id="pf-kpis">
-      <div class="ty-kpi" id="pf-kpi-income">
-        <div class="ty-kpi-label"><span data-draw="yr">—</span> 入帳現金股利（元）</div>
-        <div class="ty-kpi-value ty-money" data-draw="pf-income" data-source="pf_total" data-field="income" data-row="0">—</div>
-        <div class="ty-kpi-note ty-money" data-draw="pf-income-note">—</div>
-      </div>
-      <div class="ty-kpi" id="pf-kpi-stock">
-        <div class="ty-kpi-label"><span data-draw="yr">—</span> 配股（股）</div>
-        <div class="ty-kpi-value ty-money" data-draw="pf-stock" data-source="pf_total" data-field="stock_shares" data-row="0">—</div>
-        <div class="ty-kpi-note ty-money" data-draw="pf-stock-note">—</div>
-      </div>
-      <div class="ty-kpi" id="pf-kpi-value">
-        <div class="ty-kpi-label">持股市值（元）</div>
-        <div class="ty-kpi-value ty-money" data-draw="pf-value" data-source="pf_total" data-field="value" data-row="0">—</div>
-        <div class="ty-kpi-note">以 <span data-draw="asof2" data-source="forecast">—</span> 價格計算</div>
-      </div>
-      <div class="ty-kpi" id="pf-kpi-yield">
-        <div class="ty-kpi-label"><span data-draw="yr">—</span> 入帳殖利率</div>
-        <div class="ty-kpi-value" data-draw="pf-yield" data-source="pf_total" data-field="yield" data-row="0">—</div>
-        <div class="ty-kpi-note">今年入帳現金 ÷ 持股市值</div>
-      </div>
-      <div class="ty-kpi" id="pf-kpi-credit">
-        <div class="ty-kpi-label">股利可抵減稅額（元）</div>
-        <div class="ty-kpi-value ty-money" data-draw="pf-credit" data-source="pf_total" data-field="credit" data-row="0">—</div>
-        <div class="ty-kpi-note">（現金 + 配股按面額 10 元）× 8.5%，每戶上限 80,000</div>
-      </div>
-      <div class="ty-kpi" id="pf-kpi-nhi">
-        <div class="ty-kpi-label">二代健保補充保費（元）</div>
-        <div class="ty-kpi-value ty-money" data-draw="pf-nhi" data-source="pf_total" data-field="nhi" data-row="0">—</div>
-        <div class="ty-kpi-note">當年入帳中，單筆 ≥ 20,000 元者扣 2.11%</div>
-      </div>
-    </section>
-
-    <section class="ty-card" id="pf-months">
-      <h2><span data-draw="yr">—</span> 每月股利入帳</h2>
-      <p class="ty-hint">深色是已經入帳，淺色是還沒入帳（已除息待發放、已公告或預估）。所得稅也按入帳日歸屬年度。2027 全部為預估，已含定期定額增加的股數。</p>
-      <div class="ty-chart-sm" data-draw="pf-month-chart" data-source="pf_month"></div>
-    </section>
-
-    <section class="ty-card" id="pf-calendar">
-      <div class="ty-table-head">
-        <h2>入帳行事曆</h2>
-        <span class="ty-count" data-draw="pf-cal-count">—</span>
-      </div>
-      <p class="ty-hint">依入帳日由早到晚排列。「除息時股數」= 除息日前已持有的股數，加上定期定額在除息日前預計買到的股數。入帳日標「約」的是推估：用這檔過去除息到發放的平均天數，沒有紀錄時個股抓 30 天、ETF 抓 24 天；配股抓除權後 30 天。實際日期以公司公告為準。</p>
-      <div class="ty-table-wrap">
-        <table class="ty-table" data-source="pf_cal" data-row-key="key">
-          <thead>
-            <tr>
-              <th data-field="pay_date">入帳日</th>
-              <th data-field="stock">代號</th>
-              <th data-field="name">名稱</th>
-              <th data-field="type">類型</th>
-              <th data-field="ex_date">除息（權）日</th>
-              <th data-field="per_share" class="num">每股</th>
-              <th data-field="shares" class="num">除息時股數</th>
-              <th data-field="cash" class="num">入帳現金（元）</th>
-              <th data-field="new_shares" class="num">配發股數</th>
-              <th data-field="nhi" class="num">二代健保</th>
-              <th data-field="status">狀態</th>
-            </tr>
-          </thead>
-          <tbody data-draw="pf-cal-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="ty-card" id="holdings">
-      <div class="ty-table-head">
-        <h2>我的持股</h2>
-        <span class="ty-count" data-draw="pf-count">—</span>
-      </div>
-      <p class="ty-hint">每股金額已換算成目前股數基準。有填買進日期的標的，只算除息日前已買進的股數；沒填的視為今年一直持有。</p>
-      <div class="ty-table-wrap">
-        <table class="ty-table" data-source="pf_rows" data-row-key="stock">
-          <thead>
-            <tr>
-              <th data-field="stock">代號</th>
-              <th data-field="name">名稱</th>
-              <th data-field="shares" class="num">股數</th>
-              <th data-field="close" class="num">收盤價</th>
-              <th data-field="value" class="num">市值</th>
-              <th data-field="div_2025" class="num">2025 每股現金股利（元）</th>
-              <th data-field="yield_2025" class="num">2025 殖利率</th>
-              <th data-field="recv_ps" class="num"><span data-draw="yr">—</span> 入帳每股現金（元）</th>
-              <th data-field="income" class="num"><span data-draw="yr">—</span> 入帳現金（元）</th>
-              <th data-field="new_shares" class="num"><span data-draw="yr">—</span> 配股（股）</th>
-              <th data-field="recv_yield" class="num"><span data-draw="yr">—</span> 入帳殖利率</th>
-              <th data-field="cost_yield" class="num">成本殖利率</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody data-draw="pf-body"></tbody>
-        </table>
-      </div>
-      <p class="ty-formmsg" id="ty-del-msg" hidden>刪除沒有成功，請再試一次。</p>
-    </section>
-
-    <section class="ty-card" id="tax">
-      <h2>股利怎麼課稅</h2>
       <div class="ty-tax">
         <div>
           <h3>所得稅：二選一，報稅時系統會幫你挑划算的</h3>
@@ -469,132 +564,35 @@
 
   <section class="ty-panel" id="market" role="tabpanel" aria-labelledby="tab-market" hidden>
     <p class="ty-lede" lang="zh-TW" data-draw="mk-head" data-source="market_summary">台股每日總覽</p>
-    <p class="ty-sub">上市櫃全部個股行情，和前一個交易日收盤比較。紅色漲、綠色跌。交易日 9:00～13:00 每個整點更新盤中狀況（Yahoo 報價，約延遲 20 分鐘，畫面上的時間是報價時間），14:00 補上收盤價；17:00 以證交所、櫃買中心官方收盤資料做今日總匯。</p>
+    <p class="ty-mk-sum" data-draw="mk-summary" data-source="mkt_rows">—</p>
     <div class="ty-mk-kpis" data-draw="mk-kpis" data-source="market_summary"></div>
 
-    <section class="ty-card" id="mk-trend">
-      <h2>加權指數近 6 個月</h2>
-      <div class="ty-chart-sm" data-draw="mk-trend-chart" data-source="market_index"></div>
-    </section>
-    <section class="ty-card" id="mk-sector">
-      <div class="ty-table-head">
-        <h2 data-draw="mk-sector-title" data-source="market_summary">類股漲跌</h2>
-        <span class="ty-legend"><span><i class="ty-sw" style="background:var(--color-bad)"></i>今日</span><span><i class="ty-tick"></i>前一日</span></span>
-      </div>
-      <div class="ty-dbars" data-draw="mk-sector-bars" data-source="market_sector"></div>
-    </section>
-
+    <div class="ty-grid">
+      <section class="ty-card" id="mk-trend">
+        <h2>加權指數近 6 個月</h2>
+        <div class="ty-chart-sm" data-draw="mk-trend-chart" data-source="market_index"></div>
+      </section>
+      <section class="ty-card" id="mk-sector">
+        <div class="ty-table-head">
+          <h2 data-draw="mk-sector-title" data-source="market_summary">類股漲跌</h2>
+          <button type="button" class="ty-btn ghost" id="ty-sec-all" aria-pressed="false">看全部</button>
+        </div>
+        <p class="ty-hint">長條是今日，黑色刻度是前一日。預設只看最強與最弱各 5 類。</p>
+        <div class="ty-dbars one" data-draw="mk-sector-bars" data-source="market_sector"></div>
+      </section>
+    </div>
 
     <section class="ty-card" id="mk-movers">
       <div class="ty-table-head">
-        <h2>個股排行</h2>
-        <div class="ty-seg ty-seg-sm" role="group" aria-label="排行類型">
-          <button type="button" class="ty-seg-btn ty-mv" data-scope="個股" data-k="up" aria-pressed="true">漲幅</button>
-          <button type="button" class="ty-seg-btn ty-mv" data-scope="個股" data-k="down" aria-pressed="false">跌幅</button>
-          <button type="button" class="ty-seg-btn ty-mv" data-scope="個股" data-k="value" aria-pressed="false">成交值</button>
-          <button type="button" class="ty-seg-btn ty-mv" data-scope="個股" data-k="surge" aria-pressed="false">爆量</button>
-        </div>
+        <h2>個股排行 前 5 名</h2>
+        <span class="ty-hint">漲跌幅限成交 100 張以上 · 停在列上看前一日比較</span>
       </div>
-      <p class="ty-hint" data-draw="mk-movers-hint">—</p>
-      <ol class="ty-movers" data-draw="mk-movers" data-source="mkt_rows"></ol>
+      <div class="ty-mv4" data-draw="mk-movers4" data-source="mkt_rows"></div>
     </section>
 
-    <section class="ty-card" id="mk-mine">
-      <div class="ty-table-head">
-        <h2>我的持股今天</h2>
-        <span class="ty-legend"><span><i class="ty-sw" style="background:var(--color-bad)"></i>今日漲跌</span><span><i class="ty-tick"></i>前一日</span></span>
-      </div>
-      <div class="ty-dbars" data-draw="mk-mine-bars" data-source="mkt_rows"></div>
-    </section>
+    <p class="ty-hint">更新時間：交易日 9:00～13:00 每個整點更新盤中（Yahoo 報價，約延遲 20 分鐘，畫面時間為報價時間），14:00 補上收盤價，17:00 以證交所、櫃買中心官方資料做今日總匯。紅色漲、綠色跌。</p>
   </section>
 
-  <section class="ty-panel" id="analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
-    <section class="ty-card" id="an-brief">
-      <div class="ty-table-head">
-        <h2>今日重點</h2>
-        <span class="ty-count" data-draw="an-updated" data-source="brief">—</span>
-      </div>
-      <p class="ty-meta" data-draw="an-index" data-source="brief">—</p>
-      <p class="ty-brief" data-draw="an-summary" data-source="brief">—</p>
-      <ul class="ty-points" data-draw="an-points" data-source="brief"></ul>
-      <p class="ty-hint">由 Claude 依當天的持股、股價、新聞與公司重大訊息整理，每天早上 8 點、下午 2 點更新。僅供參考，不構成投資建議。</p>
-    </section>
-
-    <section class="ty-card" id="an-news">
-      <div class="ty-table-head">
-        <h2>持股相關新聞 Top 10</h2>
-        <span class="ty-count" data-draw="an-news-count" data-source="news">—</span>
-      </div>
-      <p class="ty-hint">從持股近 3 天的新聞與公司重大訊息中，挑出對你的部位影響最大的 10 則。排序考量：持股占比、消息對股價或配息的影響、時效。「偏多 / 偏空」是對該檔股價的初步判讀。</p>
-      <ol class="ty-news" data-draw="an-news-list" data-source="news"></ol>
-    </section>
-
-    <section class="ty-card" id="an-company">
-      <div class="ty-table-head">
-        <h2>公司動態：法說會、營收與財報</h2>
-        <span class="ty-count" data-draw="an-co-count">—</span>
-      </div>
-      <p class="ty-hint">月營收與今年累計 EPS 來自證交所、櫃買中心公開資料（營收單位換算為億元）。法說會重點與近況由 Claude 依公司公告與新聞整理，每天更新。年報、財報與法說會簡報連到公開資訊觀測站，可直接下載官方檔案。ETF 沒有月營收與法說會，不列入。</p>
-      <div class="ty-co" data-draw="an-co-cards" data-source="an_company"></div>
-    </section>
-
-    <section class="ty-kpis" id="an-kpis">
-      <div class="ty-kpi">
-        <div class="ty-kpi-label">今日持股市值變化（元）</div>
-        <div class="ty-kpi-value ty-money" data-draw="an-day" data-source="an_total" data-field="day_change" data-row="0">—</div>
-        <div class="ty-kpi-note" data-draw="an-day-note">—</div>
-      </div>
-      <div class="ty-kpi">
-        <div class="ty-kpi-label">最大持股占比</div>
-        <div class="ty-kpi-value" data-draw="an-top" data-source="an_total" data-field="top_weight" data-row="0">—</div>
-        <div class="ty-kpi-note" data-draw="an-top-note">—</div>
-      </div>
-      <div class="ty-kpi">
-        <div class="ty-kpi-label">台積電實際曝險</div>
-        <div class="ty-kpi-value" data-draw="an-tsmc" data-source="an_total" data-field="tsmc_weight" data-row="0">—</div>
-        <div class="ty-kpi-note">直接持股 + 0050 / 006208 內含的台積電（以約 6 成權重估算）</div>
-      </div>
-      <div class="ty-kpi">
-        <div class="ty-kpi-label">ETF : 個股</div>
-        <div class="ty-kpi-value" data-draw="an-mix" data-source="an_total" data-field="etf_weight" data-row="0">—</div>
-        <div class="ty-kpi-note">以市值計算</div>
-      </div>
-    </section>
-
-    <section class="ty-card" id="an-weights">
-      <h2>持股配置</h2>
-      <p class="ty-hint">各檔市值占總市值的比例。深色是個股，淺色是 ETF。</p>
-      <div data-draw="an-weight-bars" data-source="an_rows"></div>
-    </section>
-
-    <section class="ty-card" id="an-check">
-      <div class="ty-table-head">
-        <h2>個股體檢</h2>
-        <span class="ty-count" data-draw="an-count">—</span>
-      </div>
-      <p class="ty-hint">漲跌以收盤價計算（紅漲綠跌）。52 週位置：最左是一年內最低價、最右是最高價。殖利率比較：今年入帳殖利率與近 5 年平均相比，高於平均表示以現價買進的配息報酬比過去好。</p>
-      <div class="ty-table-wrap">
-        <table class="ty-table" data-source="an_rows" data-row-key="stock">
-          <thead>
-            <tr>
-              <th data-field="stock">代號</th>
-              <th data-field="name">名稱</th>
-              <th data-field="weight" class="num">占比</th>
-              <th data-field="close" class="num">收盤價</th>
-              <th data-field="chg_1d" class="num">今日</th>
-              <th data-field="chg_1m" class="num">近 1 月</th>
-              <th data-field="chg_ytd" class="num">今年以來</th>
-              <th data-field="pos_52w">52 週位置</th>
-              <th data-field="recv_yield" class="num">2026 入帳殖利率</th>
-              <th data-field="avg_yield" class="num">近 5 年平均殖利率</th>
-              <th data-field="notes">提醒</th>
-            </tr>
-          </thead>
-          <tbody data-draw="an-body"></tbody>
-        </table>
-      </div>
-    </section>
-  </section>
 
   <section class="ty-panel" id="ranking-tab" role="tabpanel" aria-labelledby="tab-ranking" hidden>
     <p class="ty-lede" data-read lang="zh-TW">近五年平均現金殖利率最高的是 <b class="dash-skeleton" data-draw="top-name" data-source="ranking" data-field="name" data-row="0">—</b>，平均每年 <b class="dash-skeleton" data-draw="top-yield" data-source="ranking" data-field="avg_yield" data-row="0">—</b>；綜合前 100 名的平均為 <b class="dash-skeleton" data-draw="kpi-avg" data-source="kpi" data-field="top_avg" data-row="0">—</b>。</p>
@@ -1378,7 +1376,7 @@ dash.calc('sim_month', {
   }
   document.querySelectorAll('.ty-tab').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
   if (location.hash === '#ranking-tab') openTab('ranking-tab');
-  if (location.hash === '#analysis') openTab('analysis');
+  if (location.hash === '#analysis') openTab('portfolio');
   if (location.hash === '#etf-tab') openTab('etf-tab');
   if (location.hash === '#market') openTab('market');
 
@@ -1603,57 +1601,86 @@ dash.calc('sim_month', {
     g.on('mousemove', (ev, d) => tp.show(ev, TY.st.private ? [`${d.month.slice(0, 4)} 年 ${+d.month.slice(5)} 月`, '金額已隱藏'] : [`${d.month.slice(0, 4)} 年 ${+d.month.slice(5)} 月`, `已入帳 ${TY.fmtInt(d.done)} 元`, `還沒入帳 ${TY.fmtInt(d.pending)} 元`])).on('mouseleave', () => tp.hide());
   });
 
-  dash.draw('pf-cal-count', (el) => {
+  TY.st.calAll = false;
+  document.querySelectorAll('#ty-cal-all').forEach((b) => b.addEventListener('click', () => {
+    TY.st.calAll = !TY.st.calAll; b.setAttribute('aria-pressed', String(TY.st.calAll)); b.textContent = TY.st.calAll ? '只看接下來' : '看全部';
+    dash.draw('pf-next'); dash.draw('pf-next-title');
+  }));
+  const calInfo = () => {
     const r = dash.data('pf_cal');
-    el.textContent = r.status === 'ok' && Array.isArray(r.data) ? `${r.data.length} 筆` : '—';
+    if (r.status !== 'ok' || !Array.isArray(r.data)) return null;
+    const up = r.data.filter((d) => d.status !== '已入帳');
+    return { all: r.data, up };
+  };
+  dash.draw('pf-next-title', (el) => {
+    const c = calInfo();
+    if (!c) { el.textContent = '接下來入帳'; return; }
+    if (TY.st.calAll) { el.textContent = `全部入帳紀錄（${c.all.length} 筆，2026 年起）`; return; }
+    const in30 = new Date(Date.parse(window.TY_TODAY) + 30 * 864e5).toISOString().slice(0, 10);
+    const soon = c.up.filter((d) => d.pay_date <= in30).reduce((s, d) => s + d.cash, 0);
+    el.replaceChildren(`接下來入帳 · 30 天內約 `, Object.assign(document.createElement('b'), { className: 'ty-money', textContent: TY.fmtInt(soon) }), ' 元');
+  });
+  dash.draw('pf-next', (ol) => {
+    dash.draw('pf-next-title');
+    const r = dash.data('pf_cal');
+    const li = (cls, ...kids) => { const x = document.createElement('li'); if (cls) x.className = cls; x.append(...kids); return x; };
+    const sp = (cls, text) => { const x = document.createElement('span'); x.className = cls; x.textContent = text; return x; };
+    if (r.status === 'error') { ol.replaceChildren(li('mh', '資料載入失敗')); return; }
+    const c = calInfo();
+    if (!c) { ol.replaceChildren(li('mh', '載入中…')); return; }
+    if (!c.all.length) { ol.replaceChildren(li('mh', '新增持股後，這裡會列出接下來的股利入帳。')); return; }
+    const list = TY.st.calAll ? c.all : c.up.slice(0, 6);
+    if (!list.length) { ol.replaceChildren(li('mh', '目前沒有待入帳的股利。')); return; }
+    const wk = ['日', '一', '二', '三', '四', '五', '六'];
+    const out = []; let mon = '';
+    list.forEach((d) => {
+      const m = d.pay_date.slice(0, 7);
+      if (m !== mon) { mon = m; out.push(li('mh', `${m.slice(0, 4)} 年 ${+m.slice(5)} 月`)); }
+      const dt = sp('dt', `${+d.pay_date.slice(5, 7)}/${+d.pay_date.slice(8, 10)}`);
+      const small = document.createElement('small'); small.textContent = (d.pay_est ? '約・' : '') + '週' + wk[new Date(d.pay_date + 'T00:00:00').getDay()]; dt.append(small);
+      const nm = sp('nm', `${d.stock} ${d.name}`);
+      const st = d.status === '已入帳' ? ['已入帳', ''] : d.status.startsWith('已除息') ? ['已除息', 'good'] : ['預估', 'warn'];
+      const chip = sp('ty-chip ' + st[1], st[0]); nm.append(chip);
+      const am = sp('am ty-money', d.type === '現金' ? `${TY.fmtInt(d.cash)} 元` : `配股 ${TY.fmtInt(d.new_shares)} 股`);
+      const sm = document.createElement('small');
+      sm.textContent = (d.type === '現金' ? `每股 ${TY.div(d.per_share)} × ${TY.fmtInt(d.shares)} 股` : `每千股 ${(d.per_share * 1000).toFixed(1)} 股`) + (d.nhi ? `・健保 −${TY.fmtInt(d.nhi)}` : '');
+      am.append(sm);
+      const x = li(d.status === '已入帳' ? 'done' : '', dt, nm, am);
+      x.title = `除息（權）日 ${d.ex_date}，狀態：${d.status}`;
+      out.push(x);
+    });
+    if (!TY.st.calAll && c.up.length > list.length) out.push(li('mh', `還有 ${c.up.length - list.length} 筆，按「看全部」展開`));
+    ol.replaceChildren(...out);
   });
 
-  dash.draw('pf-cal-body', (tb) => {
-    const r = dash.data('pf_cal');
-    const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; return c; };
-    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 11; tr.append(c); tb.replaceChildren(tr); };
-    if (r.status === 'error') return empty('資料載入失敗');
-    if (r.status !== 'ok' || !Array.isArray(r.data)) return empty('載入中…');
-    if (!r.data.length) return empty('新增持股後，這裡會列出每一筆股利的入帳日與金額。');
-    tb.replaceChildren(...r.data.map((d) => {
-      const tr = document.createElement('tr');
-      tr.dataset.key = d.key.split('|').map(encodeURIComponent).join(',');
-      const status = document.createElement('td');
-      const chip = document.createElement('span');
-      chip.className = 'ty-chip' + (d.status === '已入帳' ? '' : ' warn');
-      chip.textContent = d.status;
-      status.append(chip);
-      tr.append(
-        td((d.pay_est ? '約 ' : '') + d.pay_date), td(d.stock), td(d.name), td(d.type), td(d.ex_date),
-        td(d.type === '現金' ? TY.div(d.per_share) + ' 元' : '每千股 ' + (d.per_share * 1000).toFixed(1) + ' 股', 'num'),
-        td(TY.fmtInt(d.shares), 'num ty-money'),
-        td(d.type === '現金' ? TY.fmtInt(d.cash) : '—', 'num ty-money'),
-        td(d.type === '股票' ? TY.fmtInt(d.new_shares) : '—', 'num ty-money'),
-        td(d.nhi ? TY.fmtInt(d.nhi) : '0', 'num ty-money' + (d.nhi ? ' ty-neg' : '')),
-        status,
-      );
-      if (!d.pay_date.startsWith('2026')) tr.style.opacity = '0.6';
-      return tr;
-    }));
-  });
-
+  dash.draw('pf-an-sync', () => { dash.draw('pf-body'); });
+  document.querySelectorAll('#ty-pf-more').forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '隱藏更多欄位' : '顯示更多欄位';
+    document.querySelectorAll('#holdings .ty-table').forEach((t) => t.classList.toggle('show-x', on));
+  }));
   dash.draw('pf-body', (tb) => {
     const r = dash.data('pf_rows');
+    const an = dash.data('an_rows');
+    const am = new Map(an.status === 'ok' && Array.isArray(an.data) ? an.data.map((x) => [x.stock, x]) : []);
     const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; return c; };
-    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 13; tr.append(c); tb.replaceChildren(tr); };
+    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 15; tr.append(c); tb.replaceChildren(tr); };
     if (r.status === 'error') return empty('持股資料載入失敗');
     if (r.status !== 'ok' || !Array.isArray(r.data)) return empty(r.status === 'connect' || r.status === 'declined' ? '需要登入才能讀取你的持股' : '載入中…');
-    if (!r.data.length) return empty('還沒有持股。在上方輸入代號和股數，按「儲存」就會出現在這裡。也可以在「高殖利率排行」點選個股後按「加入我的持股」。');
+    if (!r.data.length) return empty('還沒有持股。展開下方「新增或修改持股」輸入代號和股數；也可以在「高殖利率排行」點選個股後按「加入我的持股」。');
     const money = (v) => (v == null || !isFinite(v) ? '—' : TY.fmtInt(v));
-    const nameCell = (d) => {
+    const chg = (v) => td(v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`, 'num' + (v > 0 ? ' ty-up' : v < 0 ? ' ty-down' : ''));
+    const nameCell = (d, a) => {
       const c = td(d.name);
+      if (a && a.notes) { const f = document.createElement('span'); f.className = 'ty-flag'; f.textContent = '⚠'; f.title = a.notes; f.setAttribute('aria-label', '提醒：' + a.notes); c.append(f); }
       if (d.dca_only) { const sm = document.createElement('div'); sm.className = 'ty-est'; sm.style.fontSize = 'var(--cds-font-size-caption)'; sm.textContent = '目前未持有，僅定期定額'; c.append(sm); }
-      if (d.lots_text) { const sm = document.createElement('div'); sm.className = 'ty-est ty-money'; sm.style.fontSize = 'var(--cds-font-size-caption)'; sm.textContent = '分批：' + d.lots_text; c.append(sm); }
+      if (d.lots_text) { const sm = document.createElement('div'); sm.className = 'ty-est ty-money ty-x-note'; sm.style.fontSize = 'var(--cds-font-size-caption)'; sm.textContent = '分批：' + d.lots_text; c.append(sm); }
       return c;
     };
     tb.replaceChildren(...r.data.map((d) => {
       const tr = document.createElement('tr');
       tr.dataset.key = encodeURIComponent(d.stock);
+      const a = am.get(d.stock);
       const del = document.createElement('td');
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'ty-btn ghost'; b.textContent = '刪除';
@@ -1670,14 +1697,16 @@ dash.calc('sim_month', {
       del.append(b);
       if (!d.found) {
         tr.append(td(d.stock), td(d.name), td(TY.fmtInt(d.shares), 'num ty-money'));
-        const c = td('這個代號沒有在上市櫃資料中，可能已下市或是興櫃股票。', 'ty-est'); c.colSpan = 9; tr.append(c, del);
+        const c = td('這個代號沒有在上市櫃資料中，可能已下市或是興櫃股票。', 'ty-est'); c.colSpan = 6; tr.append(c, del);
         return tr;
       }
       tr.append(
-        td(d.stock), nameCell(d), td(TY.fmtInt(d.shares), 'num ty-money'), td(TY.fmtPx(d.close), 'num'), td(money(d.value), 'num ty-money'),
-        td(TY.div(d.div_2025), 'num'), td(TY.pct(d.yield_2025), 'num'),
-        td(TY.div(d.recv_ps), 'num'), td(money(d.income), 'num ty-money'), td(d.new_shares ? TY.fmtInt(d.new_shares) : '0', 'num ty-money'),
-        td(TY.pct(d.recv_yield), 'num'), td(d.cost_yield == null ? '—' : TY.pct(d.cost_yield), 'num ty-money'), del,
+        td(d.stock), nameCell(d, a), td(TY.fmtInt(d.shares), 'num ty-money'), td(TY.fmtPx(d.close), 'num'),
+        chg(a ? a.chg_1d : null), td(money(d.value), 'num ty-money'), td(a ? `${a.weight.toFixed(1)}%` : '—', 'num'),
+        td(money(d.income), 'num ty-money'), td(TY.pct(d.recv_yield), 'num'),
+        td(TY.div(d.recv_ps), 'num ty-x'), td(d.new_shares ? TY.fmtInt(d.new_shares) : '0', 'num ty-money ty-x'),
+        td(TY.div(d.div_2025), 'num ty-x'), td(TY.pct(d.yield_2025), 'num ty-x'),
+        td(d.cost_yield == null ? '—' : TY.pct(d.cost_yield), 'num ty-money ty-x'), del,
       );
       return tr;
     }));
@@ -2372,7 +2401,7 @@ dash.calc('sim_month', {
     return b;
   };
   dash.draw('mk-head', (el) => {
-    dash.draw('asof'); dash.draw('asof2'); // 持股頁的資料時間跟著盤中狀態更新
+    dash.draw('asof'); dash.draw('asof2'); dash.draw('mk-summary'); // 持股頁的資料時間跟著盤中狀態更新
     const m = summ(); if (!m) { el.textContent = '台股每日總覽'; return; }
     const ses = m.session ? m.session.t : '收盤總匯', at = m.updated ? m.updated.t : '';
     el.replaceChildren();
@@ -2450,7 +2479,40 @@ dash.calc('sim_month', {
   dash.draw('mk-sector-bars', (el) => {
     const r = dash.data('market_sector');
     if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
-    divBars(el, r.data.map((x) => ({ label: x.sector, t: num2(x.pct), p: num2(x.prev_pct) })).sort((a, b) => (b.t ?? -99) - (a.t ?? -99)));
+    dash.draw('mk-summary');
+    const items = r.data.map((x) => ({ label: x.sector, t: num2(x.pct), p: num2(x.prev_pct) })).filter((x) => x.t != null).sort((a, b) => b.t - a.t);
+    el.classList.toggle('all', !!TY.st.secAll);
+    if (TY.st.secAll || items.length <= 10) { divBars(el, items); return; }
+    divBars(el, [...items.slice(0, 5), ...items.slice(-5)]);
+    el.insertBefore(E('div', 'ty-dbar-gap', `⋯ 中間 ${items.length - 10} 類 ⋯`), el.children[5]);
+  });
+  TY.st.secAll = false;
+  document.querySelectorAll('#ty-sec-all').forEach((b) => b.addEventListener('click', () => {
+    TY.st.secAll = !TY.st.secAll; b.setAttribute('aria-pressed', String(TY.st.secAll)); b.textContent = TY.st.secAll ? '只看前後 5 名' : '看全部';
+    dash.draw('mk-sector-bars');
+  }));
+  // 一句話總結
+  dash.draw('mk-summary', (el) => {
+    const m = summ(), r = dash.data('mkt_rows'), sec = dash.data('market_sector');
+    if (!m) { el.textContent = ''; return; }
+    const B = (t, cls) => E('b', cls || '', t);
+    const tp = num2(m.taiex_pct.t), t = num2(m.taiex.t);
+    const parts = ['加權指數 ', B(`${tp > 0 ? '▲' : tp < 0 ? '▼' : ''} ${sgn(tp)}`, ud(tp)), t != null ? `（${TY.fmtPx(t)}）` : ''];
+    const u = +m.up.t, d = +m.down.t;
+    parts.push('，', B(u >= d ? `上漲家數較多（${u} 漲 / ${d} 跌）` : `下跌家數較多（${u} 漲 / ${d} 跌）`));
+    const v = (num2(m.value_twse.t) || 0) + (num2(m.value_otc.t) || 0), v0 = (num2(m.value_twse.p) || 0) + (num2(m.value_otc.p) || 0);
+    if (v0 && m.session && m.session.t !== '盤中') { const vc = (v / v0 - 1) * 100; parts.push('，成交金額 ', B(yi(v)), `，${vc >= 0 ? '比前一日多' : '比前一日少'} ${Math.abs(vc).toFixed(0)}%`); }
+    else if (v0) parts.push('，盤中累計成交 ', B(yi(v)));
+    if (sec.status === 'ok' && sec.data.length) {
+      const it = sec.data.map((x) => ({ n: x.sector, v: num2(x.pct) })).filter((x) => x.v != null).sort((a, b) => b.v - a.v);
+      if (it.length > 1) parts.push('。最強類股 ', B(`${it[0].n} ${sgn(it[0].v, 1)}`, ud(it[0].v)), '、最弱 ', B(`${it[it.length - 1].n} ${sgn(it[it.length - 1].v, 1)}`, ud(it[it.length - 1].v)));
+    }
+    if (r.status === 'ok') {
+      const mine = r.data.filter((x) => x.mine && x.chg_pct != null);
+      if (mine.length) { const mu = mine.filter((x) => x.chg_pct > 0).length, mdn = mine.filter((x) => x.chg_pct < 0).length; parts.push('。你的持股 ', B(`${mu} 檔漲、${mdn} 檔跌`)); }
+    }
+    parts.push('。');
+    el.replaceChildren(...parts);
   });
   // 排行榜
   TY.st.mv = { '個股': 'up', ETF: 'value' };
@@ -2486,11 +2548,35 @@ dash.calc('sim_month', {
   document.querySelectorAll('.ty-mv').forEach((b) => b.addEventListener('click', () => {
     const sc = b.dataset.scope; TY.st.mv[sc] = b.dataset.k;
     document.querySelectorAll(`.ty-mv[data-scope="${sc}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    if (sc === 'ETF') { dash.draw('etf-movers'); dash.draw('etf-movers-hint'); } else { dash.draw('mk-movers'); dash.draw('mk-movers-hint'); }
+    if (sc === 'ETF') { dash.draw('etf-movers'); dash.draw('etf-movers-hint'); }
   }));
-  dash.draw('mk-movers', (el) => movers(el, '個股'));
   dash.draw('etf-movers', (el) => movers(el, 'ETF'));
-  dash.draw('mk-movers-hint', (el) => { el.textContent = MV[TY.st.mv['個股']].hint + '。停在列上可看前一日比較。'; });
+  dash.draw('mk-movers4', (el) => {
+    dash.draw('mk-summary');
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const L = [['up', '漲幅'], ['down', '跌幅'], ['value', '成交值'], ['surge', '爆量（比前一日）']];
+    el.replaceChildren(...L.map(([k, title]) => {
+      const cfg = MV[k];
+      const list = r.data.filter((d) => d.kind === '個股' && cfg.f(d)).sort(cfg.s).slice(0, 5);
+      const box = E('div'); box.append(E('h3', null, title));
+      const ol = E('ol');
+      list.forEach((d) => {
+        const li = E('li');
+        const nm = E('span', 'nm', `${d.id} ${d.name}`);
+        if (d.mine) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+        else nm.append(E('small', null, (d.industry || '').split('/')[0]));
+        const main = k === 'value' ? `${TY.fmtInt(Math.round(d.value_m / 100))} 億` : k === 'surge' ? `${d.vol_ratio.toFixed(1)} 倍` : sgn(d.chg_pct);
+        const v = E('span', 'v ' + (k === 'up' || k === 'down' ? ud(d.chg_pct) : ''), main);
+        if (k === 'value' || k === 'surge') { const sm = E('small', ud(d.chg_pct), sgn(d.chg_pct)); v.append(sm); }
+        li.title = `${d.id} ${d.name}｜收盤 ${TY.fmtPx(d.close)}｜今日 ${sgn(d.chg_pct)}、前一日 ${sgn(d.prev_chg_pct)}｜成交 ${TY.fmtInt(d.lots)} 張（前一日 ${d.prev_lots == null ? '—' : TY.fmtInt(d.prev_lots)} 張）`;
+        li.append(nm, v); ol.append(li);
+      });
+      if (!list.length) ol.append(E('li', null, '沒有資料'));
+      box.append(ol);
+      return box;
+    }));
+  });
   dash.draw('etf-movers-hint', (el) => { el.textContent = MV[TY.st.mv.ETF].hint + '。停在列上可看前一日比較。'; });
   dash.draw('mk-mine-bars', (el) => {
     const r = dash.data('mkt_rows');
