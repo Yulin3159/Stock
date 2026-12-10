@@ -13,6 +13,8 @@
 - market_summary.csv：大盤指標（key, label, today, prev）
 - market_sector.csv：上市各類股指數今日與前一日漲跌幅
 - market_index.csv：近 6 個月加權指數與櫃買指數收盤
+- 另由 market_extra.py 輸出 market_inst / market_inst_top / market_margin / market_world，
+  並在 market_all 加上 52 週高低（hi52 / lo52 / hilo）
 
 --live（盤中模式，交易日 9:00～13:30 每小時跑）：今日行情改用 Yahoo 批次報價（約 2 秒拿到上市櫃全部），
 前一交易日仍用證交所 / 櫃買官方收盤；並把兩天的收盤寫進 data/prices、重跑 export_dashboard.py 與 etf_eval.py，
@@ -35,6 +37,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from etf_eval import category as etf_category, freq_group  # noqa: E402
 from fetch_data import fetch_one, parse  # noqa: E402
+import market_extra  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output" / "dashboard"
@@ -336,6 +339,22 @@ def write_prices(q: dict, day: str) -> int:
     return n
 
 
+def backfill_prices(D: str, skip: set) -> None:
+    """最近 15 個交易日裡，股價檔（以 2330 為準）沒有的日子，用官方收盤補上。"""
+    ref = ROOT / "data" / "prices" / "2330.csv.gz"
+    have = set(pd.read_csv(ref).date.astype(str)) if ref.exists() else set()
+    idx = OUT / "market_index.csv"
+    days = sorted(d for d in pd.read_csv(idx).date.astype(str) if d <= D)[-15:] if idx.exists() else []
+    for d in days:
+        if d in have or d in skip:
+            continue
+        day = dt.date.fromisoformat(d)
+        tw, tp = twse_day(day), tpex_day(day)
+        if tw and tp:
+            print(f"補股價 {d}：{write_prices({**tw['quotes'], **tp['quotes']}, d)} 檔", flush=True)
+        time.sleep(1)
+
+
 def run_live():
     now = dt.datetime.now(TZ)
     today = now.date()
@@ -379,8 +398,12 @@ def run_live():
     for script in ("export_dashboard.py", "etf_eval.py"):
         r = subprocess.run([sys.executable, script], cwd=ROOT / "src", stdout=subprocess.DEVNULL)
         print(f"{script} {'完成' if r.returncode == 0 else '失敗'}", flush=True)
-    df = make_rows(now_q, prev_q, D, P, ind, frac)
+    df = market_extra.add_hilo(make_rows(now_q, prev_q, D, P, ind, frac), D)
     df.to_csv(OUT / "market_all.csv", index=False)
+    try:
+        print(f"國際行情：{market_extra.write_world()} 項", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"國際行情失敗：{e}", flush=True)
 
     def pct(m, base=None):
         base = base if base and base == base else (m or {}).get("chartPreviousClose")
@@ -430,7 +453,11 @@ def main():
     ind = dict(zip(stocks.stock_id, stocks.industry))
     now_q = {**tw["quotes"], **tp["quotes"]}
     prev_q = {**tw0["quotes"], **tp0["quotes"]}
-    df = make_rows(now_q, prev_q, D, P, ind)
+    # 股價檔補齊：今天、前一日，以及最近 15 個交易日中缺漏的日子（52 週高低要用到）
+    write_prices(prev_q, P)
+    write_prices(now_q, D)
+    backfill_prices(D, {P, D})
+    df = market_extra.add_hilo(make_rows(now_q, prev_q, D, P, ind), D)
     df.to_csv(OUT / "market_all.csv", index=False)
 
     up, dn, fl = breadth(now_q, ind, False); up0, dn0, fl0 = breadth(prev_q, ind, False)
@@ -458,6 +485,7 @@ def main():
     hist = index_history()
     hist = hist[hist.date.astype(str) <= D]
     hist.assign(date=hist.date.astype(str)).round(2).to_csv(OUT / "market_index.csv", index=False)
+    market_extra.run_close(D, dict(zip(df.id.astype(str), pd.to_numeric(df.close, errors="coerce"))))
     print(f"市場總覽：{len(df)} 檔（個股 {int((df.kind == '個股').sum())}、ETF {int((df.kind == 'ETF').sum())}）、類股 {len(sec)}、指數 {len(hist)} 天")
 
 

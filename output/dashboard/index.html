@@ -285,6 +285,36 @@
   .ty-pie li .n { text-align: right; }
   .ty-pie li .p { text-align: right; color: var(--color-fg-muted); }
   .ty-pie li.hl { font-weight: var(--cds-font-weight-medium); }
+  .ty-mk-kpis.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ty-mv4.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 520px) { .ty-mv4.two { grid-template-columns: minmax(0, 1fr); } }
+  .ty-hist { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; align-items: end; height: 190px; }
+  .ty-hist .col { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; }
+  .ty-hist .n { text-align: center; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--color-fg); }
+  .ty-hist .b { border-radius: 3px 3px 0 0; min-height: 2px; background: var(--color-fg-muted); opacity: .35; }
+  .ty-hist .b.u { background: var(--color-bad); opacity: .85; } .ty-hist .b.d { background: var(--color-ok); opacity: .85; }
+  .ty-hist .b.lim { opacity: 1; }
+  .ty-hist .l { text-align: center; font-size: 10px; color: var(--color-fg-muted); line-height: 1.2; height: 2.4em; }
+  .ty-hl-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-md); }
+  .ty-hl-top .big { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .ty-hl-top ol { list-style: none; margin: 6px 0 0; padding: 0; font-size: var(--cds-font-size-caption); }
+  .ty-hl-top li { display: flex; justify-content: space-between; gap: 6px; padding: 3px 0; border-top: 1px solid var(--color-border-line); }
+  .ty-hl-top li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-heat { position: relative; }
+  .ty-heat svg { display: block; width: 100%; height: auto; }
+  .ty-heat rect.s { cursor: pointer; }
+  .ty-heat rect.s.on { stroke: var(--color-fg); stroke-width: 2; }
+  .ty-heat text { pointer-events: none; font-variant-numeric: tabular-nums; }
+  .ty-heat .gl { font-size: 11px; font-weight: 500; fill: var(--color-fg); }
+  .ty-world { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+  .ty-world h3 { margin: 0 0 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .ty-wtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr)); gap: var(--cds-gap-sm); }
+  .ty-wt { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; }
+  .ty-wt .nm { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); grid-column: 1 / -1; }
+  .ty-wt .px { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .ty-wt .c { text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .ty-wt svg { grid-column: 1 / -1; width: 100%; height: 30px; display: block; }
+  .ty-wt .ft { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 10px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
   .ty-mk-sum { margin: 0; font-size: var(--cds-font-size-body); line-height: 1.7; max-width: 72ch; }
   .ty-mk-sum b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
   .ty-mv4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cds-gap-md); }
@@ -584,21 +614,55 @@
 
   <section class="ty-panel" id="market" role="tabpanel" aria-labelledby="tab-market">
     <p class="ty-lede" lang="zh-TW" data-draw="mk-head" data-source="market_summary">台股每日總覽</p>
-    <p class="ty-mk-sum" data-draw="mk-summary" data-source="mkt_rows">—</p>
-    <div class="ty-mk-kpis" data-draw="mk-kpis" data-source="market_summary"></div>
+    <div class="ty-subnav" role="tablist" aria-label="台股每日總覽">
+      <button type="button" class="ty-subtab" role="tab" data-sub="mk-ov" aria-selected="true">總覽</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="mk-sec" aria-selected="false">類股地圖</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="mk-rank" aria-selected="false">個股排行</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="mk-chip" aria-selected="false">法人籌碼</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="mk-world" aria-selected="false">國際行情</button>
+    </div>
 
-    <section class="ty-card" id="mk-pie">
-      <div class="ty-table-head">
-        <h2>今天漲跌的股票，來自哪些產業</h2>
-        <span class="ty-hint">上市櫃個股，依家數計算 · 同一產業兩張圖同色</span>
+    <div class="ty-sub-view" id="mk-ov">
+      <p class="ty-mk-sum" data-draw="mk-summary" data-source="mkt_rows">—</p>
+      <div class="ty-mk-kpis" data-draw="mk-kpis" data-source="market_summary"></div>
+      <div class="ty-grid">
+        <section class="ty-card" id="mk-dist">
+          <div class="ty-table-head">
+            <h2>漲跌幅分布</h2>
+            <span class="ty-hint">上市櫃個股家數</span>
+          </div>
+          <p class="ty-hint" data-draw="mk-dist-note">—</p>
+          <div class="ty-hist" data-draw="mk-dist-bars" data-source="mkt_rows"></div>
+        </section>
+        <section class="ty-card" id="mk-hl">
+          <div class="ty-table-head">
+            <h2>創一年新高 / 新低</h2>
+            <span class="ty-hint">和過去一年最高、最低價比</span>
+          </div>
+          <div data-draw="mk-hl-body" data-source="mkt_rows"></div>
+        </section>
       </div>
-      <div class="ty-pies" data-draw="mk-pies" data-source="mkt_rows"></div>
+    <section class="ty-card" id="mk-trend">
+      <h2>加權指數近 6 個月</h2>
+      <div class="ty-chart-sm" data-draw="mk-trend-chart" data-source="market_index"></div>
     </section>
+    </div>
 
-    <div class="ty-grid">
-      <section class="ty-card" id="mk-trend">
-        <h2>加權指數近 6 個月</h2>
-        <div class="ty-chart-sm" data-draw="mk-trend-chart" data-source="market_index"></div>
+    <div class="ty-sub-view" id="mk-sec" hidden>
+      <section class="ty-card" id="mk-heat">
+        <div class="ty-table-head">
+          <h2>類股地圖</h2>
+          <span class="ty-hint">方塊大小 = 成交金額 · 顏色 = 漲跌幅（紅漲綠跌，越深越多）</span>
+        </div>
+        <div class="ty-heat" data-draw="mk-heat-map" data-source="mkt_rows"></div>
+        <p class="ty-pie-info" data-draw="mk-heat-info">點一下或停在方塊上看細節。</p>
+      </section>
+      <section class="ty-card" id="mk-pie">
+        <div class="ty-table-head">
+          <h2>今天漲跌的股票，來自哪些產業</h2>
+          <span class="ty-hint">上市櫃個股，依家數計算 · 同一產業兩張圖同色</span>
+        </div>
+        <div class="ty-pies" data-draw="mk-pies" data-source="mkt_rows"></div>
       </section>
       <section class="ty-card" id="mk-sector">
         <div class="ty-table-head">
@@ -610,17 +674,69 @@
       </section>
     </div>
 
-    <section class="ty-card" id="mk-movers">
-      <div class="ty-table-head">
-        <h2>個股排行 前 5 名</h2>
-        <span class="ty-hint">漲跌幅限成交 100 張以上 · 停在列上看前一日比較</span>
-      </div>
-      <div class="ty-mv4" data-draw="mk-movers4" data-source="mkt_rows"></div>
-    </section>
+    <div class="ty-sub-view" id="mk-rank" hidden>
+      <section class="ty-card" id="mk-movers">
+        <div class="ty-table-head">
+          <h2>個股排行 前 5 名</h2>
+          <span class="ty-hint">漲跌幅限成交 100 張以上 · 停在列上看前一日比較</span>
+        </div>
+        <div class="ty-mv4" data-draw="mk-movers4" data-source="mkt_rows"></div>
+      </section>
+    </div>
 
-    <p class="ty-hint">更新時間：交易日 9:00～13:00 每個整點更新盤中（Yahoo 報價，約延遲 20 分鐘，畫面時間為報價時間），14:00 補上收盤價，17:00 以證交所、櫃買中心官方資料做今日總匯。紅色漲、綠色跌。</p>
+    <div class="ty-sub-view" id="mk-chip" hidden>
+      <section class="ty-card" id="mk-inst">
+        <div class="ty-table-head">
+          <h2>三大法人買賣超</h2>
+          <span class="ty-count" data-draw="mk-inst-date" data-source="market_inst">—</span>
+        </div>
+        <div class="ty-mk-kpis" data-draw="mk-inst-kpis" data-source="market_inst"></div>
+        <div class="ty-chart-sm" data-draw="mk-inst-chart" data-source="market_inst"></div>
+        <p class="ty-hint">上市＋上櫃，單位億元。正數是買超（買得比賣得多）。外資動向對大盤影響最大；投信常連續買進中小型股。證交所約 15:00 後公布當天資料。</p>
+      </section>
+      <section class="ty-card" id="mk-inst-top">
+        <div class="ty-table-head">
+          <h2 data-draw="mk-inst-top-title" data-source="market_inst_top">法人買賣超個股</h2>
+          <div class="ty-seg ty-seg-sm" role="group" aria-label="法人">
+            <button type="button" class="ty-seg-btn ty-inst-k" data-k="foreign" aria-pressed="true">外資</button>
+            <button type="button" class="ty-seg-btn ty-inst-k" data-k="trust" aria-pressed="false">投信</button>
+            <button type="button" class="ty-seg-btn ty-inst-k" data-k="total" aria-pressed="false">三大法人</button>
+          </div>
+        </div>
+        <div class="ty-mv4 two" data-draw="mk-inst-top-lists" data-source="market_inst_top"></div>
+        <p class="ty-hint">依估計金額（張數 × 收盤價）排序，含 ETF。</p>
+      </section>
+      <section class="ty-card" id="mk-inst-mine">
+        <div class="ty-table-head">
+          <h2>我的持股：法人動向</h2>
+          <span class="ty-hint">單位：張</span>
+        </div>
+        <div class="ty-table-wrap">
+          <table class="ty-table">
+            <thead><tr><th>代號</th><th>名稱</th><th class="num">外資</th><th class="num">投信</th><th class="num">自營商</th><th class="num">合計</th></tr></thead>
+            <tbody data-draw="mk-inst-mine-body" data-source="market_inst_top"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="ty-card" id="mk-margin">
+        <div class="ty-table-head">
+          <h2>融資融券</h2>
+          <span class="ty-count" data-draw="mk-margin-date" data-source="market_margin">—</span>
+        </div>
+        <div class="ty-mk-kpis two" data-draw="mk-margin-kpis" data-source="market_margin"></div>
+        <div class="ty-chart-sm" data-draw="mk-margin-chart" data-source="market_margin"></div>
+        <p class="ty-hint">融資＝借錢買股（多半是散戶），融資餘額持續大增常代表市場過熱，大跌時大減則代表斷頭賣壓。融券＝借股票來賣（放空）。上市＋上櫃，約晚上 9 點公布當天資料，所以通常是前一個交易日。</p>
+      </section>
+    </div>
+
+    <div class="ty-sub-view" id="mk-world" hidden>
+      <p class="ty-mk-sum" data-draw="mk-world-sum" data-source="market_world">—</p>
+      <div data-draw="mk-world-grid" data-source="market_world"></div>
+      <p class="ty-hint">Yahoo 報價，可能延遲。美股是台灣時間清晨收盤的結果，台股開盤常跟著費城半導體和台積電 ADR 走；美元兌台幣數字變大代表台幣貶值，外資通常在賣台股。</p>
+    </div>
+
+    <p class="ty-hint">更新時間：交易日 9:00～13:00 每個整點更新盤中（Yahoo 報價，約延遲 20 分鐘，畫面時間為報價時間），14:00 補上收盤價，17:00 以證交所、櫃買中心官方資料做今日總匯，法人與融資也在這時更新。紅色漲、綠色跌。</p>
   </section>
-
 
   <section class="ty-panel" id="ranking-tab" role="tabpanel" aria-labelledby="tab-ranking" hidden>
     <p class="ty-lede" data-read lang="zh-TW">近五年平均現金殖利率最高的是 <b class="dash-skeleton" data-draw="top-name" data-source="ranking" data-field="name" data-row="0">—</b>，平均每年 <b class="dash-skeleton" data-draw="top-yield" data-source="ranking" data-field="avg_yield" data-row="0">—</b>；綜合前 100 名的平均為 <b class="dash-skeleton" data-draw="kpi-avg" data-source="kpi" data-field="top_avg" data-row="0">—</b>。</p>
@@ -1297,7 +1413,7 @@ dash.calc('an_company', {
 dash.calc('mkt_rows', {
   inputs: ['market_all', 'holdings'],
   title: '全市場每日行情',
-  description: '上市櫃全部個股與 ETF 最新交易日收盤、漲跌幅、成交量（張）、成交值（百萬元），以及前一交易日的漲跌幅與成交量；量比 = 今日 ÷ 前一日成交量。ETF 另含類別、近 12 個月配息、配息頻率、下次除息與評比分數。mine = 目前持有。',
+  description: '上市櫃全部個股與 ETF 最新交易日收盤、漲跌幅、成交量（張）、成交值（百萬元），以及前一交易日的漲跌幅與成交量；量比 = 今日 ÷ 前一日成交量。hi52 / lo52 = 前一年（不含今天）最高、最低價，hilo = 1 創一年新高、-1 創一年新低。ETF 另含類別、近 12 個月配息、配息頻率、下次除息與評比分數。mine = 目前持有。',
   fn: (rows, holdings) => {
     const mine = new Set(holdings.map((h) => String(h.stock || h.id)));
     const n = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v);
@@ -1309,6 +1425,7 @@ dash.calc('mkt_rows', {
       ttm_div: n(r.ttm_div), freq: n(r.freq), freq_group: r.freq_group || '', ttm_yield: n(r.ttm_yield),
       last_ex: r.last_ex || '', last_amt: n(r.last_amt), next_ex: r.next_ex || '', next_amt: n(r.next_amt),
       exp_yield: n(r.exp_yield), score: n(r.score), rank_grp: n(r.rank_grp), eval_status: r.eval_status || '',
+      hi52: n(r.hi52), lo52: n(r.lo52), hilo: n(r.hilo) || 0,
     }));
   },
 });
@@ -1401,8 +1518,10 @@ dash.calc('sim_month', {
     document.querySelectorAll('.ty-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
     document.querySelectorAll('.ty-panel').forEach((p) => { p.hidden = p.id !== name; });
     dash.setLink(name);
-    ['pf-month-chart', 'mk-trend-chart', 'mk-pies', 'etf-chart'].forEach((n) => dash.draw(n));
+    const p = document.getElementById(name); if (p) TY.redrawIn(p);
   }
+  // 只重畫看得到的區塊（圖表寬度要在顯示後才量得到）
+  TY.redrawIn = (root) => { const seen = new Set(); root.querySelectorAll('[data-draw]').forEach((el) => { const n = el.dataset.draw; if (seen.has(n) || el.closest('[hidden]')) return; seen.add(n); dash.draw(n); }); };
   document.querySelectorAll('.ty-tab').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
   if (location.hash === '#ranking-tab') openTab('ranking-tab');
   if (location.hash === '#analysis') openTab('portfolio');
@@ -2591,6 +2710,281 @@ dash.calc('sim_month', {
     el.replaceChildren(pie(up, '上漲', 1), pie(dn, '下跌', -1));
     if (mine.size) el.append(Object.assign(E('p', 'ty-hint', '● 粗體 = 你有持股的產業。'), { style: 'grid-column: 1 / -1; margin: 0' }));
   });
+
+  // ---------- 總覽：漲跌幅分布 ----------
+  const BK = [[-Infinity, -9.5, '跌停'], [-9.5, -5, '-5%~'], [-5, -3, '-3~5%'], [-3, -1, '-1~3%'], [-1, -1e-9, '0~-1%'], [-1e-9, 1e-9, '平盤'],
+    [1e-9, 1, '0~1%'], [1, 3, '1~3%'], [3, 5, '3~5%'], [5, 9.5, '5%~'], [9.5, Infinity, '漲停']];
+  const distCounts = () => {
+    const r = dash.data('mkt_rows'); if (r.status !== 'ok') return null;
+    const st = r.data.filter((d) => d.kind === '個股' && d.chg_pct != null);
+    const c = BK.map(() => 0);
+    st.forEach((d) => { const v = d.chg_pct; const i = BK.findIndex(([a, b], j) => (j === 5 ? Math.abs(v) < 1e-9 : v > a && v <= b) || (j === 0 && v <= -9.5) || (j === 10 && v >= 9.5)); if (i >= 0) c[i]++; });
+    return { c, n: st.length };
+  };
+  dash.draw('mk-dist-bars', (el) => {
+    dash.draw('mk-dist-note');
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const { c } = distCounts(); const max = Math.max(...c, 1);
+    el.replaceChildren(...c.map((v, i) => {
+      const col = E('div', 'col');
+      const b = E('div', 'b' + (i < 5 ? ' d' : i > 5 ? ' u' : '') + (i === 0 || i === 10 ? ' lim' : ''));
+      b.style.height = `calc((100% - 4em) * ${(v / max).toFixed(4)})`;
+      if (i !== 0 && i !== 10 && i !== 5) b.style.opacity = String(0.3 + 0.55 * Math.min(1, Math.abs(i - 5) / 4));
+      col.title = `${BK[i][2]}：${v} 家`;
+      col.append(E('span', 'n', String(v)), b, E('span', 'l', BK[i][2]));
+      return col;
+    }));
+  });
+  dash.draw('mk-dist-note', (el) => {
+    const d = distCounts(); if (!d) { el.textContent = '—'; return; }
+    const { c, n } = d, up = c.slice(6).reduce((a, b) => a + b, 0), dn = c.slice(0, 5).reduce((a, b) => a + b, 0);
+    const big = c[0] + c[1] + c[9] + c[10];
+    el.textContent = `漲停 ${c[10]} 家、跌停 ${c[0]} 家；漲跌超過 5% 的有 ${big} 家（${(big / (n || 1) * 100).toFixed(0)}%）。` +
+      (dn > up * 2 ? '多數股票下跌，屬於全面性的跌勢。' : up > dn * 2 ? '多數股票上漲，屬於全面性的漲勢。' : '漲跌家數相近，個股表現分歧。');
+  });
+  // ---------- 總覽：創一年新高 / 新低 ----------
+  dash.draw('mk-hl-body', (el) => {
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const st = r.data.filter((d) => d.kind === '個股');
+    if (!st.some((d) => d.hi52 != null)) { TY.msg(el, '下一次資料更新後會出現。'); return; }
+    const box = (k, title, cls) => {
+      const list = st.filter((d) => d.hilo === k).sort((a, b) => b.value_m - a.value_m);
+      const d = E('div');
+      d.append(E('div', 'ty-hint', title), E('div', 'big ' + cls, `${list.length} 家`));
+      const ol = E('ol');
+      list.slice(0, 6).forEach((x) => {
+        const li = E('li'); const nm = E('span', null, `${x.id} ${x.name}`);
+        if (x.mine) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+        li.append(nm, E('span', ud(x.chg_pct), sgn(x.chg_pct, 1)));
+        li.title = `收盤 ${TY.fmtPx(x.close)}，前一年 ${TY.fmtPx(x.lo52)} ~ ${TY.fmtPx(x.hi52)}`;
+        ol.append(li);
+      });
+      if (list.length > 6) ol.append(E('li', 'ty-hint', `另有 ${list.length - 6} 家`));
+      d.append(ol); return d;
+    };
+    const g = E('div', 'ty-hl-top'); g.append(box(1, '創一年新高', 'ty-up'), box(-1, '創一年新低', 'ty-down'));
+    const nh = st.filter((d) => d.hilo === 1).length, nl = st.filter((d) => d.hilo === -1).length;
+    const p = E('p', 'ty-hint', nl > nh * 2 && nl >= 20 ? '新低遠多於新高：弱勢股增加，市場偏弱。' : nh > nl * 2 && nh >= 20 ? '新高遠多於新低：強勢股增加，市場偏強。' : '新高、新低家數差不多。');
+    p.style.margin = '8px 0 0';
+    el.replaceChildren(g, p);
+  });
+
+  // ---------- 類股地圖（treemap） ----------
+  TY.st.heatSel = null;
+  dash.draw('mk-heat-map', (el) => {
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const st = r.data.filter((d) => d.kind === '個股' && d.value_m > 0 && d.chg_pct != null);
+    const groups = new Map();
+    st.forEach((d) => { const g = TY.indGroup(d.industry); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(d); });
+    const children = [...groups.entries()].map(([g, list]) => {
+      list.sort((a, b) => b.value_m - a.value_m);
+      const top = list.slice(0, 20), rest = list.slice(20);
+      const kids = top.map((d) => ({ name: d.name, id: d.id, v: d.value_m, chg: d.chg_pct, mine: d.mine, g }));
+      if (rest.length) {
+        const v = rest.reduce((a, d) => a + d.value_m, 0);
+        kids.push({ name: `其他 ${rest.length} 檔`, id: '', v, chg: rest.reduce((a, d) => a + d.chg_pct * d.value_m, 0) / v, g, rest: true });
+      }
+      const gv = list.reduce((a, d) => a + d.value_m, 0);
+      return { name: g, children: kids, gchg: list.reduce((a, d) => a + d.chg_pct * d.value_m, 0) / gv, gv, n: list.length,
+        up: list.filter((d) => d.chg_pct > 0).length, dn: list.filter((d) => d.chg_pct < 0).length };
+    });
+    const W = el.clientWidth || 800, H = W < 560 ? 520 : 480;
+    const root = d3.hierarchy({ children }).sum((d) => d.v || 0).sort((a, b) => b.value - a.value);
+    d3.treemap().size([W, H]).paddingTop(16).paddingInner(1).paddingOuter(1).round(true)(root);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '依產業分組的個股成交金額與漲跌幅地圖');
+    const fill = (c) => (c > 0.05 ? 'var(--color-bad)' : c < -0.05 ? 'var(--color-ok)' : 'var(--color-fg-muted)');
+    const op = (c) => (Math.abs(c) <= 0.05 ? 0.25 : 0.25 + 0.75 * Math.min(1, Math.abs(c) / 5));
+    const gs = svg.selectAll('g.grp').data(root.children).join('g').attr('class', 'grp');
+    gs.append('rect').attr('x', (d) => d.x0).attr('y', (d) => d.y0).attr('width', (d) => d.x1 - d.x0).attr('height', (d) => d.y1 - d.y0)
+      .style('fill', 'var(--color-bg)');
+    gs.append('text').attr('class', 'gl').attr('x', (d) => d.x0 + 4).attr('y', (d) => d.y0 + 12)
+      .text((d) => { const w = d.x1 - d.x0; const t = `${d.data.name} ${sgn(d.data.gchg, 1)}`; return w > t.length * 7 ? t : w > 40 ? d.data.name : ''; });
+    const info = () => document.querySelector('[data-draw="mk-heat-info"]');
+    const leaves = svg.selectAll('g.lf').data(root.leaves()).join('g').attr('class', 'lf');
+    const rects = leaves.append('rect').attr('class', 's').attr('x', (d) => d.x0).attr('y', (d) => d.y0)
+      .attr('width', (d) => Math.max(0, d.x1 - d.x0)).attr('height', (d) => Math.max(0, d.y1 - d.y0))
+      .style('fill', (d) => fill(d.data.chg)).style('fill-opacity', (d) => op(d.data.chg));
+    leaves.each(function (d) {
+      const w = d.x1 - d.x0, h = d.y1 - d.y0; if (w < 34 || h < 22) return;
+      const strong = op(d.data.chg) > 0.6, g = d3.select(this);
+      const fs = Math.max(9, Math.min(14, Math.sqrt(w * h) / 7));
+      const nm = d.data.name.length * fs > w - 4 ? d.data.name.slice(0, Math.max(1, Math.floor((w - 4) / fs))) : d.data.name;
+      g.append('text').attr('x', d.x0 + w / 2).attr('y', d.y0 + h / 2 - (h > 34 ? 2 : -4)).attr('text-anchor', 'middle')
+        .style('font-size', fs + 'px').style('fill', strong ? '#fff' : 'var(--color-fg)').text(nm + (d.data.mine ? '●' : ''));
+      if (h > 34) g.append('text').attr('x', d.x0 + w / 2).attr('y', d.y0 + h / 2 + fs).attr('text-anchor', 'middle')
+        .style('font-size', Math.max(9, fs - 2) + 'px').style('fill', strong ? '#fff' : 'var(--color-fg-muted)').text(sgn(d.data.chg, 1));
+    });
+    const show = (d) => {
+      rects.classed('on', (x) => x === d);
+      const p = d.parent.data, el2 = info(); if (!el2) return;
+      const B = (t, c) => E('b', c || '', t);
+      el2.replaceChildren(B(d.data.id ? `${d.data.id} ${d.data.name}` : `${p.name} ${d.data.name}`), ' ', B(sgn(d.data.chg), ud(d.data.chg)),
+        `，成交 ${TY.fmtInt(Math.round(d.data.v / 100))} 億。${p.name}：成交 ${TY.fmtInt(Math.round(p.gv / 100))} 億、加權平均 `, B(sgn(p.gchg), ud(p.gchg)),
+        `，${p.n} 檔中 ${p.up} 漲 ${p.dn} 跌。`);
+    };
+    rects.on('pointerenter', (ev, d) => show(d)).on('click', (ev, d) => show(d));
+  });
+
+  // ---------- 法人籌碼 ----------
+  const yy = (v, d = 1) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${(+v).toFixed(d)} 億`);
+  const zz = (v) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${TY.fmtInt(v)}`);
+  const instRows = () => { const r = dash.data('market_inst'); return r.status === 'ok' ? r.data.map((x) => ({ date: x.date, foreign: +x.foreign, trust: +x.trust, dealer: +x.dealer, total: +x.total })) : null; };
+  dash.draw('mk-inst-date', (el) => { const r = instRows(); el.textContent = r && r.length ? `資料日期 ${md(r[r.length - 1].date)}` : '—'; });
+  dash.draw('mk-inst-kpis', (el) => {
+    const r = instRows();
+    if (!r || !r.length) { TY.msg(el, dash.data('market_inst').status === 'error' ? '資料載入失敗' : '下一次資料更新後會出現。'); return; }
+    const t = r[r.length - 1], sum = (k) => r.reduce((a, x) => a + x[k], 0);
+    const streak = (k) => { let n = 0; const s0 = Math.sign(t[k]); for (let i = r.length - 1; i >= 0 && Math.sign(r[i][k]) === s0 && s0; i--) n++; return n >= 2 ? `，連 ${n} 日${s0 > 0 ? '買' : '賣'}` : ''; };
+    el.replaceChildren(...[['foreign', '外資'], ['trust', '投信'], ['dealer', '自營商'], ['total', '三大法人合計']].map(([k, lb]) =>
+      kpiTile(lb, yy(t[k]), E('span', 'c ' + ud(t[k]), t[k] > 0 ? '買超' : t[k] < 0 ? '賣超' : '持平'), `近 ${r.length} 日累計 ${yy(sum(k), 0)}${streak(k)}`)));
+    dash.draw('mk-inst-date'); dash.draw('mk-summary');
+  });
+  dash.draw('mk-inst-chart', (el) => {
+    const r = instRows();
+    if (!r || !r.length) { TY.msg(el, '—'); return; }
+    const keys = [['foreign', '外資'], ['trust', '投信'], ['dealer', '自營商']];
+    const W = el.clientWidth || 600, H = 220, m = { t: 26, r: 8, b: 22, l: 44 };
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '近 10 日三大法人買賣超');
+    const x0 = d3.scaleBand().domain(r.map((d) => d.date)).range([m.l, W - m.r]).padding(0.25);
+    const x1 = d3.scaleBand().domain(keys.map((k) => k[0])).range([0, x0.bandwidth()]).padding(0.08);
+    const ext = d3.extent(r.flatMap((d) => keys.map(([k]) => d[k])).concat([0]));
+    const y = d3.scaleLinear().domain([ext[0] * 1.1, ext[1] * 1.1]).nice().range([H - m.b, m.t]);
+    y.ticks(4).forEach((t) => {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', t === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)');
+      svg.append('text').attr('class', 'ty-axis').attr('x', m.l - 4).attr('y', y(t) + 4).attr('text-anchor', 'end').text(TY.fmtInt(t));
+    });
+    const g = svg.append('g').selectAll('g').data(r).join('g').attr('transform', (d) => `translate(${x0(d.date)},0)`);
+    keys.forEach(([k], i) => g.append('rect').attr('x', x1(k)).attr('width', x1.bandwidth())
+      .attr('y', (d) => y(Math.max(0, d[k]))).attr('height', (d) => Math.max(1, Math.abs(y(d[k]) - y(0)))).style('fill', dash.colors[i]));
+    svg.append('g').selectAll('text').data(r).join('text').attr('class', 'ty-axis').attr('x', (d) => x0(d.date) + x0.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((d) => md(d.date));
+    const lg = svg.append('g').attr('transform', `translate(${m.l},10)`);
+    keys.forEach(([, lb], i) => { const gx = lg.append('g').attr('transform', `translate(${i * 70},0)`); gx.append('rect').attr('width', 10).attr('height', 10).attr('y', -8).style('fill', dash.colors[i]); gx.append('text').attr('class', 'ty-axis').attr('x', 14).text(lb); });
+    const tp = TY.tip(el);
+    g.on('mousemove', (ev, d) => tp.show(ev, [md(d.date), ...keys.map(([k, lb]) => `${lb} ${yy(d[k])}`), `合計 ${yy(d.total)}`])).on('mouseleave', () => tp.hide());
+  });
+  TY.st.instK = 'foreign';
+  document.querySelectorAll('.ty-inst-k').forEach((b) => b.addEventListener('click', () => {
+    TY.st.instK = b.dataset.k; document.querySelectorAll('.ty-inst-k').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    dash.draw('mk-inst-top-lists');
+  }));
+  const holdSet = () => { const h = dash.data('holdings'); return new Set(h.status === 'ok' && Array.isArray(h.data) ? h.data.map((x) => String(x.stock || x.id)) : []); };
+  const topRows = () => { const r = dash.data('market_inst_top'); return r.status === 'ok' ? r.data.map((x) => ({ ...x, id: String(x.id), foreign: +x.foreign, trust: +x.trust, dealer: +x.dealer, total: +x.total, value: +x.value, foreign_value: +x.foreign_value, trust_value: +x.trust_value })) : null; };
+  dash.draw('mk-inst-top-title', (el) => { const r = topRows(); el.textContent = r && r.length ? `法人買賣超個股（${md(r[0].date)}）` : '法人買賣超個股'; });
+  dash.draw('mk-inst-top-lists', (el) => {
+    const r = topRows();
+    if (!r) { TY.msg(el, dash.data('market_inst_top').status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    if (!r.length) { TY.msg(el, '下一次資料更新後會出現。'); return; }
+    const k = TY.st.instK, vk = k === 'total' ? 'value' : k + '_value', mine = holdSet();
+    const mk = (title, list) => {
+      const box = E('div'); box.append(E('h3', null, title)); const ol = E('ol');
+      list.forEach((d) => {
+        const li = E('li'); const nm = E('span', 'nm', `${d.id} ${d.name}`);
+        if (mine.has(d.id)) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+        const v = E('span', 'v ' + ud(d[vk]), yy(d[vk], 2)); v.append(E('small', null, `${zz(d[k])} 張`));
+        li.append(nm, v); ol.append(li);
+      });
+      box.append(ol); return box;
+    };
+    const s2 = r.filter((d) => isFinite(d[vk]) && d[vk] !== 0);
+    el.replaceChildren(mk('買超前 10', [...s2].sort((a, b) => b[vk] - a[vk]).slice(0, 10).filter((d) => d[vk] > 0)),
+      mk('賣超前 10', [...s2].sort((a, b) => a[vk] - b[vk]).slice(0, 10).filter((d) => d[vk] < 0)));
+  });
+  dash.draw('mk-inst-mine-body', (tb) => {
+    const r = topRows(), td = (t, c) => E('td', c, t);
+    const one = (t) => { const tr = E('tr'); const c = td(t, 'ty-empty'); c.colSpan = 6; tr.append(c); tb.replaceChildren(tr); };
+    if (!r) return one('載入中…');
+    const h = dash.data('holdings'), mk = dash.data('mkt_rows');
+    if (h.status !== 'ok' || !Array.isArray(h.data) || !h.data.length) return one('新增持股後，這裡會列出法人對你的持股買賣多少張。');
+    const by = new Map(r.map((d) => [d.id, d]));
+    const fc = dash.data('forecast');
+    const nm = new Map([...(fc.status === 'ok' ? fc.data.map((d) => [String(d.id), d.name]) : []), ...(mk.status === 'ok' ? mk.data.map((d) => [d.id, d.name]) : [])]);
+    const ids = [...new Set(h.data.map((x) => String(x.stock || x.id)))];
+    const cell = (v) => td(v == null ? '—' : zz(v), 'num ' + ud(v));
+    tb.replaceChildren(...ids.map((id) => {
+      const d = by.get(id), tr = E('tr');
+      tr.append(td(id), td((d && d.name) || nm.get(id) || ''), cell(d ? d.foreign : null), cell(d ? d.trust : null), cell(d ? d.dealer : null), cell(d ? d.total : null));
+      return tr;
+    }));
+  });
+  const mgRows = () => { const r = dash.data('market_margin'); return r.status === 'ok' ? r.data.map((x) => ({ date: x.date, margin: +x.margin, margin_chg: +x.margin_chg, short: +x.short, short_chg: +x.short_chg })) : null; };
+  dash.draw('mk-margin-date', (el) => { const r = mgRows(); el.textContent = r && r.length ? `資料日期 ${md(r[r.length - 1].date)}` : '—'; });
+  dash.draw('mk-margin-kpis', (el) => {
+    const r = mgRows();
+    if (!r || !r.length) { TY.msg(el, dash.data('market_margin').status === 'error' ? '資料載入失敗' : '下一次資料更新後會出現。'); return; }
+    const t = r[r.length - 1], f = r[0], dm = t.margin - f.margin + f.margin_chg, ds = t.short - f.short + f.short_chg;
+    el.replaceChildren(
+      kpiTile('融資餘額', `${TY.fmtInt(Math.round(t.margin))} 億`, E('span', 'c ' + ud(t.margin_chg), `當日 ${yy(t.margin_chg)}`), `近 ${r.length} 日 ${yy(dm, 0)}`),
+      kpiTile('融券餘額', `${TY.fmtInt(t.short)} 張`, E('span', 'c ' + ud(t.short_chg), `當日 ${zz(t.short_chg)} 張`), `近 ${r.length} 日 ${zz(ds)} 張`));
+    dash.draw('mk-margin-date');
+  });
+  dash.draw('mk-margin-chart', (el) => {
+    const r = mgRows();
+    if (!r || !r.length) { TY.msg(el, '—'); return; }
+    const W = el.clientWidth || 600, H = 190, m = { t: 22, r: 8, b: 22, l: 44 };
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '近 10 日融資餘額增減');
+    const x = d3.scaleBand().domain(r.map((d) => d.date)).range([m.l, W - m.r]).padding(0.35);
+    const ext = d3.extent(r.map((d) => d.margin_chg).concat([0]));
+    const y = d3.scaleLinear().domain([ext[0] * 1.15, ext[1] * 1.15]).nice().range([H - m.b, m.t]);
+    y.ticks(4).forEach((t) => {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', t === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)');
+      svg.append('text').attr('class', 'ty-axis').attr('x', m.l - 4).attr('y', y(t) + 4).attr('text-anchor', 'end').text(TY.fmtInt(t));
+    });
+    svg.append('text').attr('class', 'ty-axis').attr('x', m.l).attr('y', 10).text('融資每日增減（億元）');
+    const g = svg.append('g').selectAll('g').data(r).join('g');
+    g.append('rect').attr('x', (d) => x(d.date)).attr('width', x.bandwidth()).attr('y', (d) => y(Math.max(0, d.margin_chg)))
+      .attr('height', (d) => Math.max(1, Math.abs(y(d.margin_chg) - y(0)))).style('fill', (d) => (d.margin_chg >= 0 ? 'var(--color-bad)' : 'var(--color-ok)')).style('opacity', 0.8);
+    svg.append('g').selectAll('text').data(r).join('text').attr('class', 'ty-axis').attr('x', (d) => x(d.date) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((d) => md(d.date));
+    const tp = TY.tip(el);
+    g.on('mousemove', (ev, d) => tp.show(ev, [md(d.date), `融資餘額 ${TY.fmtInt(Math.round(d.margin))} 億（${yy(d.margin_chg)}）`, `融券餘額 ${TY.fmtInt(d.short)} 張（${zz(d.short_chg)}）`])).on('mouseleave', () => tp.hide());
+  });
+
+  // ---------- 國際行情 ----------
+  const wRows = () => { const r = dash.data('market_world'); return r.status === 'ok' ? r.data.map((x) => ({ ...x, close: +x.close, chg_pct: +x.chg_pct, month_pct: +x.month_pct, s: String(x.series || '').split(';').map(Number).filter(isFinite) })) : null; };
+  const wpx = (d) => (d.symbol === '^TNX' ? `${d.close.toFixed(3)}%` : d.close >= 1000 ? TY.fmtInt(Math.round(d.close)) : d.close >= 100 ? d.close.toFixed(1) : d.close.toFixed(d.close >= 10 ? 2 : 3));
+  dash.draw('mk-world-sum', (el) => {
+    const r = wRows(); if (!r || !r.length) { el.textContent = ''; return; }
+    const g = (sym) => r.find((d) => d.symbol === sym);
+    const sox = g('^SOX'), tsm = g('TSM'), twd = g('TWD=X'), vix = g('^VIX');
+    const B = (t, c) => E('b', c || '', t), parts = [];
+    if (sox) parts.push('費城半導體 ', B(sgn(sox.chg_pct), ud(sox.chg_pct)));
+    if (tsm) parts.push('、台積電 ADR ', B(sgn(tsm.chg_pct), ud(tsm.chg_pct)));
+    if (sox && tsm) { const v = sox.chg_pct + tsm.chg_pct; parts.push(v > 1 ? '，對台股電子股偏多' : v < -1 ? '，對台股電子股偏空' : '，影響不大'); }
+    if (twd) parts.push('。新台幣', B(twd.chg_pct > 0.05 ? `貶值 ${Math.abs(twd.chg_pct).toFixed(2)}%` : twd.chg_pct < -0.05 ? `升值 ${Math.abs(twd.chg_pct).toFixed(2)}%` : '持平'), twd.chg_pct > 0.2 ? '（外資可能在賣）' : twd.chg_pct < -0.2 ? '（外資可能在買）' : '');
+    if (vix) parts.push(`。VIX ${vix.close.toFixed(1)}`, vix.close >= 30 ? '，市場恐慌' : vix.close >= 20 ? '，市場偏緊張' : '，市場情緒平穩');
+    parts.push('。');
+    el.replaceChildren(...parts);
+  });
+  dash.draw('mk-world-grid', (el) => {
+    const r = wRows();
+    if (!r) { TY.msg(el, dash.data('market_world').status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    if (!r.length) { TY.msg(el, '下一次資料更新後會出現。'); return; }
+    const wrap = E('div', 'ty-world');
+    [...new Set(r.map((d) => d.group))].forEach((grp) => {
+      const sec = E('div'); sec.append(E('h3', null, grp)); const tiles = E('div', 'ty-wtiles');
+      r.filter((d) => d.group === grp).forEach((d) => {
+        const t = E('div', 'ty-wt');
+        t.append(E('span', 'nm', d.name), E('span', 'px', wpx(d)), E('span', 'c ' + ud(d.chg_pct), sgn(d.chg_pct)));
+        if (d.s.length > 1) {
+          const w = 200, h = 30, ext = d3.extent(d.s), x = (i) => i / (d.s.length - 1) * w, y = (v) => h - 2 - (v - ext[0]) / ((ext[1] - ext[0]) || 1) * (h - 4);
+          const svg = d3.select(t).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('preserveAspectRatio', 'none').attr('aria-hidden', 'true');
+          svg.append('path').attr('d', d3.line().x((v, i) => x(i)).y(y)(d.s)).attr('fill', 'none').attr('stroke-width', 1.5)
+            .attr('vector-effect', 'non-scaling-stroke').style('stroke', d.month_pct >= 0 ? 'var(--color-bad)' : 'var(--color-ok)');
+        }
+        const ft = E('span', 'ft'); ft.append(E('span', null, `近 1 月 ${sgn(d.month_pct, 1)}`), E('span', null, d.time));
+        t.append(ft);
+        t.title = d.symbol === 'TWD=X' ? '數字變大＝台幣貶值' : d.symbol === '^VIX' ? '20 以上偏緊張、30 以上恐慌' : d.symbol === '^TNX' ? '殖利率上升通常壓抑股市評價' : d.name;
+        tiles.append(t);
+      });
+      sec.append(tiles); wrap.append(sec);
+    });
+    el.replaceChildren(wrap);
+  });
   // 一句話總結
   dash.draw('mk-summary', (el) => {
     const m = summ(), r = dash.data('mkt_rows'), sec = dash.data('market_sector');
@@ -2606,6 +3000,11 @@ dash.calc('sim_month', {
     if (sec.status === 'ok' && sec.data.length) {
       const it = sec.data.map((x) => ({ n: x.sector, v: num2(x.pct) })).filter((x) => x.v != null).sort((a, b) => b.v - a.v);
       if (it.length > 1) parts.push('。最強類股 ', B(`${it[0].n} ${sgn(it[0].v, 1)}`, ud(it[0].v)), '、最弱 ', B(`${it[it.length - 1].n} ${sgn(it[it.length - 1].v, 1)}`, ud(it[it.length - 1].v)));
+    }
+    const ir = dash.data('market_inst');
+    if (ir.status === 'ok' && ir.data.length) {
+      const t = ir.data[ir.data.length - 1];
+      if (t.date === m.date.t) parts.push('。外資', B(+t.foreign >= 0 ? `買超 ${(+t.foreign).toFixed(0)} 億` : `賣超 ${Math.abs(+t.foreign).toFixed(0)} 億`, ud(+t.foreign)));
     }
     if (r.status === 'ok') {
       const mine = r.data.filter((x) => x.mine && x.chg_pct != null);
@@ -2830,15 +3229,18 @@ dash.calc('sim_month', {
   });
 
   // ETF 子頁切換
+  // 子頁切換（ETF 專區、台股每日總覽各自獨立，並記住上次看的子頁）
+  const subKey = (panel) => (panel.id === 'market' ? 'ty-mk-sub' : 'ty-etf-sub');
   const openSub = (id) => {
-    document.querySelectorAll('.ty-subtab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sub === id)));
-    document.querySelectorAll('.ty-sub-view').forEach((v) => { v.hidden = v.id !== id; });
-    try { localStorage.setItem('ty-etf-sub', id); } catch (e) { /* 無法記住也沒關係 */ }
-    if (id === 'etf-rate') dash.draw('etf-chart');
-    if (id === 'etf-daily') dash.draw('etf-d-kpis');
+    const view = document.getElementById(id); if (!view) return;
+    const panel = view.closest('.ty-panel');
+    panel.querySelectorAll('.ty-subtab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sub === id)));
+    panel.querySelectorAll('.ty-sub-view').forEach((v) => { v.hidden = v.id !== id; });
+    try { localStorage.setItem(subKey(panel), id); } catch (e) { /* 無法記住也沒關係 */ }
+    TY.redrawIn(view);
   };
   document.querySelectorAll('.ty-subtab').forEach((b) => b.addEventListener('click', () => openSub(b.dataset.sub)));
-  try { const sv = localStorage.getItem('ty-etf-sub'); if (sv && document.getElementById(sv)) openSub(sv); } catch (e) { /* 預設每日動態 */ }
+  ['ty-etf-sub', 'ty-mk-sub'].forEach((k) => { try { const sv = localStorage.getItem(k); if (sv && document.getElementById(sv)) openSub(sv); } catch (e) { /* 預設第一個子頁 */ } });
 
   // ---------- 每個框框可收合 ----------
   const foldKey = (card, i) => 'ty-fold:' + (card.id || 'card-' + i);
