@@ -118,25 +118,412 @@
   .ty-co-sec .lb { display: block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .ty-co-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--cds-font-size-caption); }
   .ty-co-links a { color: var(--color-fg); text-underline-offset: 3px; }
+  .ty-fold-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+  .ty-fold-head > .ty-table-head { flex: 1 1 auto; }
+  .ty-fold { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); background: none; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px 2px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex: none; }
+  .ty-fold:hover { color: var(--color-fg); border-color: var(--color-fg); }
+  .ty-fold:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .ty-fold svg { width: 12px; height: 12px; transition: transform var(--cds-dur-slow) var(--cds-ease-out); }
+  .ty-card.is-folded .ty-fold svg { transform: rotate(-90deg); }
+  .ty-card.is-folded > :not(.ty-fold-head) { display: none !important; }
+  .ty-fold-bar { display: flex; justify-content: flex-end; gap: var(--cds-gap-xs); flex-wrap: wrap; }
+  .ty-etf-amt { display: flex; align-items: center; gap: 8px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ty-etf-amt input { font: inherit; font-size: var(--cds-font-size-body); padding: 5px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); width: 9em; }
+  .ty-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--cds-gap-md); }
+  .ty-pick { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); background: var(--color-bg); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .ty-pick .nm { font-weight: var(--cds-font-weight-medium); }
+  .ty-pick .big { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+  .ty-freq-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cds-gap-sm); }
+  @media (max-width: 640px) { .ty-freq-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ty-ftile { font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: var(--cds-pad-md); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); }
+  .ty-ftile:hover { border-color: var(--color-fg); }
+  .ty-ftile:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .ty-ftile[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .ty-ftile .t { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-weight: var(--cds-font-weight-medium); }
+  .ty-ftile .t small { font-weight: 400; font-size: var(--cds-font-size-caption); opacity: .75; }
+  .ty-ftile .y { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .ty-ftile .y small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); opacity: .75; }
+  .ty-ftile .n { font-size: var(--cds-font-size-caption); opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-seg-sm .ty-seg-btn { font-size: var(--cds-font-size-caption); padding: 4px 10px; }
+  .ty-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); align-items: center; }
+  .ty-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .ty-sw.cash { background: var(--color-fg); opacity: .55; }
+  .ty-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .ty-rrow { display: grid; grid-template-columns: 2em minmax(9em, 15em) minmax(0, 1fr) 7.5em 6.5em; gap: 4px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--color-border-line); }
+  .ty-rrow:first-child { border-top: 0; }
+  .ty-rrow .rk { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); color: var(--color-fg-muted); text-align: center; font-variant-numeric: tabular-nums; }
+  .ty-rrow .nm { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ty-rrow .nm b { font-weight: var(--cds-font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-rrow .nm small, .ty-rrow .cash small { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .ty-rrow .cash { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .ty-rrow .track { height: 14px; border-radius: 3px; background: var(--color-bg); overflow: hidden; }
+  .ty-rrow .track b { display: block; height: 100%; background: var(--color-fg); opacity: .55; border-radius: 3px; }
+  .ty-rrow .cash span { font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+  .ty-rrow .sc { display: flex; flex-direction: column; gap: 3px; font-variant-numeric: tabular-nums; }
+  .ty-rrow .sc span { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .ty-stack { display: flex; height: 8px; border-radius: 2px; overflow: hidden; background: var(--color-bg); gap: 1px; }
+  .ty-stack i { display: block; height: 100%; }
+  .ty-rrow .act { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+  #etf-tab .ty-controls .ty-seg { max-width: 100%; overflow-x: auto; }
+  #etf-tab .ty-controls .ty-seg-btn { white-space: nowrap; }
+  .ty-warn { color: var(--color-warn); cursor: help; font-size: var(--cds-font-size-body); }
+  .ty-rank-more { align-self: center; }
+  @media (max-width: 640px) {
+    .ty-rrow { grid-template-columns: 1.6em minmax(0, 1fr) auto; }
+    .ty-rrow .cash { grid-column: 2 / 4; grid-row: 2; }
+    .ty-rrow .sc { grid-column: 2 / 3; grid-row: 3; flex-direction: row; align-items: center; }
+    .ty-rrow .sc .ty-stack { flex: 1; }
+    .ty-rrow .act { grid-column: 3; grid-row: 1; }
+  }
+  .ty-tbl-tools { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+  .ty-table .ty-x { display: none; }
+  .ty-table.show-x .ty-x { display: table-cell; }
+  .ty-how summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ty-how p { margin-top: 6px; }
+  .ty-mk-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cds-gap-sm); }
+  @media (max-width: 760px) { .ty-mk-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ty-mk { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .ty-mk .l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ty-mk .v { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .ty-mk .c { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .ty-mk .p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .ty-breadth { display: flex; height: 10px; border-radius: 3px; overflow: hidden; gap: 1px; }
+  .ty-breadth.thin { height: 5px; opacity: .55; }
+  .ty-breadth i { display: block; height: 100%; }
+  .ty-breadth .u { background: var(--color-bad); } .ty-breadth .d { background: var(--color-ok); } .ty-breadth .f { background: var(--color-fg-muted); opacity: .4; }
+  .ty-tick { display: inline-block; width: 2px; height: 10px; background: var(--color-fg); margin-right: 4px; vertical-align: -1px; }
+  .ty-dbars { display: flex; flex-direction: column; gap: 2px; }
+  .ty-dbar { display: grid; grid-template-columns: minmax(5em, 9em) minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; font-size: var(--cds-font-size-caption); min-height: 20px; }
+  .ty-dbar .lb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-dbar .tr { position: relative; height: 12px; }
+  .ty-dbar .tr::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--color-border-line); }
+  .ty-dbar .tr b { position: absolute; top: 0; height: 100%; border-radius: 2px; }
+  .ty-dbar .tr b.u { background: var(--color-bad); } .ty-dbar .tr b.d { background: var(--color-ok); }
+  .ty-dbar .tr s { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--color-fg); text-decoration: none; }
+  .ty-dbar .vl { text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .ty-movers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .ty-mv-row { display: grid; grid-template-columns: 1.8em minmax(7em, 13em) minmax(0, 1fr) 5.5em 5.5em; gap: 4px 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; }
+  .ty-mv-row:first-child { border-top: 0; }
+  .ty-mv-row .rk { color: var(--color-fg-muted); text-align: center; }
+  .ty-mv-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-mv-row .nm small { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-left: 4px; }
+  .ty-mv-row .bar { height: 10px; background: var(--color-bg); border-radius: 2px; overflow: hidden; }
+  .ty-mv-row .bar b { display: block; height: 100%; border-radius: 2px; background: var(--color-fg); opacity: .5; }
+  .ty-mv-row .bar b.u { background: var(--color-bad); opacity: .85; } .ty-mv-row .bar b.d { background: var(--color-ok); opacity: .85; }
+  .ty-mv-row .a, .ty-mv-row .b { text-align: right; }
+  .ty-mv-row .b { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  @media (max-width: 640px) { .ty-mv-row { grid-template-columns: 1.6em minmax(0, 1fr) 5em; } .ty-mv-row .bar { grid-column: 2 / 4; grid-row: 2; } .ty-mv-row .b { grid-column: 3; grid-row: 3; } }
+  .ty-subnav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ty-subtab { font: inherit; font-size: var(--cds-font-size-body); padding: 6px 14px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+  .ty-subtab[aria-selected="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .ty-subtab:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .ty-sub-view { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+  .ty-sub-view[hidden] { display: none; }
+  .ty-scroll { max-width: 100%; overflow-x: auto; }
+  .ty-scroll .ty-seg-btn { white-space: nowrap; }
+  .ty-cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--cds-gap-sm); }
+  .ty-cal-day { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .ty-cal-day .dt { display: flex; align-items: baseline; gap: 8px; }
+  .ty-cal-day .dt b { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-weight: 400; }
+  .ty-cal-day .dt span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ty-cal-it { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; font-size: var(--cds-font-size-caption); }
+  .ty-cal-it .n { font-size: var(--cds-font-size-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-cal-it .m { color: var(--color-fg-muted); grid-column: 1 / 3; }
+  .ty-cal-it .amt { text-align: right; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+  .ty-est-tag { font-size: 10px; border: 1px solid currentColor; border-radius: 3px; padding: 0 3px; margin-left: 3px; color: var(--color-fg-muted); }
+  .ty-days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .ty-day { font: inherit; flex: none; min-width: 58px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: 6px 6px 8px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+  .ty-day i { display: block; width: 18px; border-radius: 2px; background: var(--color-fg); opacity: .45; }
+  .ty-day .n { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .ty-day b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .ty-day .w { font-size: 11px; color: var(--color-fg-muted); }
+  .ty-day .ty-chip { font-size: 10px; padding: 0 4px; }
+  .ty-day[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .ty-day[aria-pressed="true"] i { background: var(--color-bg); opacity: .7; }
+  .ty-day[aria-pressed="true"] .w { color: inherit; opacity: .75; }
+  .ty-day:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  #mk-sector .ty-dbars.all { display: block; columns: 2 260px; column-gap: 28px; }
+  .ty-dbar-gap { text-align: center; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1; padding: 2px 0; }
+  .ty-pf-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+  .ty-kpis4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .ty-kpis4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ty-kpis-sm { margin: var(--cds-gap-sm) 0 var(--cds-gap-md); }
+  .ty-next-head { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); margin-top: var(--cds-gap-md); }
+  .ty-next-head h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .ty-next { list-style: none; margin: 0; padding: 0; }
+  .ty-next li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; }
+  .ty-next li.mh { display: block; border-top: 0; padding: 12px 0 2px; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+  .ty-next li.done { opacity: .55; }
+  .ty-next .dt { font-weight: var(--cds-font-weight-medium); }
+  .ty-next .dt small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10px; }
+  .ty-next .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-next .nm .ty-chip { margin-left: 6px; font-size: 10px; padding: 0 6px; }
+  .ty-next .am { text-align: right; font-weight: var(--cds-font-weight-medium); }
+  .ty-next .am small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10px; }
+  .ty-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-sm); margin: var(--cds-gap-md) 0 0; padding-top: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); }
+  .ty-stats dt { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ty-stats dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .ty-stats dd small { font-weight: 400; color: var(--color-fg-muted); }
+  .ty-flag { color: var(--color-warn); cursor: help; margin-left: 4px; }
+  .ty-pies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-lg, 24px); }
+  @media (max-width: 760px) { .ty-pies { grid-template-columns: minmax(0, 1fr); } }
+  .ty-pie-info { grid-column: 1 / -1; margin: 0; min-height: 2.6em; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+  .ty-pie-info b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .ty-pie li { cursor: pointer; border-radius: 3px; }
+  .ty-pie li.on { background: var(--color-bg); }
+  .ty-pie svg path { cursor: pointer; transition: opacity .15s; }
+  .ty-pie { position: relative; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: center; }
+  @media (max-width: 420px) { .ty-pie { grid-template-columns: 130px minmax(0, 1fr); gap: 10px; } }
+  .ty-pie h3 { grid-column: 1 / -1; margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .ty-pie svg { width: 100%; height: auto; display: block; }
+  .ty-pie svg .c1 { font-size: 22px; font-weight: 500; fill: var(--color-fg); }
+  .ty-pie svg .c2 { font-size: 11px; fill: var(--color-fg-muted); }
+  .ty-pie ul { list-style: none; margin: 0; padding: 0; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .ty-pie li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 3.4em; gap: 6px; align-items: center; padding: 2px 0; }
+  .ty-pie li i { width: 10px; height: 10px; border-radius: 2px; }
+  .ty-pie li span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-pie li .n { text-align: right; }
+  .ty-pie li .p { text-align: right; color: var(--color-fg-muted); }
+  .ty-pie li.hl { font-weight: var(--cds-font-weight-medium); }
+  .ty-mk-kpis.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ty-mv4.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 520px) { .ty-mv4.two { grid-template-columns: minmax(0, 1fr); } }
+  .ty-hist { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; align-items: end; height: 190px; }
+  .ty-hist .col { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; }
+  .ty-hist .n { text-align: center; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--color-fg); }
+  .ty-hist .b { border-radius: 3px 3px 0 0; min-height: 2px; background: var(--color-fg-muted); opacity: .35; }
+  .ty-hist .b.u { background: var(--color-bad); opacity: .85; } .ty-hist .b.d { background: var(--color-ok); opacity: .85; }
+  .ty-hist .b.lim { opacity: 1; }
+  .ty-hist .l { text-align: center; font-size: 10px; color: var(--color-fg-muted); line-height: 1.2; height: 2.4em; }
+  .ty-hl-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-md); }
+  .ty-hl-top .big { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .ty-hl-top ol { list-style: none; margin: 6px 0 0; padding: 0; font-size: var(--cds-font-size-caption); }
+  .ty-hl-top li { display: flex; justify-content: space-between; gap: 6px; padding: 3px 0; border-top: 1px solid var(--color-border-line); }
+  .ty-hl-top li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-heat { position: relative; }
+  .ty-heat svg { display: block; width: 100%; height: auto; }
+  .ty-heat rect.s { cursor: pointer; }
+  .ty-heat rect.s.on { stroke: var(--color-fg); stroke-width: 2; }
+  .ty-heat text { pointer-events: none; font-variant-numeric: tabular-nums; }
+  .ty-heat .gl { font-size: 11px; font-weight: 500; fill: var(--color-fg); }
+  .ty-world { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+  .ty-world h3 { margin: 0 0 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .ty-wtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr)); gap: var(--cds-gap-sm); }
+  .ty-wt { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; }
+  .ty-wt .nm { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); grid-column: 1 / -1; }
+  .ty-wt .px { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .ty-wt .c { text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .ty-wt svg { grid-column: 1 / -1; width: 100%; height: 30px; display: block; }
+  .ty-wt .ft { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 10px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .ty-mk-sum { margin: 0; font-size: var(--cds-font-size-body); line-height: 1.7; max-width: 72ch; }
+  .ty-mk-sum b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .ty-mv4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cds-gap-md); }
+  @media (max-width: 980px) { .ty-mv4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .ty-mv4 { grid-template-columns: minmax(0, 1fr); } }
+  .ty-mv4 h3 { margin: 0 0 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .ty-mv4 ol { list-style: none; margin: 0; padding: 0; }
+  .ty-mv4 li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 5px 0; border-top: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+  .ty-mv4 li .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-mv4 li .nm small { color: var(--color-fg-muted); font-size: 10px; margin-left: 4px; }
+  .ty-mv4 .ty-chip { font-size: 10px; padding: 0 5px; line-height: 1.5; }
+  .ty-mv4 li .v { text-align: right; font-weight: var(--cds-font-weight-medium); }
+  .ty-mv4 li .v small { display: block; font-weight: 400; font-size: 10px; color: var(--color-fg-muted); }
+  #mk-sector .ty-dbar { break-inside: avoid; margin-bottom: 2px; }
+  .ty-ses { display: inline-block; font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); vertical-align: 3px; margin-right: 4px; }
+  .ty-ses.live { color: var(--color-bad); border-color: currentColor; }
+  .ty-ses.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 1px; }
+  .ty-grp-head { align-self: flex-start; font-weight: var(--cds-font-weight-medium); padding-inline: 0; }
+  .ty-grp-head[aria-pressed="true"] { color: var(--color-fg); text-decoration: underline; text-underline-offset: 4px; }
+  .ty-pick .sm { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+  .ty-score { display: inline-flex; align-items: center; gap: 6px; }
+  .ty-score i { display: inline-block; height: 6px; width: 50px; background: var(--color-bg); border-radius: 3px; overflow: hidden; position: relative; }
+  .ty-score i b { position: absolute; inset: 0 auto 0 0; background: var(--color-fg); opacity: .7; }
+  .ty-chip.mine { color: var(--color-fg); border-color: currentColor; font-weight: var(--cds-font-weight-medium); }
+  .ty-sim-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-sm); }
+  .ty-sim-kpis > div { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 10px 12px; background: var(--color-bg); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ty-sim-kpis span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ty-sim-kpis b { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+  .ty-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; padding-top: 18px; }
+  .ty-months:has(.ty-months-empty) { display: block; height: auto; padding: 8px 0; }
+  .ty-months .m { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; }
+  .ty-months .m i { display: block; width: 70%; max-width: 34px; background: var(--color-fg); opacity: .7; border-radius: 3px 3px 0 0; min-height: 1px; }
+  .ty-months .m small { font-size: 10px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; max-width: 100%; }
+  .ty-months .m span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 </style>
 
 <div class="ty">
   <header class="ty-head" id="overview">
     <h1 class="ty-title">台股配息規劃</h1>
-    <p class="ty-sub">資料截止 <span data-draw="asof" data-source="forecast">—</span>。股價取自證交所、櫃買中心與 Yahoo Finance，配息取自 Yahoo Finance 與 FinMind；每天早上 8 點、下午 2 點自動更新。</p>
+    <p class="ty-sub">資料截止 <span data-draw="asof" data-source="forecast">—</span>。股價取自證交所、櫃買中心與 Yahoo Finance，配息取自 Yahoo Finance 與 FinMind。交易日 9:22～14:22 每小時更新盤中價（約延遲 20 分鐘），17:00 以官方收盤做今日總匯，早上 8 點更新配息與報告。</p>
   </header>
 
   <div class="ty-tabs" role="tablist" aria-label="頁面">
-    <button type="button" class="ty-tab" role="tab" id="tab-portfolio" data-tab="portfolio" aria-selected="true">我的持股</button>
-    <button type="button" class="ty-tab" role="tab" id="tab-analysis" data-tab="analysis" aria-selected="false">持股分析</button>
+    <button type="button" class="ty-tab" role="tab" id="tab-market" data-tab="market" aria-selected="true">台股每日總覽</button>
     <button type="button" class="ty-tab" role="tab" id="tab-ranking" data-tab="ranking-tab" aria-selected="false">高殖利率排行</button>
+    <button type="button" class="ty-tab" role="tab" id="tab-etf" data-tab="etf-tab" aria-selected="false">ETF 專區</button>
+    <button type="button" class="ty-tab" role="tab" id="tab-portfolio" data-tab="portfolio" aria-selected="false">我的持股</button>
   </div>
 
-  <section class="ty-panel" id="portfolio" role="tabpanel" aria-labelledby="tab-portfolio">
-    <div class="ty-privacy-bar">
+  <section class="ty-panel" id="portfolio" role="tabpanel" aria-labelledby="tab-portfolio" hidden>
+    <div class="ty-pf-bar">
+      <div class="ty-seg" role="group" aria-label="入帳年度">
+        <button type="button" class="ty-seg-btn ty-year-btn" data-year="2026" aria-pressed="true">2026</button>
+        <button type="button" class="ty-seg-btn ty-year-btn" data-year="2027" aria-pressed="false">2027 預估</button>
+      </div>
       <button type="button" class="ty-btn ghost" id="ty-privacy" aria-pressed="false" data-draw="privacy-label">—</button>
     </div>
-    <section class="ty-card" id="add-holding">
+
+    <section class="ty-kpis ty-kpis4" id="pf-kpis">
+      <div class="ty-kpi">
+        <div class="ty-kpi-label">持股市值（元）</div>
+        <div class="ty-kpi-value ty-money" data-draw="pf-value" data-source="pf_total" data-field="value" data-row="0">—</div>
+        <div class="ty-kpi-note">以 <span data-draw="asof2" data-source="forecast">—</span> 價格計算</div>
+      </div>
+      <div class="ty-kpi">
+        <div class="ty-kpi-label">今日損益（元）</div>
+        <div class="ty-kpi-value ty-money" data-draw="an-day" data-source="an_total" data-field="day_change" data-row="0">—</div>
+        <div class="ty-kpi-note" data-draw="an-day-note">—</div>
+      </div>
+      <div class="ty-kpi">
+        <div class="ty-kpi-label"><span data-draw="yr">—</span> 入帳現金股利（元）</div>
+        <div class="ty-kpi-value ty-money" data-draw="pf-income" data-source="pf_total" data-field="income" data-row="0">—</div>
+        <div class="ty-kpi-note ty-money" data-draw="pf-income-note">—</div>
+      </div>
+      <div class="ty-kpi">
+        <div class="ty-kpi-label"><span data-draw="yr">—</span> 入帳殖利率</div>
+        <div class="ty-kpi-value" data-draw="pf-yield" data-source="pf_total" data-field="yield" data-row="0">—</div>
+        <div class="ty-kpi-note ty-money" data-draw="pf-stock-note">—</div>
+      </div>
+    </section>
+
+  <section class="ty-card" id="an-brief">
+    <div class="ty-table-head">
+      <h2>今日重點</h2>
+      <span class="ty-count" data-draw="an-updated" data-source="brief">—</span>
+    </div>
+    <p class="ty-meta" data-draw="an-index" data-source="brief">—</p>
+    <p class="ty-brief" data-draw="an-summary" data-source="brief">—</p>
+    <ul class="ty-points" data-draw="an-points" data-source="brief"></ul>
+    <p class="ty-hint">由 Claude 依當天的持股、股價、新聞與公司重大訊息整理，每天早上 8 點、下午 2 點更新。僅供參考，不構成投資建議。</p>
+  </section>
+
+    <section class="ty-card" id="pf-pay">
+      <div class="ty-table-head">
+        <h2><span data-draw="yr">—</span> 股利入帳</h2>
+      </div>
+      <div class="ty-chart-sm" data-draw="pf-month-chart" data-source="pf_month"></div>
+      <div class="ty-next-head">
+        <h3 data-draw="pf-next-title">接下來入帳</h3>
+        <button type="button" class="ty-btn ghost" id="ty-cal-all" aria-pressed="false">看全部</button>
+      </div>
+      <ol class="ty-next" data-draw="pf-next" data-source="pf_cal"></ol>
+      <p class="ty-hint">長條深色是已入帳、淺色是還沒入帳。「約」= 推估的入帳日（用過去除息到發放的平均天數）。金額已算進定期定額在除息前買到的股數，實際以公司公告為準。</p>
+    </section>
+
+    <section class="ty-card" id="holdings">
+      <div class="ty-table-head">
+        <h2>持股明細</h2>
+        <span class="ty-count" data-draw="pf-count">—</span>
+      </div>
+      <div class="ty-tbl-tools">
+        <span class="ty-hint">⚠ 是體檢提醒，停在上面看內容</span>
+        <button type="button" class="ty-btn ghost" id="ty-pf-more" aria-pressed="false">顯示更多欄位</button>
+      </div>
+      <div class="ty-table-wrap">
+        <table class="ty-table" data-source="pf_rows" data-row-key="stock">
+          <thead>
+            <tr>
+              <th data-field="stock">代號</th>
+              <th data-field="name">名稱</th>
+              <th data-field="shares" class="num">股數</th>
+              <th data-field="close" class="num">股價</th>
+              <th data-field="chg_1d" class="num">今日</th>
+              <th data-field="value" class="num">市值</th>
+              <th data-field="weight" class="num">占比</th>
+              <th data-field="income" class="num"><span data-draw="yr">—</span> 入帳現金</th>
+              <th data-field="recv_yield" class="num">入帳殖利率</th>
+              <th data-field="recv_ps" class="num ty-x"><span data-draw="yr">—</span> 每股現金</th>
+              <th data-field="new_shares" class="num ty-x">配股（股）</th>
+              <th data-field="div_2025" class="num ty-x">2025 每股股利</th>
+              <th data-field="yield_2025" class="num ty-x">2025 殖利率</th>
+              <th data-field="cost_yield" class="num ty-x">成本殖利率</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody data-draw="pf-body"></tbody>
+        </table>
+      </div>
+      <span hidden data-draw="pf-an-sync" data-source="an_rows"></span>
+      <p class="ty-formmsg" id="ty-del-msg" hidden>刪除沒有成功，請再試一次。</p>
+    </section>
+
+    <div class="ty-grid">
+  <section class="ty-card" id="an-weights">
+    <h2>持股配置</h2>
+    <p class="ty-hint">各檔市值占總市值的比例。深色是個股，淺色是 ETF。</p>
+    <div data-draw="an-weight-bars" data-source="an_rows"></div>
+      <dl class="ty-stats">
+        <div><dt>最大持股</dt><dd><span data-draw="an-top" data-source="an_total" data-field="top_weight" data-row="0">—</span> <small data-draw="an-top-note">—</small></dd></div>
+        <div><dt>台積電曝險</dt><dd data-draw="an-tsmc" data-source="an_total" data-field="tsmc_weight" data-row="0">—</dd></div>
+        <div><dt>ETF : 個股</dt><dd data-draw="an-mix" data-source="an_total" data-field="etf_weight" data-row="0">—</dd></div>
+      </dl>
+  </section>
+    <section class="ty-card" id="pf-today">
+      <div class="ty-table-head">
+        <h2>今日漲跌</h2>
+        <span class="ty-legend"><span><i class="ty-sw" style="background:var(--color-bad)"></i>今日漲跌</span><span><i class="ty-tick"></i>前一日</span></span>
+      </div>
+      <div class="ty-dbars" data-draw="mk-mine-bars" data-source="mkt_rows"></div>
+    </section>
+    </div>
+
+  <section class="ty-card" id="an-news">
+    <div class="ty-table-head">
+      <h2>持股相關新聞 Top 10</h2>
+      <span class="ty-count" data-draw="an-news-count" data-source="news">—</span>
+    </div>
+    <p class="ty-hint">從持股近 3 天的新聞與公司重大訊息中，挑出對你的部位影響最大的 10 則。排序考量：持股占比、消息對股價或配息的影響、時效。「偏多 / 偏空」是對該檔股價的初步判讀。</p>
+    <ol class="ty-news" data-draw="an-news-list" data-source="news"></ol>
+  </section>
+
+  <section class="ty-card" data-fold-default="1" id="an-company">
+    <div class="ty-table-head">
+      <h2>公司動態：法說會、營收與財報</h2>
+      <span class="ty-count" data-draw="an-co-count">—</span>
+    </div>
+    <p class="ty-hint">月營收與今年累計 EPS 來自證交所、櫃買中心公開資料（營收單位換算為億元）。法說會重點與近況由 Claude 依公司公告與新聞整理，每天更新。年報、財報與法說會簡報連到公開資訊觀測站，可直接下載官方檔案。ETF 沒有月營收與法說會，不列入。</p>
+    <div class="ty-co" data-draw="an-co-cards" data-source="an_company"></div>
+  </section>
+
+  <section class="ty-card" data-fold-default="1" id="an-check">
+    <div class="ty-table-head">
+      <h2>個股體檢（詳細）</h2>
+      <span class="ty-count" data-draw="an-count">—</span>
+    </div>
+    <p class="ty-hint">漲跌以收盤價計算（紅漲綠跌）。52 週位置：最左是一年內最低價、最右是最高價。殖利率比較：今年入帳殖利率與近 5 年平均相比，高於平均表示以現價買進的配息報酬比過去好。</p>
+    <div class="ty-table-wrap">
+      <table class="ty-table" data-source="an_rows" data-row-key="stock">
+        <thead>
+          <tr>
+            <th data-field="stock">代號</th>
+            <th data-field="name">名稱</th>
+            <th data-field="weight" class="num">占比</th>
+            <th data-field="close" class="num">收盤價</th>
+            <th data-field="chg_1d" class="num">今日</th>
+            <th data-field="chg_1m" class="num">近 1 月</th>
+            <th data-field="chg_ytd" class="num">今年以來</th>
+            <th data-field="pos_52w">52 週位置</th>
+            <th data-field="recv_yield" class="num">2026 入帳殖利率</th>
+            <th data-field="avg_yield" class="num">近 5 年平均殖利率</th>
+            <th data-field="notes">提醒</th>
+          </tr>
+        </thead>
+        <tbody data-draw="an-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+    <section class="ty-card" data-fold-default="1" id="add-holding">
       <h2>新增或修改持股</h2>
       <form class="ty-form" id="ty-hold-form" autocomplete="off">
         <label class="ty-field">代號或名稱<input id="ty-hold-code" class="wide" list="ty-stock-list" required placeholder="例如 0056 或 元大高股息"></label>
@@ -150,7 +537,7 @@
       <p class="ty-hint">沒填買進日期：會覆蓋這檔的股數，視為今年一直持有。有填買進日期：會「加一筆」到這檔，配息只算除息日前已買進的股數，適合分批買進或定期定額。持股只存在你的帳號，其他看得到這個頁面的人看不到。</p>
     </section>
 
-    <section class="ty-card" id="dca">
+    <section class="ty-card" data-fold-default="1" id="dca">
       <h2>定期定額</h2>
       <form class="ty-form" id="ty-dca-form" autocomplete="off">
         <label class="ty-field">代號或名稱<input id="ty-dca-code" class="wide" list="ty-stock-list" required placeholder="例如 0050"></label>
@@ -182,114 +569,20 @@
       <p class="ty-formmsg" id="ty-dca-del-msg" hidden>刪除沒有成功，請再試一次。</p>
     </section>
 
-    <div class="ty-controls" id="pf-year">
-      <span class="ty-hint">看哪一年入帳：</span>
-      <div class="ty-seg" role="group" aria-label="入帳年度">
-        <button type="button" class="ty-seg-btn ty-year-btn" data-year="2026" aria-pressed="true">2026</button>
-        <button type="button" class="ty-seg-btn ty-year-btn" data-year="2027" aria-pressed="false">2027 預估</button>
+    <section class="ty-card" data-fold-default="1" id="tax">
+      <h2>稅與二代健保</h2>
+      <div class="ty-kpis ty-kpis-sm">
+        <div class="ty-kpi">
+          <div class="ty-kpi-label"><span data-draw="yr">—</span> 股利可抵減稅額（元）</div>
+          <div class="ty-kpi-value ty-money" data-draw="pf-credit" data-source="pf_total" data-field="credit" data-row="0">—</div>
+          <div class="ty-kpi-note">（現金 + 配股按面額 10 元）× 8.5%，每戶上限 80,000</div>
+        </div>
+        <div class="ty-kpi">
+          <div class="ty-kpi-label"><span data-draw="yr">—</span> 二代健保補充保費（元）</div>
+          <div class="ty-kpi-value ty-money" data-draw="pf-nhi" data-source="pf_total" data-field="nhi" data-row="0">—</div>
+          <div class="ty-kpi-note">單筆 ≥ 20,000 元者扣 2.11%</div>
+        </div>
       </div>
-    </div>
-
-    <section class="ty-kpis" id="pf-kpis">
-      <div class="ty-kpi" id="pf-kpi-income">
-        <div class="ty-kpi-label"><span data-draw="yr">—</span> 入帳現金股利（元）</div>
-        <div class="ty-kpi-value ty-money" data-draw="pf-income" data-source="pf_total" data-field="income" data-row="0">—</div>
-        <div class="ty-kpi-note ty-money" data-draw="pf-income-note">—</div>
-      </div>
-      <div class="ty-kpi" id="pf-kpi-stock">
-        <div class="ty-kpi-label"><span data-draw="yr">—</span> 配股（股）</div>
-        <div class="ty-kpi-value ty-money" data-draw="pf-stock" data-source="pf_total" data-field="stock_shares" data-row="0">—</div>
-        <div class="ty-kpi-note ty-money" data-draw="pf-stock-note">—</div>
-      </div>
-      <div class="ty-kpi" id="pf-kpi-value">
-        <div class="ty-kpi-label">持股市值（元）</div>
-        <div class="ty-kpi-value ty-money" data-draw="pf-value" data-source="pf_total" data-field="value" data-row="0">—</div>
-        <div class="ty-kpi-note">以 <span data-draw="asof2" data-source="forecast">—</span> 收盤價計算</div>
-      </div>
-      <div class="ty-kpi" id="pf-kpi-yield">
-        <div class="ty-kpi-label"><span data-draw="yr">—</span> 入帳殖利率</div>
-        <div class="ty-kpi-value" data-draw="pf-yield" data-source="pf_total" data-field="yield" data-row="0">—</div>
-        <div class="ty-kpi-note">今年入帳現金 ÷ 持股市值</div>
-      </div>
-      <div class="ty-kpi" id="pf-kpi-credit">
-        <div class="ty-kpi-label">股利可抵減稅額（元）</div>
-        <div class="ty-kpi-value ty-money" data-draw="pf-credit" data-source="pf_total" data-field="credit" data-row="0">—</div>
-        <div class="ty-kpi-note">（現金 + 配股按面額 10 元）× 8.5%，每戶上限 80,000</div>
-      </div>
-      <div class="ty-kpi" id="pf-kpi-nhi">
-        <div class="ty-kpi-label">二代健保補充保費（元）</div>
-        <div class="ty-kpi-value ty-money" data-draw="pf-nhi" data-source="pf_total" data-field="nhi" data-row="0">—</div>
-        <div class="ty-kpi-note">當年入帳中，單筆 ≥ 20,000 元者扣 2.11%</div>
-      </div>
-    </section>
-
-    <section class="ty-card" id="pf-months">
-      <h2><span data-draw="yr">—</span> 每月股利入帳</h2>
-      <p class="ty-hint">深色是已經入帳，淺色是還沒入帳（已除息待發放、已公告或預估）。所得稅也按入帳日歸屬年度。2027 全部為預估，已含定期定額增加的股數。</p>
-      <div class="ty-chart-sm" data-draw="pf-month-chart" data-source="pf_month"></div>
-    </section>
-
-    <section class="ty-card" id="pf-calendar">
-      <div class="ty-table-head">
-        <h2>入帳行事曆</h2>
-        <span class="ty-count" data-draw="pf-cal-count">—</span>
-      </div>
-      <p class="ty-hint">依入帳日由早到晚排列。「除息時股數」= 除息日前已持有的股數，加上定期定額在除息日前預計買到的股數。入帳日標「約」的是推估：用這檔過去除息到發放的平均天數，沒有紀錄時個股抓 30 天、ETF 抓 24 天；配股抓除權後 30 天。實際日期以公司公告為準。</p>
-      <div class="ty-table-wrap">
-        <table class="ty-table" data-source="pf_cal" data-row-key="key">
-          <thead>
-            <tr>
-              <th data-field="pay_date">入帳日</th>
-              <th data-field="stock">代號</th>
-              <th data-field="name">名稱</th>
-              <th data-field="type">類型</th>
-              <th data-field="ex_date">除息（權）日</th>
-              <th data-field="per_share" class="num">每股</th>
-              <th data-field="shares" class="num">除息時股數</th>
-              <th data-field="cash" class="num">入帳現金（元）</th>
-              <th data-field="new_shares" class="num">配發股數</th>
-              <th data-field="nhi" class="num">二代健保</th>
-              <th data-field="status">狀態</th>
-            </tr>
-          </thead>
-          <tbody data-draw="pf-cal-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="ty-card" id="holdings">
-      <div class="ty-table-head">
-        <h2>我的持股</h2>
-        <span class="ty-count" data-draw="pf-count">—</span>
-      </div>
-      <p class="ty-hint">每股金額已換算成目前股數基準。有填買進日期的標的，只算除息日前已買進的股數；沒填的視為今年一直持有。</p>
-      <div class="ty-table-wrap">
-        <table class="ty-table" data-source="pf_rows" data-row-key="stock">
-          <thead>
-            <tr>
-              <th data-field="stock">代號</th>
-              <th data-field="name">名稱</th>
-              <th data-field="shares" class="num">股數</th>
-              <th data-field="close" class="num">收盤價</th>
-              <th data-field="value" class="num">市值</th>
-              <th data-field="div_2025" class="num">2025 每股現金股利（元）</th>
-              <th data-field="yield_2025" class="num">2025 殖利率</th>
-              <th data-field="recv_ps" class="num"><span data-draw="yr">—</span> 入帳每股現金（元）</th>
-              <th data-field="income" class="num"><span data-draw="yr">—</span> 入帳現金（元）</th>
-              <th data-field="new_shares" class="num"><span data-draw="yr">—</span> 配股（股）</th>
-              <th data-field="recv_yield" class="num"><span data-draw="yr">—</span> 入帳殖利率</th>
-              <th data-field="cost_yield" class="num">成本殖利率</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody data-draw="pf-body"></tbody>
-        </table>
-      </div>
-      <p class="ty-formmsg" id="ty-del-msg" hidden>刪除沒有成功，請再試一次。</p>
-    </section>
-
-    <section class="ty-card" id="tax">
-      <h2>股利怎麼課稅</h2>
       <div class="ty-tax">
         <div>
           <h3>所得稅：二選一，報稅時系統會幫你挑划算的</h3>
@@ -319,92 +612,130 @@
     </section>
   </section>
 
-  <section class="ty-panel" id="analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
-    <section class="ty-card" id="an-brief">
-      <div class="ty-table-head">
-        <h2>今日重點</h2>
-        <span class="ty-count" data-draw="an-updated" data-source="brief">—</span>
-      </div>
-      <p class="ty-meta" data-draw="an-index" data-source="brief">—</p>
-      <p class="ty-brief" data-draw="an-summary" data-source="brief">—</p>
-      <ul class="ty-points" data-draw="an-points" data-source="brief"></ul>
-      <p class="ty-hint">由 Claude 依當天的持股、股價、新聞與公司重大訊息整理，每天早上 8 點、下午 2 點更新。僅供參考，不構成投資建議。</p>
-    </section>
+  <section class="ty-panel" id="market" role="tabpanel" aria-labelledby="tab-market">
+    <p class="ty-lede" lang="zh-TW" data-draw="mk-head" data-source="market_summary">台股每日總覽</p>
+    <div class="ty-subnav" role="tablist" aria-label="台股每日總覽">
+      <button type="button" class="ty-subtab" role="tab" data-sub="mk-ov" aria-selected="true">總覽</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="mk-sec" aria-selected="false">類股地圖</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="mk-rank" aria-selected="false">個股排行</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="mk-chip" aria-selected="false">法人籌碼</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="mk-world" aria-selected="false">國際行情</button>
+    </div>
 
-    <section class="ty-card" id="an-news">
-      <div class="ty-table-head">
-        <h2>持股相關新聞 Top 10</h2>
-        <span class="ty-count" data-draw="an-news-count" data-source="news">—</span>
+    <div class="ty-sub-view" id="mk-ov">
+      <p class="ty-mk-sum" data-draw="mk-summary" data-source="mkt_rows">—</p>
+      <div class="ty-mk-kpis" data-draw="mk-kpis" data-source="market_summary"></div>
+      <div class="ty-grid">
+        <section class="ty-card" id="mk-dist">
+          <div class="ty-table-head">
+            <h2>漲跌幅分布</h2>
+            <span class="ty-hint">上市櫃個股家數</span>
+          </div>
+          <p class="ty-hint" data-draw="mk-dist-note">—</p>
+          <div class="ty-hist" data-draw="mk-dist-bars" data-source="mkt_rows"></div>
+        </section>
+        <section class="ty-card" id="mk-hl">
+          <div class="ty-table-head">
+            <h2>創一年新高 / 新低</h2>
+            <span class="ty-hint">和過去一年最高、最低價比</span>
+          </div>
+          <div data-draw="mk-hl-body" data-source="mkt_rows"></div>
+        </section>
       </div>
-      <p class="ty-hint">從持股近 3 天的新聞與公司重大訊息中，挑出對你的部位影響最大的 10 則。排序考量：持股占比、消息對股價或配息的影響、時效。「偏多 / 偏空」是對該檔股價的初步判讀。</p>
-      <ol class="ty-news" data-draw="an-news-list" data-source="news"></ol>
+    <section class="ty-card" id="mk-trend">
+      <h2>加權指數近 6 個月</h2>
+      <div class="ty-chart-sm" data-draw="mk-trend-chart" data-source="market_index"></div>
     </section>
+    </div>
 
-    <section class="ty-card" id="an-company">
-      <div class="ty-table-head">
-        <h2>公司動態：法說會、營收與財報</h2>
-        <span class="ty-count" data-draw="an-co-count">—</span>
-      </div>
-      <p class="ty-hint">月營收與今年累計 EPS 來自證交所、櫃買中心公開資料（營收單位換算為億元）。法說會重點與近況由 Claude 依公司公告與新聞整理，每天更新。年報、財報與法說會簡報連到公開資訊觀測站，可直接下載官方檔案。ETF 沒有月營收與法說會，不列入。</p>
-      <div class="ty-co" data-draw="an-co-cards" data-source="an_company"></div>
-    </section>
+    <div class="ty-sub-view" id="mk-sec" hidden>
+      <section class="ty-card" id="mk-heat">
+        <div class="ty-table-head">
+          <h2>類股地圖</h2>
+          <span class="ty-hint">方塊大小 = 成交金額 · 顏色 = 漲跌幅（紅漲綠跌，越深越多）</span>
+        </div>
+        <div class="ty-heat" data-draw="mk-heat-map" data-source="mkt_rows"></div>
+        <p class="ty-pie-info" data-draw="mk-heat-info">點一下或停在方塊上看細節。</p>
+      </section>
+      <section class="ty-card" id="mk-pie">
+        <div class="ty-table-head">
+          <h2>今天漲跌的股票，來自哪些產業</h2>
+          <span class="ty-hint">上市櫃個股，依家數計算 · 同一產業兩張圖同色</span>
+        </div>
+        <div class="ty-pies" data-draw="mk-pies" data-source="mkt_rows"></div>
+      </section>
+      <section class="ty-card" id="mk-sector">
+        <div class="ty-table-head">
+          <h2 data-draw="mk-sector-title" data-source="market_summary">類股漲跌</h2>
+          <button type="button" class="ty-btn ghost" id="ty-sec-all" aria-pressed="false">看全部</button>
+        </div>
+        <p class="ty-hint">長條是今日，黑色刻度是前一日。預設只看最強與最弱各 5 類。</p>
+        <div class="ty-dbars one" data-draw="mk-sector-bars" data-source="market_sector"></div>
+      </section>
+    </div>
 
-    <section class="ty-kpis" id="an-kpis">
-      <div class="ty-kpi">
-        <div class="ty-kpi-label">今日持股市值變化（元）</div>
-        <div class="ty-kpi-value ty-money" data-draw="an-day" data-source="an_total" data-field="day_change" data-row="0">—</div>
-        <div class="ty-kpi-note" data-draw="an-day-note">—</div>
-      </div>
-      <div class="ty-kpi">
-        <div class="ty-kpi-label">最大持股占比</div>
-        <div class="ty-kpi-value" data-draw="an-top" data-source="an_total" data-field="top_weight" data-row="0">—</div>
-        <div class="ty-kpi-note" data-draw="an-top-note">—</div>
-      </div>
-      <div class="ty-kpi">
-        <div class="ty-kpi-label">台積電實際曝險</div>
-        <div class="ty-kpi-value" data-draw="an-tsmc" data-source="an_total" data-field="tsmc_weight" data-row="0">—</div>
-        <div class="ty-kpi-note">直接持股 + 0050 / 006208 內含的台積電（以約 6 成權重估算）</div>
-      </div>
-      <div class="ty-kpi">
-        <div class="ty-kpi-label">ETF : 個股</div>
-        <div class="ty-kpi-value" data-draw="an-mix" data-source="an_total" data-field="etf_weight" data-row="0">—</div>
-        <div class="ty-kpi-note">以市值計算</div>
-      </div>
-    </section>
+    <div class="ty-sub-view" id="mk-rank" hidden>
+      <section class="ty-card" id="mk-movers">
+        <div class="ty-table-head">
+          <h2>個股排行 前 5 名</h2>
+          <span class="ty-hint">漲跌幅限成交 100 張以上 · 停在列上看前一日比較</span>
+        </div>
+        <div class="ty-mv4" data-draw="mk-movers4" data-source="mkt_rows"></div>
+      </section>
+    </div>
 
-    <section class="ty-card" id="an-weights">
-      <h2>持股配置</h2>
-      <p class="ty-hint">各檔市值占總市值的比例。深色是個股，淺色是 ETF。</p>
-      <div data-draw="an-weight-bars" data-source="an_rows"></div>
-    </section>
+    <div class="ty-sub-view" id="mk-chip" hidden>
+      <section class="ty-card" id="mk-inst">
+        <div class="ty-table-head">
+          <h2>三大法人買賣超</h2>
+          <span class="ty-count" data-draw="mk-inst-date" data-source="market_inst">—</span>
+        </div>
+        <div class="ty-mk-kpis" data-draw="mk-inst-kpis" data-source="market_inst"></div>
+        <div class="ty-chart-sm" data-draw="mk-inst-chart" data-source="market_inst"></div>
+        <p class="ty-hint">上市＋上櫃，單位億元。正數是買超（買得比賣得多）。外資動向對大盤影響最大；投信常連續買進中小型股。證交所約 15:00 後公布當天資料。</p>
+      </section>
+      <section class="ty-card" id="mk-inst-top">
+        <div class="ty-table-head">
+          <h2 data-draw="mk-inst-top-title" data-source="market_inst_top">法人買賣超個股</h2>
+          <div class="ty-seg ty-seg-sm" role="group" aria-label="法人">
+            <button type="button" class="ty-seg-btn ty-inst-k" data-k="foreign" aria-pressed="true">外資</button>
+            <button type="button" class="ty-seg-btn ty-inst-k" data-k="trust" aria-pressed="false">投信</button>
+            <button type="button" class="ty-seg-btn ty-inst-k" data-k="total" aria-pressed="false">三大法人</button>
+          </div>
+        </div>
+        <div class="ty-mv4 two" data-draw="mk-inst-top-lists" data-source="market_inst_top"></div>
+        <p class="ty-hint">依估計金額（張數 × 收盤價）排序，含 ETF。</p>
+      </section>
+      <section class="ty-card" id="mk-inst-mine">
+        <div class="ty-table-head">
+          <h2>我的持股：法人動向</h2>
+          <span class="ty-hint">單位：張</span>
+        </div>
+        <div class="ty-table-wrap">
+          <table class="ty-table">
+            <thead><tr><th>代號</th><th>名稱</th><th class="num">外資</th><th class="num">投信</th><th class="num">自營商</th><th class="num">合計</th></tr></thead>
+            <tbody data-draw="mk-inst-mine-body" data-source="market_inst_top"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="ty-card" id="mk-margin">
+        <div class="ty-table-head">
+          <h2>融資融券</h2>
+          <span class="ty-count" data-draw="mk-margin-date" data-source="market_margin">—</span>
+        </div>
+        <div class="ty-mk-kpis two" data-draw="mk-margin-kpis" data-source="market_margin"></div>
+        <div class="ty-chart-sm" data-draw="mk-margin-chart" data-source="market_margin"></div>
+        <p class="ty-hint">融資＝借錢買股（多半是散戶），融資餘額持續大增常代表市場過熱，大跌時大減則代表斷頭賣壓。融券＝借股票來賣（放空）。上市＋上櫃，約晚上 9 點公布當天資料，所以通常是前一個交易日。</p>
+      </section>
+    </div>
 
-    <section class="ty-card" id="an-check">
-      <div class="ty-table-head">
-        <h2>個股體檢</h2>
-        <span class="ty-count" data-draw="an-count">—</span>
-      </div>
-      <p class="ty-hint">漲跌以收盤價計算（紅漲綠跌）。52 週位置：最左是一年內最低價、最右是最高價。殖利率比較：今年入帳殖利率與近 5 年平均相比，高於平均表示以現價買進的配息報酬比過去好。</p>
-      <div class="ty-table-wrap">
-        <table class="ty-table" data-source="an_rows" data-row-key="stock">
-          <thead>
-            <tr>
-              <th data-field="stock">代號</th>
-              <th data-field="name">名稱</th>
-              <th data-field="weight" class="num">占比</th>
-              <th data-field="close" class="num">收盤價</th>
-              <th data-field="chg_1d" class="num">今日</th>
-              <th data-field="chg_1m" class="num">近 1 月</th>
-              <th data-field="chg_ytd" class="num">今年以來</th>
-              <th data-field="pos_52w">52 週位置</th>
-              <th data-field="recv_yield" class="num">2026 入帳殖利率</th>
-              <th data-field="avg_yield" class="num">近 5 年平均殖利率</th>
-              <th data-field="notes">提醒</th>
-            </tr>
-          </thead>
-          <tbody data-draw="an-body"></tbody>
-        </table>
-      </div>
-    </section>
+    <div class="ty-sub-view" id="mk-world" hidden>
+      <p class="ty-mk-sum" data-draw="mk-world-sum" data-source="market_world">—</p>
+      <div data-draw="mk-world-grid" data-source="market_world"></div>
+      <p class="ty-hint">Yahoo 報價，可能延遲。美股是台灣時間清晨收盤的結果，台股開盤常跟著費城半導體和台積電 ADR 走；美元兌台幣數字變大代表台幣貶值，外資通常在賣台股。</p>
+    </div>
+
+    <p class="ty-hint">更新時間：交易日 9:00～13:00 每個整點更新盤中（Yahoo 報價，約延遲 20 分鐘，畫面時間為報價時間），14:00 補上收盤價，17:00 以證交所、櫃買中心官方資料做今日總匯，法人與融資也在這時更新。紅色漲、綠色跌。</p>
   </section>
 
   <section class="ty-panel" id="ranking-tab" role="tabpanel" aria-labelledby="tab-ranking" hidden>
@@ -523,13 +854,247 @@
       <li>資料來源：股票清單取自 FinMind，股價與股利取自 Yahoo Finance。僅供研究參考，不構成投資建議。</li>
     </ul>
   </details>
+  <section class="ty-panel" id="etf-tab" role="tabpanel" aria-labelledby="tab-etf" hidden>
+    <div class="ty-subnav" role="tablist" aria-label="ETF 專區">
+      <button type="button" class="ty-subtab" role="tab" data-sub="etf-daily" aria-selected="true">每日動態</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="etf-rate" aria-selected="false">配息評比</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="etf-cal" aria-selected="false">除息行事曆</button>
+      <button type="button" class="ty-subtab" role="tab" data-sub="etf-all" aria-selected="false">全部 ETF</button>
+    </div>
+
+    <div class="ty-sub-view" id="etf-daily">
+      <p class="ty-sub" data-draw="etf-d-head" data-source="market_summary">—</p>
+      <div class="ty-mk-kpis" data-draw="etf-d-kpis" data-source="mkt_rows"></div>
+      <section class="ty-card" id="etf-d-cat">
+        <div class="ty-table-head">
+          <h2>各類 ETF 平均漲跌</h2>
+          <span class="ty-legend"><span><i class="ty-sw" style="background:var(--color-bad)"></i>今日</span><span><i class="ty-tick"></i>前一日</span></span>
+        </div>
+        <div class="ty-dbars" data-draw="etf-d-cat-bars" data-source="mkt_rows"></div>
+      </section>
+      <section class="ty-card" id="etf-d-movers">
+        <div class="ty-table-head">
+          <h2>ETF 排行</h2>
+          <div class="ty-seg ty-seg-sm" role="group" aria-label="排行類型">
+            <button type="button" class="ty-seg-btn ty-mv" data-scope="ETF" data-k="value" aria-pressed="true">成交值</button>
+            <button type="button" class="ty-seg-btn ty-mv" data-scope="ETF" data-k="up" aria-pressed="false">漲幅</button>
+            <button type="button" class="ty-seg-btn ty-mv" data-scope="ETF" data-k="down" aria-pressed="false">跌幅</button>
+            <button type="button" class="ty-seg-btn ty-mv" data-scope="ETF" data-k="surge" aria-pressed="false">量增</button>
+          </div>
+        </div>
+        <p class="ty-hint" data-draw="etf-movers-hint">—</p>
+        <ol class="ty-movers" data-draw="etf-movers" data-source="mkt_rows"></ol>
+      </section>
+    </div>
+
+    <div class="ty-sub-view" id="etf-rate" hidden>
+      <p class="ty-lede" lang="zh-TW">同樣投入一筆錢，哪檔 ETF 每年發的現金最多、又發得穩？</p>
+      <p class="ty-sub">① 選配息頻率 → ② 看排名圖 → ③ 加入試算。資料截止 <span data-draw="etf-asof" data-source="etf_eval">—</span>，每天 8:00、14:00 更新。</p>
+
+      <div class="ty-freq-tiles" role="group" aria-label="配息頻率" data-draw="etf-freq-tiles" data-source="etf_view"></div>
+
+      <div class="ty-controls">
+        <div class="ty-seg" role="group" aria-label="ETF 類別">
+          <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="全部" aria-pressed="true">全部</button>
+          <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="台股高股息" aria-pressed="false">台股高股息</button>
+          <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="台股市值 / 主題" aria-pressed="false">市值 / 主題</button>
+          <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="海外股票" aria-pressed="false">海外</button>
+          <button type="button" class="ty-seg-btn ty-etf-cat" data-etfcat="債券型" aria-pressed="false">債券</button>
+        </div>
+        <label class="ty-etf-amt">假設投入<input type="number" id="ty-etf-amount" min="10000" step="10000" value="1000000" inputmode="numeric">元</label>
+      </div>
+
+      <section class="ty-card" id="etf-chart">
+        <div class="ty-table-head">
+          <h2 data-draw="etf-chart-title">排名</h2>
+          <div class="ty-seg ty-seg-sm" role="group" aria-label="排序方式">
+            <button type="button" class="ty-seg-btn ty-chart-sort" data-k="score" aria-pressed="true">綜合分數</button>
+            <button type="button" class="ty-seg-btn ty-chart-sort" data-k="cash_year" aria-pressed="false">每年可領</button>
+          </div>
+        </div>
+        <div class="ty-legend" aria-hidden="true">
+          <span><i class="ty-sw cash"></i>每年可領現金（長條）</span>
+          <span>綜合分數組成：</span>
+          <span><i class="ty-sw" style="background:var(--ty-c0)"></i>殖利率</span>
+          <span><i class="ty-sw" style="background:var(--ty-c1)"></i>穩定度</span>
+          <span><i class="ty-sw" style="background:var(--ty-c2)"></i>含息報酬</span>
+          <span><i class="ty-sw" style="background:var(--ty-c3)"></i>流動性</span>
+        </div>
+        <ol class="ty-rank" data-draw="etf-chart" data-source="etf_view"></ol>
+        <button type="button" class="ty-btn ghost ty-rank-more" id="ty-rank-more">顯示前 20 名</button>
+      </section>
+
+      <section class="ty-card" id="etf-sim">
+        <div class="ty-table-head">
+          <h2>配息試算表</h2>
+          <span class="ty-count" data-draw="sim-count">—</span>
+        </div>
+        <form class="ty-form" id="ty-sim-form" autocomplete="off">
+          <datalist id="ty-etf-list" data-draw="etf-options" data-source="etf_eval"></datalist>
+          <label class="ty-field">ETF 代號或名稱<input id="ty-sim-code" class="wide" list="ty-etf-list" required placeholder="例如 00919"></label>
+          <label class="ty-field">投入金額（元）<input id="ty-sim-amount" type="number" min="1000" step="1000" required placeholder="100000"></label>
+          <button type="submit" class="ty-btn">加入 / 更新</button>
+          <span class="ty-formmsg" role="status" data-draw="sim-msg"></span>
+        </form>
+        <details class="ty-how"><summary>怎麼算的？</summary><p class="ty-hint">股數 = 金額 ÷（現價 × 1.001425 手續費）取整數；每年預估配息照預估殖利率，近一年實領照過去 12 個月實際配息；每月分布依去年除息月份推估，實際入帳通常晚 3～4 週；單筆配息達 2 萬元扣 2.11% 二代健保。試算內容只存在你自己的帳號。</p></details>
+        <div class="ty-sim-kpis">
+          <div><span>總投入（實際花費）</span><b class="ty-money" data-draw="sim-k-cost" data-source="sim_total" data-field="cost" data-row="0">—</b></div>
+          <div><span>每年預估配息</span><b class="ty-money" data-draw="sim-k-year" data-source="sim_total" data-field="cash_year" data-row="0">—</b></div>
+          <div><span>平均每月</span><b class="ty-money" data-draw="sim-k-month" data-source="sim_total" data-field="per_month" data-row="0">—</b></div>
+          <div><span>整體預估殖利率</span><b data-draw="sim-k-yield" data-source="sim_total" data-field="yield" data-row="0">—</b></div>
+          <div><span>近一年實領（同股數）</span><b class="ty-money" data-draw="sim-k-ttm" data-source="sim_total" data-field="cash_ttm" data-row="0">—</b></div>
+          <div><span>二代健保預估</span><b class="ty-money" data-draw="sim-k-nhi" data-source="sim_total" data-field="nhi" data-row="0">—</b></div>
+        </div>
+        <h3>每月預估配息（依除息月份）</h3>
+        <div class="ty-months ty-money" data-draw="sim-months" data-source="sim_month"></div>
+        <div class="ty-table-wrap">
+          <table class="ty-table" data-source="sim_rows" data-row-key="id">
+            <thead>
+              <tr>
+                <th data-field="id">代號</th>
+                <th data-field="name">名稱</th>
+                <th data-field="close" class="num">現價（元）</th>
+                <th data-field="amount" class="num">投入金額</th>
+                <th data-field="shares" class="num">可買股數</th>
+                <th data-field="cost" class="num">實際花費</th>
+                <th data-field="freq" class="num">配息頻率</th>
+                <th data-field="per_pay" class="num">每次約領</th>
+                <th data-field="exp_yield" class="num">預估殖利率</th>
+                <th data-field="cash_year" class="num">每年預估配息</th>
+                <th data-field="cash_ttm" class="num">近一年實領</th>
+                <th data-field="months">除息月份</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody data-draw="sim-body"></tbody>
+          </table>
+        </div>
+        <p class="ty-formmsg" id="ty-sim-del-msg" hidden>刪除沒有成功，請再試一次。</p>
+      </section>
+
+      <section class="ty-card" id="etf-table" data-fold-default="1">
+        <div class="ty-table-head">
+          <h2>完整清單</h2>
+          <span class="ty-count" data-draw="etf-count">—</span>
+        </div>
+        <div class="ty-tbl-tools">
+          <span class="ty-hint">點欄位名稱可排序 · ⚠ 停在上面看提醒</span>
+          <button type="button" class="ty-btn ghost" id="ty-etf-more" aria-pressed="false">顯示更多欄位</button>
+        </div>      <div class="ty-table-wrap">
+          <table class="ty-table" data-source="etf_view" data-row-key="id">
+            <thead>
+              <tr>
+                <th data-field="rank" class="num"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="rank">組內名次</button></th>
+                <th data-field="name">ETF</th>
+                <th data-field="close" class="num">現價（元）</th>
+                <th data-field="score" class="num"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="score">綜合分數</button></th>
+                <th data-field="freq" class="num ty-x"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="freq">配息頻率</button></th>
+                <th data-field="ttm_div" class="num ty-x">近一年每股配息（元）</th>
+                <th data-field="ttm_yield" class="num ty-x"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="ttm_yield">現價殖利率</button></th>
+                <th data-field="avg_yield" class="num ty-x"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="avg_yield">平均殖利率</button></th>
+                <th data-field="min_yield" class="num ty-x">最低殖利率</th>
+                <th data-field="exp_yield" class="num"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="exp_yield">預估殖利率</button></th>
+                <th data-field="cash_year" class="num">每年約領（元）</th>
+                <th data-field="tr_ann" class="num"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="tr_ann">含息年化報酬</button></th>
+                <th data-field="price_1y" class="num ty-x">近一年股價</th>
+                <th data-field="lots" class="num ty-x"><button type="button" class="ty-btn ghost ty-etf-sort" data-k="lots">日均量（張）</button></th>
+                <th data-field="note">提醒</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody data-draw="etf-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ty-card" id="etf-method" data-fold-default="1">
+        <h2>評分方式與注意事項</h2>
+        <div class="ty-tax">
+          <div>
+            <h3>綜合分數（0～100）</h3>
+            <ul>
+              <li>預估殖利率 50%：拿到多少現金的核心。</li>
+              <li>配息穩定度 25%：最低 ÷ 平均殖利率（7 成）加上股利年增率（3 成）；上市未滿 2 年打 8 折。</li>
+              <li>含息年化報酬 15%：殖利率高但淨值一直往下，等於拿自己的本金配息。</li>
+              <li>流動性 10%：日均量 50 張以下不列入；50 張到 1000 張依對數逐步加分，1000 張以上拿滿分，不會因為量特別大一直加分。</li>
+            </ul>
+            <p class="ty-hint">前三項在同一配息頻率組內排百分位再加權，所以分數適合同組比較。配息頻率改成分組、不再計分：同樣殖利率下，月配和年配一年拿到的現金一樣多。分組依近 12 個月配息次數：7 次以上月配、3～6 次季配、2 次半年配、1 次年配。</p>
+          </div>
+          <div>
+            <h3>看配息之前要知道</h3>
+            <ul>
+              <li>配息次數本身不會讓一年總配息變多；同樣殖利率下，月配只是把錢分 12 次發。</li>
+              <li>近一年台股大漲，不少 ETF 把資本利得配出來，殖利率特別高，明年不一定能維持；標「明顯高於過去」的請保守看待。</li>
+              <li>單筆配息達 2 萬元會扣 2.11% 二代健保。ETF 配息可能含股利、利息與收益平準金，稅務處理不同，以發行商公告的配息組成為準。</li>
+              <li>債券型 ETF 的配息多屬利息所得，不能用股利 8.5% 可抵減稅額；非投資等級債的違約風險較高。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="ty-sub-view" id="etf-cal" hidden>
+      <p class="ty-sub">點日期看當天除息的 ETF。即將除息取自證交所、櫃買中心除權息預告；金額還沒公告的，用上一次配息金額估算並標「估」。</p>
+      <div class="ty-controls">
+        <div class="ty-seg ty-seg-sm" role="group" aria-label="除息範圍">
+          <button type="button" class="ty-seg-btn ty-cal-scope" data-v="next" aria-pressed="true">即將除息</button>
+          <button type="button" class="ty-seg-btn ty-cal-scope" data-v="recent" aria-pressed="false">近 30 天已除息</button>
+        </div>
+        <div class="ty-seg ty-seg-sm" role="group" aria-label="篩選">
+          <button type="button" class="ty-seg-btn ty-cal-filter" data-v="all" aria-pressed="true">全部</button>
+          <button type="button" class="ty-seg-btn ty-cal-filter" data-v="rated" aria-pressed="false">已評比</button>
+          <button type="button" class="ty-seg-btn ty-cal-filter" data-v="mine" aria-pressed="false">我持有的</button>
+        </div>
+      </div>
+      <section class="ty-card" id="etf-cal-card">
+        <div class="ty-table-head">
+          <h2 data-draw="etf-cal-title">除息行事曆</h2>
+          <span class="ty-count" data-draw="etf-cal-count">—</span>
+        </div>
+        <div class="ty-days" role="group" aria-label="選擇日期" data-draw="etf-cal-days" data-source="mkt_rows"></div>
+        <ol class="ty-movers" data-draw="etf-cal-list" data-source="mkt_rows"></ol>
+      </section>
+    </div>
+
+    <div class="ty-sub-view" id="etf-all" hidden>
+      <div class="ty-controls">
+        <input type="search" class="ty-search" id="ty-etf-q" placeholder="搜尋代號或名稱" aria-label="搜尋 ETF">
+        <div class="ty-seg ty-seg-sm ty-scroll" role="group" aria-label="ETF 類別" data-draw="etf-all-cats" data-source="mkt_rows"></div>
+      </div>
+      <section class="ty-card" id="etf-all-table">
+        <div class="ty-table-head">
+          <h2>全部 ETF</h2>
+          <span class="ty-count" data-draw="etf-all-count">—</span>
+        </div>
+        <p class="ty-hint">上市櫃全部 ETF 的收盤行情與配息。點欄位名稱排序。「評比」欄：有分數的是納入配息評比的 ETF，其他寫出沒列入的原因。</p>
+        <div class="ty-table-wrap">
+          <table class="ty-table" data-source="mkt_rows" data-row-key="id">
+            <thead><tr>
+              <th data-field="name">ETF</th>
+              <th data-field="etf_cat">類別</th>
+              <th data-field="close" class="num"><button type="button" class="ty-btn ghost ty-all-sort" data-k="close">收盤</button></th>
+              <th data-field="chg_pct" class="num"><button type="button" class="ty-btn ghost ty-all-sort" data-k="chg_pct">今日</button></th>
+              <th data-field="prev_chg_pct" class="num"><button type="button" class="ty-btn ghost ty-all-sort" data-k="prev_chg_pct">前一日</button></th>
+              <th data-field="lots" class="num"><button type="button" class="ty-btn ghost ty-all-sort" data-k="lots">成交量（張）</button></th>
+              <th data-field="vol_ratio" class="num"><button type="button" class="ty-btn ghost ty-all-sort" data-k="vol_ratio">量比</button></th>
+              <th data-field="ttm_yield" class="num"><button type="button" class="ty-btn ghost ty-all-sort" data-k="ttm_yield">近一年殖利率</button></th>
+              <th data-field="freq" class="num">配息</th>
+              <th data-field="next_ex">下次除息</th>
+              <th data-field="score" class="num"><button type="button" class="ty-btn ghost ty-all-sort" data-k="score">評比</button></th>
+            </tr></thead>
+            <tbody data-draw="etf-all-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
 </div>
 
 <script>
 window.TY = (function () {
   const st = { cat: 'all', q: '', sort: 'avg_yield', sel: null };
   const num = (v) => (v === '' || v == null ? NaN : +v);
-  const pct = (v) => (isFinite(v) ? v.toFixed(2) + '%' : '—');
+  const pct = (v) => (v != null && v !== '' && isFinite(v) ? (+v).toFixed(2) + '%' : '—');
   const fmtInt = d3.format(',');
   const fmtPx = d3.format(',.2f');
   let sortedCache = null, sortedSrc = null;
@@ -844,16 +1409,103 @@ dash.calc('an_company', {
     }).filter(Boolean).sort((a, b) => b.value - a.value);
   },
 });
+
+dash.calc('mkt_rows', {
+  inputs: ['market_all', 'holdings'],
+  title: '全市場每日行情',
+  description: '上市櫃全部個股與 ETF 最新交易日收盤、漲跌幅、成交量（張）、成交值（百萬元），以及前一交易日的漲跌幅與成交量；量比 = 今日 ÷ 前一日成交量。hi52 / lo52 = 前一年（不含今天）最高、最低價，hilo = 1 創一年新高、-1 創一年新低。ETF 另含類別、近 12 個月配息、配息頻率、下次除息與評比分數。mine = 目前持有。',
+  fn: (rows, holdings) => {
+    const mine = new Set(holdings.map((h) => String(h.stock || h.id)));
+    const n = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v);
+    return rows.map((r) => ({
+      id: String(r.id), name: r.name, market: r.market, kind: r.kind, industry: r.industry || '', etf_cat: r.etf_cat || '', active: r.active || '',
+      date: r.date, prev_date: r.prev_date, mine: mine.has(String(r.id)),
+      close: n(r.close), chg: n(r.chg), chg_pct: n(r.chg_pct), lots: n(r.lots) || 0, value_m: n(r.value_m) || 0,
+      prev_chg_pct: n(r.prev_chg_pct), prev_lots: n(r.prev_lots), vol_ratio: n(r.vol_ratio),
+      ttm_div: n(r.ttm_div), freq: n(r.freq), freq_group: r.freq_group || '', ttm_yield: n(r.ttm_yield),
+      last_ex: r.last_ex || '', last_amt: n(r.last_amt), next_ex: r.next_ex || '', next_amt: n(r.next_amt),
+      exp_yield: n(r.exp_yield), score: n(r.score), rank_grp: n(r.rank_grp), eval_status: r.eval_status || '',
+      hi52: n(r.hi52), lo52: n(r.lo52), hilo: n(r.hilo) || 0,
+    }));
+  },
+});
+
+dash.calc('etf_view', {
+  inputs: ['etf_eval', 'holdings'],
+  title: 'ETF 配息評比',
+  description: '所有合格 ETF 的評比結果，加上「持有」標記（你的持股中有這檔）。頁面再依所選類別篩選、依所選欄位排序，並以試算金額計算：每年約領 = floor(試算金額 ÷（收盤價 × 1.001425）) × 收盤價 × 預估殖利率。',
+  fn: (rows, holdings) => {
+    const mine = new Set(holdings.map((h) => String(h.stock || h.id)));
+    const n = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v);
+    return rows.map((r) => ({
+      id: String(r.id), name: r.name, category: r.category, mine: mine.has(String(r.id)), years: n(r.years), close: +r.close, freq: n(r.freq),
+      ttm_div: n(r.ttm_div), ttm_yield: n(r.ttm_yield), avg_yield: n(r.avg_yield), min_yield: n(r.min_yield), yield_years: n(r.yield_years),
+      exp_yield: n(r.exp_yield), div_growth: n(r.div_growth), tr_ann: n(r.tr_ann), tr_years: n(r.tr_years), tr_1y: n(r.tr_1y), price_1y: n(r.price_1y),
+      lots: n(r.lots), score: n(r.score), rank_cat: n(r.rank_cat), rank_grp: n(r.rank_grp), freq_group: r.freq_group || '', last_ex: r.last_ex || '', last_amt: n(r.last_amt), note: r.note || '', asof: r.asof || '',
+      s_exp_yield: n(r.s_exp_yield), s_stability: n(r.s_stability), s_tr_ann: n(r.s_tr_ann), s_lots: n(r.s_lots),
+    }));
+  },
+});
+
+dash.calc('sim_rows', {
+  inputs: ['etfsim', 'etf_eval'],
+  title: '配息試算明細',
+  description: '每檔：股數 = floor(投入金額 ÷（現價 × 1.001425）)；實際花費 = 股數 × 現價 × 1.001425；每年預估配息 = 股數 × 現價 × 預估殖利率；近一年實領 = 股數 × 近 12 個月每股配息；每次約領 = 每年預估配息 ÷ 配息次數；除息月份取近 12 個月的除息月。',
+  fn: (sim, etf) => {
+    const byId = new Map(etf.map((r) => [String(r.id), r]));
+    return sim.map((x) => {
+      const code = String(x.stock || x.id), amount = +x.amount || 0, r = byId.get(code);
+      if (!r) return { id: code, name: '不在評比清單', amount, found: false, shares: 0, cost: 0, cash_year: 0, cash_ttm: 0, events: [] };
+      const close = +r.close, shares = Math.floor(amount / (close * 1.001425));
+      const ey = +r.exp_yield || 0, ttm = +r.ttm_div || 0, freq = +r.freq || 0;
+      const perShareYear = close * ey / 100, factor = ttm ? perShareYear / ttm : 0;
+      const events = String(r.ttm_events || '').split(';').filter(Boolean).map((e) => { const [m, a] = e.split(':'); return { month: +m, cash: shares * (+a) * factor }; });
+      const cash_year = Math.round(shares * perShareYear);
+      return {
+        id: code, name: r.name, category: r.category, found: true, close, amount, shares, cost: Math.round(shares * close * 1.001425),
+        freq, exp_yield: ey, ttm_yield: +r.ttm_yield || 0, cash_year, cash_ttm: Math.round(shares * ttm),
+        per_pay: freq ? Math.round(cash_year / freq) : 0,
+        months: [...new Set(events.map((e) => e.month))].sort((a, b) => a - b),
+        events, nhi: Math.round(events.reduce((s, e) => s + (e.cash >= 20000 ? e.cash * 0.0211 : 0), 0)),
+      };
+    }).sort((a, b) => b.cash_year - a.cash_year);
+  },
+});
+
+dash.calc('sim_total', {
+  inputs: ['sim_rows'],
+  title: '配息試算合計',
+  description: '總投入 = 各檔實際花費合計；每年預估配息、近一年實領、二代健保為各檔合計；平均每月 = 每年預估配息 ÷ 12；整體預估殖利率 = 每年預估配息 ÷ 總投入。',
+  fn: (rows) => {
+    const cost = rows.reduce((s, r) => s + r.cost, 0), y = rows.reduce((s, r) => s + r.cash_year, 0);
+    return [{
+      count: rows.length, cost, cash_year: y, per_month: Math.round(y / 12),
+      yield: cost ? Math.round(y / cost * 10000) / 100 : 0,
+      cash_ttm: rows.reduce((s, r) => s + r.cash_ttm, 0), nhi: rows.reduce((s, r) => s + (r.nhi || 0), 0),
+    }];
+  },
+});
+
+dash.calc('sim_month', {
+  inputs: ['sim_rows'],
+  title: '每月預估配息',
+  description: '把各檔每次配息（依近 12 個月的除息月份，金額按預估殖利率等比例調整）加總到 1～12 月。',
+  fn: (rows) => {
+    const m = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, cash: 0 }));
+    rows.forEach((r) => (r.events || []).forEach((e) => { if (e.month >= 1 && e.month <= 12) m[e.month - 1].cash += e.cash; }));
+    return m.map((x) => ({ month: x.month, cash: Math.round(x.cash) }));
+  },
+});
 </script>
 
 <script>
 (function () {
   const TY = window.TY;
-  document.querySelectorAll('.ty-seg-btn').forEach((btn) => {
+  document.querySelectorAll('.ty-seg-btn[data-cat]').forEach((btn) => {
     btn.addEventListener('click', () => {
       TY.st.cat = btn.dataset.cat;
       TY.st.sel = null;
-      document.querySelectorAll('.ty-seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      document.querySelectorAll('.ty-seg-btn[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       TY.redraw();
     });
   });
@@ -866,10 +1518,16 @@ dash.calc('an_company', {
     document.querySelectorAll('.ty-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
     document.querySelectorAll('.ty-panel').forEach((p) => { p.hidden = p.id !== name; });
     dash.setLink(name);
+    const p = document.getElementById(name); if (p) TY.redrawIn(p);
   }
+  // 只重畫看得到的區塊（圖表寬度要在顯示後才量得到）
+  TY.redrawIn = (root) => { const seen = new Set(); root.querySelectorAll('[data-draw]').forEach((el) => { const n = el.dataset.draw; if (seen.has(n) || el.closest('[hidden]')) return; seen.add(n); dash.draw(n); }); };
   document.querySelectorAll('.ty-tab').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
   if (location.hash === '#ranking-tab') openTab('ranking-tab');
-  if (location.hash === '#analysis') openTab('analysis');
+  if (location.hash === '#analysis') openTab('portfolio');
+  if (location.hash === '#etf-tab') openTab('etf-tab');
+  if (location.hash === '#market') openTab('market');
+  if (location.hash === '#portfolio') openTab('portfolio');
 
   // ---------- privacy toggle ----------
   function setPrivate(on, init) {
@@ -1092,57 +1750,86 @@ dash.calc('an_company', {
     g.on('mousemove', (ev, d) => tp.show(ev, TY.st.private ? [`${d.month.slice(0, 4)} 年 ${+d.month.slice(5)} 月`, '金額已隱藏'] : [`${d.month.slice(0, 4)} 年 ${+d.month.slice(5)} 月`, `已入帳 ${TY.fmtInt(d.done)} 元`, `還沒入帳 ${TY.fmtInt(d.pending)} 元`])).on('mouseleave', () => tp.hide());
   });
 
-  dash.draw('pf-cal-count', (el) => {
+  TY.st.calAll = false;
+  document.querySelectorAll('#ty-cal-all').forEach((b) => b.addEventListener('click', () => {
+    TY.st.calAll = !TY.st.calAll; b.setAttribute('aria-pressed', String(TY.st.calAll)); b.textContent = TY.st.calAll ? '只看接下來' : '看全部';
+    dash.draw('pf-next'); dash.draw('pf-next-title');
+  }));
+  const calInfo = () => {
     const r = dash.data('pf_cal');
-    el.textContent = r.status === 'ok' && Array.isArray(r.data) ? `${r.data.length} 筆` : '—';
+    if (r.status !== 'ok' || !Array.isArray(r.data)) return null;
+    const up = r.data.filter((d) => d.status !== '已入帳');
+    return { all: r.data, up };
+  };
+  dash.draw('pf-next-title', (el) => {
+    const c = calInfo();
+    if (!c) { el.textContent = '接下來入帳'; return; }
+    if (TY.st.calAll) { el.textContent = `全部入帳紀錄（${c.all.length} 筆，2026 年起）`; return; }
+    const in30 = new Date(Date.parse(window.TY_TODAY) + 30 * 864e5).toISOString().slice(0, 10);
+    const soon = c.up.filter((d) => d.pay_date <= in30).reduce((s, d) => s + d.cash, 0);
+    el.replaceChildren(`接下來入帳 · 30 天內約 `, Object.assign(document.createElement('b'), { className: 'ty-money', textContent: TY.fmtInt(soon) }), ' 元');
+  });
+  dash.draw('pf-next', (ol) => {
+    dash.draw('pf-next-title');
+    const r = dash.data('pf_cal');
+    const li = (cls, ...kids) => { const x = document.createElement('li'); if (cls) x.className = cls; x.append(...kids); return x; };
+    const sp = (cls, text) => { const x = document.createElement('span'); x.className = cls; x.textContent = text; return x; };
+    if (r.status === 'error') { ol.replaceChildren(li('mh', '資料載入失敗')); return; }
+    const c = calInfo();
+    if (!c) { ol.replaceChildren(li('mh', '載入中…')); return; }
+    if (!c.all.length) { ol.replaceChildren(li('mh', '新增持股後，這裡會列出接下來的股利入帳。')); return; }
+    const list = TY.st.calAll ? c.all : c.up.slice(0, 6);
+    if (!list.length) { ol.replaceChildren(li('mh', '目前沒有待入帳的股利。')); return; }
+    const wk = ['日', '一', '二', '三', '四', '五', '六'];
+    const out = []; let mon = '';
+    list.forEach((d) => {
+      const m = d.pay_date.slice(0, 7);
+      if (m !== mon) { mon = m; out.push(li('mh', `${m.slice(0, 4)} 年 ${+m.slice(5)} 月`)); }
+      const dt = sp('dt', `${+d.pay_date.slice(5, 7)}/${+d.pay_date.slice(8, 10)}`);
+      const small = document.createElement('small'); small.textContent = (d.pay_est ? '約・' : '') + '週' + wk[new Date(d.pay_date + 'T00:00:00').getDay()]; dt.append(small);
+      const nm = sp('nm', `${d.stock} ${d.name}`);
+      const st = d.status === '已入帳' ? ['已入帳', ''] : d.status.startsWith('已除息') ? ['已除息', 'good'] : ['預估', 'warn'];
+      const chip = sp('ty-chip ' + st[1], st[0]); nm.append(chip);
+      const am = sp('am ty-money', d.type === '現金' ? `${TY.fmtInt(d.cash)} 元` : `配股 ${TY.fmtInt(d.new_shares)} 股`);
+      const sm = document.createElement('small');
+      sm.textContent = (d.type === '現金' ? `每股 ${TY.div(d.per_share)} × ${TY.fmtInt(d.shares)} 股` : `每千股 ${(d.per_share * 1000).toFixed(1)} 股`) + (d.nhi ? `・健保 −${TY.fmtInt(d.nhi)}` : '');
+      am.append(sm);
+      const x = li(d.status === '已入帳' ? 'done' : '', dt, nm, am);
+      x.title = `除息（權）日 ${d.ex_date}，狀態：${d.status}`;
+      out.push(x);
+    });
+    if (!TY.st.calAll && c.up.length > list.length) out.push(li('mh', `還有 ${c.up.length - list.length} 筆，按「看全部」展開`));
+    ol.replaceChildren(...out);
   });
 
-  dash.draw('pf-cal-body', (tb) => {
-    const r = dash.data('pf_cal');
-    const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; return c; };
-    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 11; tr.append(c); tb.replaceChildren(tr); };
-    if (r.status === 'error') return empty('資料載入失敗');
-    if (r.status !== 'ok' || !Array.isArray(r.data)) return empty('載入中…');
-    if (!r.data.length) return empty('新增持股後，這裡會列出每一筆股利的入帳日與金額。');
-    tb.replaceChildren(...r.data.map((d) => {
-      const tr = document.createElement('tr');
-      tr.dataset.key = d.key.split('|').map(encodeURIComponent).join(',');
-      const status = document.createElement('td');
-      const chip = document.createElement('span');
-      chip.className = 'ty-chip' + (d.status === '已入帳' ? '' : ' warn');
-      chip.textContent = d.status;
-      status.append(chip);
-      tr.append(
-        td((d.pay_est ? '約 ' : '') + d.pay_date), td(d.stock), td(d.name), td(d.type), td(d.ex_date),
-        td(d.type === '現金' ? TY.div(d.per_share) + ' 元' : '每千股 ' + (d.per_share * 1000).toFixed(1) + ' 股', 'num'),
-        td(TY.fmtInt(d.shares), 'num ty-money'),
-        td(d.type === '現金' ? TY.fmtInt(d.cash) : '—', 'num ty-money'),
-        td(d.type === '股票' ? TY.fmtInt(d.new_shares) : '—', 'num ty-money'),
-        td(d.nhi ? TY.fmtInt(d.nhi) : '0', 'num ty-money' + (d.nhi ? ' ty-neg' : '')),
-        status,
-      );
-      if (!d.pay_date.startsWith('2026')) tr.style.opacity = '0.6';
-      return tr;
-    }));
-  });
-
+  dash.draw('pf-an-sync', () => { dash.draw('pf-body'); });
+  document.querySelectorAll('#ty-pf-more').forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '隱藏更多欄位' : '顯示更多欄位';
+    document.querySelectorAll('#holdings .ty-table').forEach((t) => t.classList.toggle('show-x', on));
+  }));
   dash.draw('pf-body', (tb) => {
     const r = dash.data('pf_rows');
+    const an = dash.data('an_rows');
+    const am = new Map(an.status === 'ok' && Array.isArray(an.data) ? an.data.map((x) => [x.stock, x]) : []);
     const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; return c; };
-    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 13; tr.append(c); tb.replaceChildren(tr); };
+    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 15; tr.append(c); tb.replaceChildren(tr); };
     if (r.status === 'error') return empty('持股資料載入失敗');
     if (r.status !== 'ok' || !Array.isArray(r.data)) return empty(r.status === 'connect' || r.status === 'declined' ? '需要登入才能讀取你的持股' : '載入中…');
-    if (!r.data.length) return empty('還沒有持股。在上方輸入代號和股數，按「儲存」就會出現在這裡。也可以在「高殖利率排行」點選個股後按「加入我的持股」。');
+    if (!r.data.length) return empty('還沒有持股。展開下方「新增或修改持股」輸入代號和股數；也可以在「高殖利率排行」點選個股後按「加入我的持股」。');
     const money = (v) => (v == null || !isFinite(v) ? '—' : TY.fmtInt(v));
-    const nameCell = (d) => {
+    const chg = (v) => td(v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`, 'num' + (v > 0 ? ' ty-up' : v < 0 ? ' ty-down' : ''));
+    const nameCell = (d, a) => {
       const c = td(d.name);
+      if (a && a.notes) { const f = document.createElement('span'); f.className = 'ty-flag'; f.textContent = '⚠'; f.title = a.notes; f.setAttribute('aria-label', '提醒：' + a.notes); c.append(f); }
       if (d.dca_only) { const sm = document.createElement('div'); sm.className = 'ty-est'; sm.style.fontSize = 'var(--cds-font-size-caption)'; sm.textContent = '目前未持有，僅定期定額'; c.append(sm); }
-      if (d.lots_text) { const sm = document.createElement('div'); sm.className = 'ty-est ty-money'; sm.style.fontSize = 'var(--cds-font-size-caption)'; sm.textContent = '分批：' + d.lots_text; c.append(sm); }
+      if (d.lots_text) { const sm = document.createElement('div'); sm.className = 'ty-est ty-money ty-x-note'; sm.style.fontSize = 'var(--cds-font-size-caption)'; sm.textContent = '分批：' + d.lots_text; c.append(sm); }
       return c;
     };
     tb.replaceChildren(...r.data.map((d) => {
       const tr = document.createElement('tr');
       tr.dataset.key = encodeURIComponent(d.stock);
+      const a = am.get(d.stock);
       const del = document.createElement('td');
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'ty-btn ghost'; b.textContent = '刪除';
@@ -1159,14 +1846,16 @@ dash.calc('an_company', {
       del.append(b);
       if (!d.found) {
         tr.append(td(d.stock), td(d.name), td(TY.fmtInt(d.shares), 'num ty-money'));
-        const c = td('這個代號沒有在上市櫃資料中，可能已下市或是興櫃股票。', 'ty-est'); c.colSpan = 9; tr.append(c, del);
+        const c = td('這個代號沒有在上市櫃資料中，可能已下市或是興櫃股票。', 'ty-est'); c.colSpan = 6; tr.append(c, del);
         return tr;
       }
       tr.append(
-        td(d.stock), nameCell(d), td(TY.fmtInt(d.shares), 'num ty-money'), td(TY.fmtPx(d.close), 'num'), td(money(d.value), 'num ty-money'),
-        td(TY.div(d.div_2025), 'num'), td(TY.pct(d.yield_2025), 'num'),
-        td(TY.div(d.recv_ps), 'num'), td(money(d.income), 'num ty-money'), td(d.new_shares ? TY.fmtInt(d.new_shares) : '0', 'num ty-money'),
-        td(TY.pct(d.recv_yield), 'num'), td(d.cost_yield == null ? '—' : TY.pct(d.cost_yield), 'num ty-money'), del,
+        td(d.stock), nameCell(d, a), td(TY.fmtInt(d.shares), 'num ty-money'), td(TY.fmtPx(d.close), 'num'),
+        chg(a ? a.chg_1d : null), td(money(d.value), 'num ty-money'), td(a ? `${a.weight.toFixed(1)}%` : '—', 'num'),
+        td(money(d.income), 'num ty-money'), td(TY.pct(d.recv_yield), 'num'),
+        td(TY.div(d.recv_ps), 'num ty-x'), td(d.new_shares ? TY.fmtInt(d.new_shares) : '0', 'num ty-money ty-x'),
+        td(TY.div(d.div_2025), 'num ty-x'), td(TY.pct(d.yield_2025), 'num ty-x'),
+        td(d.cost_yield == null ? '—' : TY.pct(d.cost_yield), 'num ty-money ty-x'), del,
       );
       return tr;
     }));
@@ -1423,7 +2112,14 @@ dash.calc('an_company', {
     if (r.status !== 'ok' || !r.data.length) { el.textContent = '—'; return; }
     let m = '';
     for (const f of r.data) if (f.price_date && f.price_date > m) m = f.price_date;
-    el.textContent = m || '—';
+    // 盤中更新時標出報價時間
+    const sm = dash.data('market_summary');
+    let tag = '';
+    if (sm.status === 'ok') {
+      const g = (k) => (sm.data.find((x) => x.key === k) || {}).today;
+      if (g('date') === m && (g('session') === '盤中' || g('session') === '收盤')) tag = `（${g('session')} ${g('updated')} 報價）`;
+    }
+    el.textContent = m ? m + tag : '—';
   };
   dash.draw('asof', asof);
   dash.draw('asof2', asof);
@@ -1574,6 +2270,1016 @@ dash.calc('an_company', {
       card.append(links);
       return card;
     }));
+  });
+
+  // ---------- ETF 配息評比 ----------
+  TY.st.etfCat = '全部'; TY.st.etfFreq = '季配'; TY.st.etfAmt = 1000000; TY.st.etfSort = 'score'; TY.st.chartSort = 'score'; TY.st.chartN = 10;
+  (() => { const root = document.querySelector('.ty'); const c = (dash.colors && dash.colors.length >= 4) ? dash.colors : ['#2a78c9', '#d9822b', '#3f9e6e', '#8a63c9'];
+    c.slice(0, 4).forEach((v, i) => root && root.style.setProperty(`--ty-c${i}`, v)); })();
+  const FREQS = ['月配', '季配', '半年配', '年配'];
+  const etfRedraw = () => { ['etf-freq-tiles', 'etf-chart-title', 'etf-chart', 'etf-body', 'etf-count'].forEach((k) => dash.draw(k)); };
+  const setEtfFreq = (f) => { TY.st.etfFreq = f; TY.st.chartN = 10; etfRedraw(); };
+  document.querySelectorAll('.ty-etf-cat').forEach((b) => b.addEventListener('click', () => {
+    TY.st.etfCat = b.dataset.etfcat; TY.st.chartN = 10;
+    document.querySelectorAll('.ty-etf-cat').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    etfRedraw();
+  }));
+  document.querySelectorAll('.ty-chart-sort').forEach((b) => b.addEventListener('click', () => {
+    TY.st.chartSort = b.dataset.k;
+    document.querySelectorAll('.ty-chart-sort').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    dash.draw('etf-chart');
+  }));
+  document.querySelectorAll('#ty-rank-more').forEach((b) => b.addEventListener('click', () => { TY.st.chartN = TY.st.chartN >= 20 ? 10 : 20; dash.draw('etf-chart'); }));
+  document.querySelectorAll('#ty-etf-more').forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '隱藏更多欄位' : '顯示更多欄位';
+    document.querySelectorAll('#etf-table .ty-table').forEach((t) => t.classList.toggle('show-x', on));
+  }));
+  document.querySelectorAll('#ty-etf-amount').forEach((inp) => inp.addEventListener('input', () => {
+    const v = +inp.value; if (v > 0) { TY.st.etfAmt = v; etfRedraw(); }
+  }));
+  document.querySelectorAll('.ty-etf-sort').forEach((b) => b.addEventListener('click', () => {
+    TY.st.etfSort = b.dataset.k; etfRedraw();
+  }));
+  // 依頻率組 + 類別篩選，名次 = 篩選後依綜合分數的順位
+  function etfPool(rows, freq) {
+    const amt = +TY.st.etfAmt || 1000000;
+    return rows.filter((d) => d.freq_group === freq && (TY.st.etfCat === '全部' || d.category === TY.st.etfCat))
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+      .map((d, i) => {
+        const sh = Math.floor(amt / (d.close * 1.001425));
+        return { ...d, rank: i + 1, shares: sh, cash_year: Math.round(sh * d.close * (d.exp_yield || 0) / 100), cash_ttm: Math.round(sh * (d.ttm_div || 0)) };
+      });
+  }
+  const etfRows = () => {
+    const r = dash.data('etf_view');
+    if (r.status !== 'ok') return r;
+    const k = TY.st.etfSort || 'score', asc = k === 'rank';
+    const data = etfPool(r.data, TY.st.etfFreq).sort((a, b) => (asc ? (a[k] ?? 1e9) - (b[k] ?? 1e9) : (b[k] ?? -1e9) - (a[k] ?? -1e9)));
+    return { status: 'ok', data };
+  };
+  const freqShort = (f) => (f >= 7 ? '月配' : f >= 3 ? '季配' : f === 2 ? '半年配' : '年配');
+  const freqName = (f) => (f == null ? '—' : `${freqShort(f)}（${f} 次）`);
+  const amtLabel = () => { const a = +TY.st.etfAmt || 1000000; return a % 10000 === 0 ? `${TY.fmtInt(a / 10000)} 萬` : `${TY.fmtInt(a)} 元`; };
+  const catLabel = () => (TY.st.etfCat === '全部' ? '' : ` · ${TY.st.etfCat}`);
+  const mkEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const warnEl = (note) => { const w = mkEl('span', 'ty-warn', '⚠'); w.title = note; w.setAttribute('role', 'img'); w.setAttribute('aria-label', '提醒：' + note); w.tabIndex = 0; return w; };
+  const addBtn = (d) => {
+    const ab = mkEl('button', 'ty-btn ghost', '＋試算'); ab.type = 'button';
+    ab.setAttribute('aria-label', `把 ${d.id} 加入配息試算表`);
+    ab.addEventListener('click', (ev) => { ev.stopPropagation(); simPrefill(d.id); });
+    return ab;
+  };
+  dash.draw('etf-asof', (el) => {
+    const r = dash.data('etf_eval');
+    el.textContent = r.status === 'ok' && r.data.length ? r.data.reduce((m, x) => (x.asof > m ? x.asof : m), '') || '—' : '—';
+  });
+  // 四個配息頻率方塊：本身就是切換按鈕，顯示檔數與該組第 1 名
+  dash.draw('etf-freq-tiles', (el) => {
+    const r = dash.data('etf_view');
+    if (r.status === 'error') { el.textContent = '資料載入失敗'; return; }
+    if (r.status !== 'ok') { el.textContent = '載入中…'; return; }
+    el.replaceChildren(...FREQS.map((f) => {
+      const pool = etfPool(r.data, f), top = pool[0];
+      const b = mkEl('button', 'ty-ftile'); b.type = 'button';
+      b.setAttribute('aria-pressed', String(TY.st.etfFreq === f));
+      const t = mkEl('span', 't', f); t.append(mkEl('small', null, `${pool.length} 檔`));
+      b.append(t);
+      if (top) { const y = mkEl('span', 'y', TY.pct(top.exp_yield)); y.append(mkEl('small', null, ' 預估殖利率')); b.append(y, mkEl('span', 'n', `第 1 名 ${top.id} ${top.name}`)); }
+      else { b.append(mkEl('span', 'y', '—'), mkEl('span', 'n', '沒有符合的 ETF')); }
+      b.setAttribute('aria-label', `${f}，${pool.length} 檔${top ? `，第 1 名 ${top.name}，預估殖利率 ${TY.pct(top.exp_yield)}` : ''}`);
+      b.addEventListener('click', () => setEtfFreq(f));
+      return b;
+    }));
+  });
+  dash.draw('etf-chart-title', (el) => { el.textContent = `${TY.st.etfFreq}${catLabel()} · 投入 ${amtLabel()} 每年可領`; });
+  dash.draw('etf-chart', (el) => {
+    const r = dash.data('etf_view');
+    const more = document.getElementById('ty-rank-more');
+    if (r.status === 'error') { el.textContent = '資料載入失敗'; return; }
+    if (r.status !== 'ok') { el.textContent = '載入中…'; return; }
+    const pool = etfPool(r.data, TY.st.etfFreq);
+    if (!pool.length) { el.replaceChildren(mkEl('li', 'ty-empty', '這個組合沒有符合條件的 ETF，換個類別看看。')); if (more) more.hidden = true; return; }
+    const k = TY.st.chartSort;
+    const list = pool.slice().sort((a, b) => (b[k] ?? 0) - (a[k] ?? 0)).slice(0, TY.st.chartN);
+    const max = Math.max(...pool.map((d) => d.cash_year || 0), 1);
+    if (more) { more.hidden = pool.length <= 10; more.textContent = TY.st.chartN >= 20 ? '只看前 10 名' : `顯示前 ${Math.min(20, pool.length)} 名`; }
+    el.replaceChildren(...list.map((d) => {
+      const li = mkEl('li', 'ty-rrow');
+      const nm = mkEl('div', 'nm'); const b = mkEl('b', null, `${d.id} ${d.name}`);
+      if (d.mine) { b.append(' '); b.append(mkEl('span', 'ty-chip mine', '持有')); }
+      nm.append(b, mkEl('small', null, `現價 ${TY.fmtPx(d.close)} · ${freqName(d.freq)}`));
+      const cash = mkEl('div', 'cash');
+      const tr = mkEl('div', 'track'); const fill = mkEl('b'); fill.style.width = `${(d.cash_year || 0) / max * 100}%`; tr.append(fill);
+      const tr1 = d.tr_ann == null ? '—' : `${d.tr_ann > 0 ? '+' : ''}${d.tr_ann.toFixed(1)}%`;
+      cash.append(tr, mkEl('span', 'ty-money', `${TY.fmtInt(d.cash_year)} 元 / 年`), mkEl('small', null, `預估殖利率 ${TY.pct(d.exp_yield)} · 含息年化 ${tr1}`));
+      const sc = mkEl('div', 'sc'); sc.append(mkEl('span', null, `${(d.score ?? 0).toFixed(0)} 分`));
+      const st = mkEl('div', 'ty-stack');
+      [[d.s_exp_yield, .5, '殖利率'], [d.s_stability, .25, '穩定度'], [d.s_tr_ann, .15, '含息報酬'], [d.s_lots, .1, '流動性']].forEach(([v, w, lab], i) => {
+        const seg = mkEl('i'); seg.style.width = `${(v || 0) * w}%`; seg.style.background = `var(--ty-c${i})`; seg.title = `${lab} ${Math.round(v || 0)} / 100`; st.append(seg);
+      });
+      st.title = `殖利率 ${d.s_exp_yield}、穩定度 ${d.s_stability}、含息報酬 ${d.s_tr_ann}、流動性 ${d.s_lots}（各 0～100）`;
+      sc.append(st);
+      const act = mkEl('div', 'act');
+      if (d.note) act.append(warnEl(d.note));
+      act.append(addBtn(d));
+      li.append(mkEl('span', 'rk', String(d.rank)), nm, cash, sc, act);
+      return li;
+    }));
+  });
+  dash.draw('etf-count', (el) => { const r = etfRows(); el.textContent = r.status === 'ok' ? `${TY.st.etfFreq}${catLabel()} · ${r.data.length} 檔` : '—'; });
+  dash.draw('etf-body', (tb) => {
+    const r = etfRows();
+    const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; return c; };
+    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 16; tr.append(c); tb.replaceChildren(tr); };
+    if (r.status === 'error') return empty('資料載入失敗');
+    if (r.status !== 'ok') return empty('載入中…');
+    if (!r.data.length) return empty('這個頻率與類別的組合沒有符合條件的 ETF。');
+    const pc = (v, cls, x) => td(v == null ? '—' : `${v > 0 && cls ? '+' : ''}${v.toFixed(cls ? 1 : 2)}%`, 'num' + (x ? ' ty-x' : '') + (cls && v > 0 ? ' ty-up' : cls && v < 0 ? ' ty-down' : ''));
+    tb.replaceChildren(...r.data.map((d) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(d.id);
+      const nm = td(`${d.id} ${d.name}`);
+      if (d.mine) { nm.append(' ', mkEl('span', 'ty-chip mine', '持有')); }
+      const sc = td('', 'num');
+      const w = mkEl('span', 'ty-score');
+      const bar = document.createElement('i'); const fill = document.createElement('b'); fill.style.width = `${d.score || 0}%`; bar.append(fill);
+      w.append(bar, (d.score ?? 0).toFixed(1));
+      sc.append(w);
+      const nt = td('', 'ty-wrap'); if (d.note) nt.append(warnEl(d.note)); else nt.textContent = '—';
+      const addc = td(''); addc.append(addBtn(d));
+      tr.append(td(d.rank ?? '—', 'num'), nm, td(TY.fmtPx(d.close), 'num'), sc, td(freqName(d.freq), 'num ty-x'), td(TY.div(d.ttm_div), 'num ty-x'),
+        pc(d.ttm_yield, false, true), td(d.avg_yield == null ? '—' : `${d.avg_yield.toFixed(2)}%（${d.yield_years} 年）`, 'num ty-x'), pc(d.min_yield, false, true), pc(d.exp_yield),
+        td(TY.fmtInt(d.cash_year), 'num ty-money'), pc(d.tr_ann, true), pc(d.price_1y, true, true), td(TY.fmtInt(d.lots), 'num ty-x'), nt, addc);
+      return tr;
+    }));
+  });
+
+
+  // ---------- 配息試算表 ----------
+  function simPrefill(code) {
+    document.querySelectorAll('#ty-sim-code').forEach((c) => { c.value = code; });
+    const card = document.getElementById('etf-sim');
+    if (card && card._fold) card._fold(false);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('#ty-sim-amount').forEach((a) => a.focus({ preventScroll: true }));
+  }
+  dash.draw('etf-options', (el) => {
+    const r = dash.data('etf_eval');
+    if (r.status !== 'ok') { el.replaceChildren(); return; }
+    el.replaceChildren(...r.data.map((x) => { const o = document.createElement('option'); o.value = x.id; o.label = x.name; o.textContent = x.name; return o; }));
+  });
+  dash.draw('sim-msg', (el) => { el.textContent = TY.st.simMsg || ''; el.classList.toggle('ok', !!TY.st.simOk); });
+  document.querySelectorAll('#ty-sim-form').forEach((form) => form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const c = form.querySelector('#ty-sim-code'), a = form.querySelector('#ty-sim-amount');
+    const raw = (c ? c.value : '').trim(), amount = Math.round(Number(a ? a.value : 0));
+    const e = dash.data('etf_eval');
+    let code = raw.split(/\s+/)[0];
+    if (e.status === 'ok' && !e.data.some((x) => String(x.id) === code)) {
+      const hit = e.data.find((x) => x.name === raw) || e.data.find((x) => x.name.includes(raw));
+      if (hit) code = String(hit.id);
+    }
+    TY.st.simOk = false;
+    if (e.status === 'ok' && !e.data.some((x) => String(x.id) === code)) TY.st.simMsg = '這檔不在評比清單（可能上市未滿 1 年、成交量太小或是槓桿 / 反向型）。';
+    else if (!(amount >= 1000)) TY.st.simMsg = '金額至少 1,000 元。';
+    else {
+      try {
+        const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+        await db.doc(`data/users/${await user.id()}/portfolio/etfsim/${code}`).set({ stock: code, amount });
+        TY.st.simMsg = `已儲存 ${code}：${amount.toLocaleString()} 元。`;
+        TY.st.simOk = true;
+        [c, a].forEach((x) => { if (x) x.value = ''; });
+      } catch (err) { TY.st.simMsg = '沒有儲存成功，請再試一次。'; }
+    }
+    dash.draw('sim-msg');
+  }));
+  dash.draw('sim-count', (el) => { const r = dash.data('sim_rows'); el.textContent = r.status === 'ok' ? `${r.data.length} 檔` : '—'; });
+  const simK = (field, fmt) => (el) => {
+    const r = dash.data('sim_total');
+    el.textContent = r.status === 'ok' && r.data.length && r.data[0].count ? fmt(r.data[0][field]) : '—';
+  };
+  dash.draw('sim-k-cost', simK('cost', (v) => `${TY.fmtInt(v)} 元`));
+  dash.draw('sim-k-year', simK('cash_year', (v) => `${TY.fmtInt(v)} 元`));
+  dash.draw('sim-k-month', simK('per_month', (v) => `${TY.fmtInt(v)} 元`));
+  dash.draw('sim-k-yield', simK('yield', (v) => TY.pct(v)));
+  dash.draw('sim-k-ttm', simK('cash_ttm', (v) => `${TY.fmtInt(v)} 元`));
+  dash.draw('sim-k-nhi', simK('nhi', (v) => `${TY.fmtInt(v)} 元`));
+  dash.draw('sim-months', (el) => {
+    const r = dash.data('sim_month');
+    if (r.status !== 'ok') { el.textContent = r.status === 'error' ? '資料載入失敗' : '載入中…'; return; }
+    const max = Math.max(...r.data.map((x) => x.cash), 0);
+    if (!max) { const e = document.createElement('p'); e.className = 'ty-hint ty-months-empty'; e.textContent = '加入 ETF 後，這裡會顯示每個月大約領多少。'; el.replaceChildren(e); return; }
+    el.replaceChildren(...r.data.map((x) => {
+      const m = document.createElement('div'); m.className = 'm';
+      m.title = `${x.month} 月除息約 ${TY.fmtInt(x.cash)} 元`;
+      const v = document.createElement('small'); v.textContent = x.cash ? (x.cash >= 10000 ? `${(x.cash / 10000).toFixed(1)} 萬` : TY.fmtInt(x.cash)) : '';
+      const b = document.createElement('i'); b.style.height = `${Math.max(x.cash / max * 100, x.cash ? 2 : 0)}%`;
+      const l = document.createElement('span'); l.textContent = `${x.month}月`;
+      m.append(v, b, l);
+      return m;
+    }));
+  });
+  dash.draw('sim-body', (tb) => {
+    const r = dash.data('sim_rows');
+    const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; return c; };
+    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 13; tr.append(c); tb.replaceChildren(tr); };
+    if (r.status === 'error') return empty('資料載入失敗');
+    if (r.status !== 'ok') return empty(r.status === 'connect' || r.status === 'declined' ? '需要登入才能讀取你的試算' : '載入中…');
+    if (!r.data.length) return empty('還沒有試算項目。在上方輸入 ETF 代號和金額，或在評比表按「加入試算」。');
+    const rows = r.data.map((d) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(d.id);
+      const del = td('');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ty-btn ghost'; b.textContent = '刪除';
+      b.setAttribute('aria-label', `從試算表刪除 ${d.id}`);
+      b.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        let ok = true;
+        try {
+          const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+          await db.doc(`data/users/${await user.id()}/portfolio/etfsim/${d.id}`).delete();
+        } catch (e) { ok = false; }
+        document.querySelectorAll('#ty-sim-del-msg').forEach((p) => { p.hidden = ok; });
+      });
+      del.append(b);
+      if (!d.found) {
+        tr.append(td(d.id), td(d.name), td('—', 'num'), td(TY.fmtInt(d.amount), 'num ty-money'));
+        const c = td('這檔不在評比清單，無法試算。', 'ty-est'); c.colSpan = 8; tr.append(c, del);
+        return tr;
+      }
+      tr.append(td(d.id), td(d.name), td(TY.fmtPx(d.close), 'num'), td(TY.fmtInt(d.amount), 'num ty-money'), td(TY.fmtInt(d.shares), 'num ty-money'),
+        td(TY.fmtInt(d.cost), 'num ty-money'), td(freqShort(d.freq), 'num'), td(TY.fmtInt(d.per_pay), 'num ty-money'), td(TY.pct(d.exp_yield), 'num'),
+        td(TY.fmtInt(d.cash_year), 'num ty-money'), td(TY.fmtInt(d.cash_ttm), 'num ty-money'), td(d.months.map((m) => `${m}月`).join('、') || '—', 'ty-wrap'), del);
+      return tr;
+    });
+    const t = dash.data('sim_total');
+    if (t.status === 'ok' && t.data.length) {
+      const x = t.data[0], tr = document.createElement('tr'); tr.className = 'ty-total';
+      tr.append(td('合計'), td(''), td(''), td(TY.fmtInt(r.data.reduce((s, d) => s + d.amount, 0)), 'num ty-money'), td(''), td(TY.fmtInt(x.cost), 'num ty-money'),
+        td(''), td(''), td(TY.pct(x.yield), 'num'), td(TY.fmtInt(x.cash_year), 'num ty-money'), td(TY.fmtInt(x.cash_ttm), 'num ty-money'), td(''), td(''));
+      rows.push(tr);
+    }
+    tb.replaceChildren(...rows);
+  });
+
+  // ---------- 台股每日總覽 / ETF 每日動態 ----------
+  const E = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const sgn = (v, d = 2) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${(+v).toFixed(d)}%`);
+  const ud = (v) => (v > 0 ? 'ty-up' : v < 0 ? 'ty-down' : '');
+  const md = (s) => (s ? `${+s.slice(5, 7)}/${+s.slice(8, 10)}` : '—');
+  const yi = (v) => (v == null || !isFinite(v) ? '—' : v >= 10000 ? `${(v / 10000).toFixed(2)} 兆` : `${TY.fmtInt(Math.round(v))} 億`);
+  const summ = () => {
+    const r = dash.data('market_summary');
+    if (r.status !== 'ok') return null;
+    const m = {}; r.data.forEach((x) => { m[x.key] = { t: x.today, p: x.prev, n: x.label }; });
+    return m;
+  };
+  const num2 = (v) => (v === '' || v == null || !isFinite(+v) ? null : +v);
+  const kpiTile = (label, value, chg, prevTxt, extra) => {
+    const t = E('div', 'ty-mk');
+    t.append(E('span', 'l', label), E('span', 'v', value));
+    if (chg) t.append(chg);
+    if (extra) t.append(extra);
+    if (prevTxt) t.append(E('span', 'p', prevTxt));
+    return t;
+  };
+  const breadthBar = (u, f, d, thin) => {
+    const b = E('div', 'ty-breadth' + (thin ? ' thin' : '')); const tot = u + f + d || 1;
+    [['u', u], ['f', f], ['d', d]].forEach(([c, v]) => { const i = E('i', c); i.style.width = `${v / tot * 100}%`; b.append(i); });
+    return b;
+  };
+  dash.draw('mk-head', (el) => {
+    dash.draw('asof'); dash.draw('asof2'); dash.draw('mk-summary'); // 持股頁的資料時間跟著盤中狀態更新
+    const m = summ(); if (!m) { el.textContent = '台股每日總覽'; return; }
+    const ses = m.session ? m.session.t : '收盤總匯', at = m.updated ? m.updated.t : '';
+    el.replaceChildren();
+    const badge = E('span', 'ty-ses' + (ses === '盤中' ? ' live' : ''), ses === '盤中' ? `盤中 ${at}` : ses === '收盤' ? `收盤 ${at}（盤後總匯 17:00 更新）` : '今日總匯（官方收盤）');
+    el.append(badge, ` ${md(m.date.t)}，與前一交易日 ${md(m.date.p)} 收盤比較`);
+  });
+  const isLive = () => { const m = summ(); return !!(m && m.session && m.session.t !== '收盤總匯'); };
+  dash.draw('mk-sector-title', (el) => { el.textContent = isLive() ? '類股漲跌（同產業個股平均）' : '類股漲跌（類股指數）'; });
+  dash.draw('mk-kpis', (el) => {
+    const m = summ();
+    if (!m) { TY.msg(el, dash.data('market_summary').status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const ix = (k, label) => {
+      if (k === 'otc' && num2(m.otc.t) == null && m.otc_avg) {
+        const a = num2(m.otc_avg.t), a0 = num2(m.otc_avg.p);
+        return kpiTile('上櫃個股平均漲跌（盤中無即時櫃買指數）', sgn(a), null, `前一日 ${sgn(a0)}・櫃買指數前一日收 ${TY.fmtPx(+m.otc.p)}`);
+      }
+      const t = num2(m[k].t), p = num2(m[k + '_pct'].t), pp = num2(m[k + '_pct'].p);
+      return kpiTile(label, t == null ? '—' : TY.fmtPx(t), E('span', 'c ' + ud(p), sgn(p)), `前一日 ${sgn(pp)}`);
+    };
+    const v = (num2(m.value_twse.t) || 0) + (num2(m.value_otc.t) || 0), v0 = (num2(m.value_twse.p) || 0) + (num2(m.value_otc.p) || 0);
+    const vc = v0 ? (v / v0 - 1) * 100 : null;
+    const u = +m.up.t, d = +m.down.t, f = +m.flat.t, u0 = +m.up.p, d0 = +m.down.p, f0 = +m.flat.p;
+    const bt = E('div'); bt.append(breadthBar(u, f, d), breadthBar(u0, f0, d0, true));
+    el.replaceChildren(
+      ix('taiex', '加權指數'), ix('otc', '櫃買指數'),
+      isLive() && m.session.t === '盤中'
+        ? kpiTile('盤中累計成交金額（估）', yi(v), E('span', 'c', `前一日同時段約 ${yi(v0 * (+m.elapsed.t || 1))}`), `前一日全天 ${yi(v0)}`)
+        : kpiTile('成交金額（上市＋上櫃）', yi(v), E('span', 'c', `比前一日 ${sgn(vc, 1)}`), `前一日 ${yi(v0)}`),
+      kpiTile('漲跌家數（個股）', `${u} 漲 / ${d} 跌`, null, `前一日 ${u0} 漲 / ${d0} 跌（細條）`, bt),
+    );
+  });
+  dash.draw('mk-trend-chart', (el) => {
+    const r = dash.data('market_index');
+    if (r.status !== 'ok' || !r.data.length) { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const data = r.data.map((x) => ({ d: new Date(x.date), v: num2(x.taiex) })).filter((x) => x.v != null);
+    const W = el.clientWidth || 500, H = 210, m = { t: 14, r: 50, b: 22, l: 8 };
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '加權指數近 6 個月走勢');
+    const x = d3.scaleTime().domain(d3.extent(data, (d) => d.d)).range([m.l, W - m.r]);
+    const ext = d3.extent(data, (d) => d.v), pad = (ext[1] - ext[0]) * 0.08 || 1;
+    const y = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).range([H - m.b, m.t]);
+    y.ticks(4).forEach((t) => {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('text').attr('class', 'ty-axis').attr('x', W - m.r + 4).attr('y', y(t) + 4).text(TY.fmtInt(t));
+    });
+    x.ticks(5).forEach((t) => svg.append('text').attr('class', 'ty-axis').attr('x', x(t)).attr('y', H - 4).attr('text-anchor', 'middle').text(`${t.getMonth() + 1}月`));
+    svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
+      .attr('d', d3.line().x((d) => x(d.d)).y((d) => y(d.v)));
+    const last = data[data.length - 1];
+    svg.append('circle').attr('cx', x(last.d)).attr('cy', y(last.v)).attr('r', 3.5).style('fill', dash.colors[0]);
+    const tp = TY.tip(el);
+    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H).style('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx] = d3.pointer(ev); const t = x.invert(mx);
+        const i = Math.min(data.length - 1, Math.max(0, d3.bisector((d) => d.d).center(data, t)));
+        tp.show(ev, [`${data[i].d.getMonth() + 1}/${data[i].d.getDate()}`, `加權指數 ${TY.fmtPx(data[i].v)}`]);
+      }).on('mouseleave', () => tp.hide());
+  });
+  // 發散長條：今日漲跌幅（長條）＋前一日（黑色刻度）
+  function divBars(el, items, opt = {}) {
+    if (!items.length) { TY.msg(el, opt.empty || '沒有資料'); return; }
+    const lim = Math.max(1, ...items.flatMap((x) => [Math.abs(x.t || 0), Math.abs(x.p || 0)])) * 1.05;
+    const pos = (v) => 50 + (v / lim) * 50;
+    el.replaceChildren(...items.map((x) => {
+      const row = E('div', 'ty-dbar');
+      const lb = E('span', 'lb', x.label); lb.title = x.label;
+      const tr = E('span', 'tr');
+      if (x.t != null) { const b = E('b', x.t >= 0 ? 'u' : 'd'); const a = pos(Math.min(0, x.t)), z = pos(Math.max(0, x.t)); b.style.left = `${a}%`; b.style.width = `${Math.max(z - a, 0.6)}%`; tr.append(b); }
+      if (x.p != null) { const sx = E('s'); sx.style.left = `calc(${pos(x.p)}% - 1px)`; tr.append(sx); }
+      row.title = `${x.label}：今日 ${sgn(x.t)}、前一日 ${sgn(x.p)}`;
+      row.append(lb, tr, E('span', 'vl ' + ud(x.t), sgn(x.t)));
+      return row;
+    }));
+  }
+  dash.draw('mk-sector-bars', (el) => {
+    const r = dash.data('market_sector');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    dash.draw('mk-summary');
+    const items = r.data.map((x) => ({ label: x.sector, t: num2(x.pct), p: num2(x.prev_pct) })).filter((x) => x.t != null).sort((a, b) => b.t - a.t);
+    el.classList.toggle('all', !!TY.st.secAll);
+    if (TY.st.secAll || items.length <= 10) { divBars(el, items); return; }
+    divBars(el, [...items.slice(0, 5), ...items.slice(-5)]);
+    el.insertBefore(E('div', 'ty-dbar-gap', `⋯ 中間 ${items.length - 10} 類 ⋯`), el.children[5]);
+  });
+  TY.st.secAll = false;
+  document.querySelectorAll('#ty-sec-all').forEach((b) => b.addEventListener('click', () => {
+    TY.st.secAll = !TY.st.secAll; b.setAttribute('aria-pressed', String(TY.st.secAll)); b.textContent = TY.st.secAll ? '只看前後 5 名' : '看全部';
+    dash.draw('mk-sector-bars');
+  }));
+  // 產業標籤（可能有多個，用 / 分隔）→ 大類；依序比對，先符合者為準
+  const IND_G = [['半導體', /半導體/], ['電腦週邊', /電腦及週邊/], ['光電', /光電/], ['通信網路', /通信網路/], ['電子零組件', /電子零組件/],
+    ['其他電子', /電子通路|資訊服務|數位雲端|電子商務|其他電子|電子工業/], ['生技醫療', /生技醫療/], ['金融', /金融/], ['航運', /航運/],
+    ['電機電纜', /電機機械|電器電纜/], ['營建', /建材營造/], ['綠能環保', /綠能環保|油電燃氣/],
+    ['原物料', /鋼鐵|塑膠|化學工業|紡織|水泥|造紙|玻璃|橡膠/], ['汽車', /汽車/], ['民生消費', /食品|觀光|貿易百貨|居家生活|運動休閒|文化創意|農業/]];
+  TY.indGroup = (s) => { s = s || ''; for (const [g, re] of IND_G) if (re.test(s)) return g; return '其他'; };
+  // 產業分布圓餅圖（上漲 / 下跌）
+  dash.draw('mk-pies', (el) => {
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const ind = (d) => TY.indGroup(d.industry);
+    const st = r.data.filter((d) => d.kind === '個股' && d.chg_pct != null);
+    const cnt = (f) => { const m = new Map(); st.filter(f).forEach((d) => { const k = ind(d); m.set(k, (m.get(k) || 0) + 1); }); return m; };
+    const up = cnt((d) => d.chg_pct > 0), dn = cnt((d) => d.chg_pct < 0), all = cnt(() => true);
+    // 兩張圖共用的顏色：依（上漲 + 下跌）家數取前 8 大產業，其餘併入「其他」
+    const tot = new Map(); [up, dn].forEach((m) => m.forEach((v, k) => tot.set(k, (tot.get(k) || 0) + v)));
+    const top = [...tot.entries()].filter(([k]) => k !== '其他').sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => k);
+    const pal = dash.colors && dash.colors.length >= 8 ? dash.colors : d3.schemeTableau10;
+    const col = new Map(top.map((k, i) => [k, pal[i % pal.length]]));
+    const OTHER = 'var(--color-fg-muted)';
+    const mine = new Set(r.data.filter((d) => d.mine && d.kind === '個股').map(ind));
+    const pie = (m, title, sign) => {
+      const n = [...m.values()].reduce((a, b) => a + b, 0);
+      const items = top.map((k) => ({ k, v: m.get(k) || 0, c: col.get(k) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+      const rest = n - items.reduce((a, x) => a + x.v, 0);
+      if (rest > 0) items.push({ k: '其他', v: rest, c: OTHER, other: true });
+      const box = E('div', 'ty-pie');
+      box.append(E('h3', sign > 0 ? 'ty-up' : 'ty-down', `${title} ${TY.fmtInt(n)} 家`));
+      const S = 170, R = S / 2, svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${S} ${S}`).attr('role', 'img')
+        .attr('aria-label', `${title}家數的產業分布：` + items.map((x) => `${x.k} ${x.v} 家`).join('、'));
+      const g = svg.append('g').attr('transform', `translate(${R},${R})`);
+      const arcs = d3.pie().sort(null).value((x) => x.v)(items);
+      const info = E('p', 'ty-pie-info');
+      const word = title.slice(0, 2);
+      const paths = g.selectAll('path').data(arcs).join('path').attr('d', d3.arc().innerRadius(R * 0.58).outerRadius(R - 2).padAngle(0.012))
+        .style('fill', (a) => a.data.c).style('stroke', 'var(--color-panel)').style('stroke-width', 1);
+      const lis = [];
+      const base = (x) => (x.other ? 0.35 : 1);
+      const pick = (i) => {
+        const x = items[i];
+        paths.style('opacity', (a, j) => (j === i ? base(a.data) : base(a.data) * 0.3));
+        lis.forEach((li, j) => li.classList.toggle('on', j === i));
+        const tot = x.other ? null : (all.get(x.k) || 0);
+        const B = (t) => E('b', null, t);
+        info.replaceChildren(B(x.k), `：${word} `, B(`${x.v} 家`), `，占全部${word}的 ${(x.v / (n || 1) * 100).toFixed(0)}%`,
+          ...(tot ? ['。這個產業共 ', B(`${tot} 家`), `，其中 `, B(`${(x.v / tot * 100).toFixed(0)}%`), ` ${word}`] : ['（8 大以外產業合計）']), '。');
+      };
+      const reset = () => {
+        paths.style('opacity', (a) => base(a.data)); lis.forEach((li) => li.classList.remove('on'));
+        info.textContent = '點一下或停在扇形、產業名稱上，看這個產業有幾成個股' + word + '。';
+      };
+      paths.on('pointerenter', (ev, a) => pick(a.index)).on('click', (ev, a) => pick(a.index)).on('pointerleave', reset);
+      g.append('text').attr('class', 'c1').attr('text-anchor', 'middle').attr('y', 4).style('pointer-events', 'none').text(n ? `${(n / (st.length || 1) * 100).toFixed(0)}%` : '—');
+      g.append('text').attr('class', 'c2').attr('text-anchor', 'middle').attr('y', 22).style('pointer-events', 'none').text(`的個股${word}`);
+      const ul = E('ul');
+      items.forEach((x, i) => {
+        const li = E('li', mine.has(x.k) ? 'hl' : '');
+        const sw = E('i'); sw.style.background = x.c; if (x.other) sw.style.opacity = '.35';
+        li.append(sw, E('span', null, x.k + (mine.has(x.k) ? ' ●' : '')), E('span', 'n', `${x.v}`), E('span', 'p', `${(x.v / (n || 1) * 100).toFixed(0)}%`));
+        li.addEventListener('pointerenter', () => pick(i)); li.addEventListener('click', () => pick(i)); li.addEventListener('pointerleave', reset);
+        lis.push(li); ul.append(li);
+      });
+      reset();
+      box.append(ul, info);
+      return box;
+    };
+    if (!st.length) { TY.msg(el, '沒有資料'); return; }
+    el.replaceChildren(pie(up, '上漲', 1), pie(dn, '下跌', -1));
+    if (mine.size) el.append(Object.assign(E('p', 'ty-hint', '● 粗體 = 你有持股的產業。'), { style: 'grid-column: 1 / -1; margin: 0' }));
+  });
+
+  // ---------- 總覽：漲跌幅分布 ----------
+  const BK = [[-Infinity, -9.5, '跌停'], [-9.5, -5, '-5%~'], [-5, -3, '-3~5%'], [-3, -1, '-1~3%'], [-1, -1e-9, '0~-1%'], [-1e-9, 1e-9, '平盤'],
+    [1e-9, 1, '0~1%'], [1, 3, '1~3%'], [3, 5, '3~5%'], [5, 9.5, '5%~'], [9.5, Infinity, '漲停']];
+  const distCounts = () => {
+    const r = dash.data('mkt_rows'); if (r.status !== 'ok') return null;
+    const st = r.data.filter((d) => d.kind === '個股' && d.chg_pct != null);
+    const c = BK.map(() => 0);
+    st.forEach((d) => { const v = d.chg_pct; const i = BK.findIndex(([a, b], j) => (j === 5 ? Math.abs(v) < 1e-9 : v > a && v <= b) || (j === 0 && v <= -9.5) || (j === 10 && v >= 9.5)); if (i >= 0) c[i]++; });
+    return { c, n: st.length };
+  };
+  dash.draw('mk-dist-bars', (el) => {
+    dash.draw('mk-dist-note');
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const { c } = distCounts(); const max = Math.max(...c, 1);
+    el.replaceChildren(...c.map((v, i) => {
+      const col = E('div', 'col');
+      const b = E('div', 'b' + (i < 5 ? ' d' : i > 5 ? ' u' : '') + (i === 0 || i === 10 ? ' lim' : ''));
+      b.style.height = `calc((100% - 4em) * ${(v / max).toFixed(4)})`;
+      if (i !== 0 && i !== 10 && i !== 5) b.style.opacity = String(0.3 + 0.55 * Math.min(1, Math.abs(i - 5) / 4));
+      col.title = `${BK[i][2]}：${v} 家`;
+      col.append(E('span', 'n', String(v)), b, E('span', 'l', BK[i][2]));
+      return col;
+    }));
+  });
+  dash.draw('mk-dist-note', (el) => {
+    const d = distCounts(); if (!d) { el.textContent = '—'; return; }
+    const { c, n } = d, up = c.slice(6).reduce((a, b) => a + b, 0), dn = c.slice(0, 5).reduce((a, b) => a + b, 0);
+    const big = c[0] + c[1] + c[9] + c[10];
+    el.textContent = `漲停 ${c[10]} 家、跌停 ${c[0]} 家；漲跌超過 5% 的有 ${big} 家（${(big / (n || 1) * 100).toFixed(0)}%）。` +
+      (dn > up * 2 ? '多數股票下跌，屬於全面性的跌勢。' : up > dn * 2 ? '多數股票上漲，屬於全面性的漲勢。' : '漲跌家數相近，個股表現分歧。');
+  });
+  // ---------- 總覽：創一年新高 / 新低 ----------
+  dash.draw('mk-hl-body', (el) => {
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const st = r.data.filter((d) => d.kind === '個股');
+    if (!st.some((d) => d.hi52 != null)) { TY.msg(el, '下一次資料更新後會出現。'); return; }
+    const box = (k, title, cls) => {
+      const list = st.filter((d) => d.hilo === k).sort((a, b) => b.value_m - a.value_m);
+      const d = E('div');
+      d.append(E('div', 'ty-hint', title), E('div', 'big ' + cls, `${list.length} 家`));
+      const ol = E('ol');
+      list.slice(0, 6).forEach((x) => {
+        const li = E('li'); const nm = E('span', null, `${x.id} ${x.name}`);
+        if (x.mine) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+        li.append(nm, E('span', ud(x.chg_pct), sgn(x.chg_pct, 1)));
+        li.title = `收盤 ${TY.fmtPx(x.close)}，前一年 ${TY.fmtPx(x.lo52)} ~ ${TY.fmtPx(x.hi52)}`;
+        ol.append(li);
+      });
+      if (list.length > 6) ol.append(E('li', 'ty-hint', `另有 ${list.length - 6} 家`));
+      d.append(ol); return d;
+    };
+    const g = E('div', 'ty-hl-top'); g.append(box(1, '創一年新高', 'ty-up'), box(-1, '創一年新低', 'ty-down'));
+    const nh = st.filter((d) => d.hilo === 1).length, nl = st.filter((d) => d.hilo === -1).length;
+    const p = E('p', 'ty-hint', nl > nh * 2 && nl >= 20 ? '新低遠多於新高：弱勢股增加，市場偏弱。' : nh > nl * 2 && nh >= 20 ? '新高遠多於新低：強勢股增加，市場偏強。' : '新高、新低家數差不多。');
+    p.style.margin = '8px 0 0';
+    el.replaceChildren(g, p);
+  });
+
+  // ---------- 類股地圖（treemap） ----------
+  TY.st.heatSel = null;
+  dash.draw('mk-heat-map', (el) => {
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const st = r.data.filter((d) => d.kind === '個股' && d.value_m > 0 && d.chg_pct != null);
+    const groups = new Map();
+    st.forEach((d) => { const g = TY.indGroup(d.industry); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(d); });
+    const children = [...groups.entries()].map(([g, list]) => {
+      list.sort((a, b) => b.value_m - a.value_m);
+      const top = list.slice(0, 20), rest = list.slice(20);
+      const kids = top.map((d) => ({ name: d.name, id: d.id, v: d.value_m, chg: d.chg_pct, mine: d.mine, g }));
+      if (rest.length) {
+        const v = rest.reduce((a, d) => a + d.value_m, 0);
+        kids.push({ name: `其他 ${rest.length} 檔`, id: '', v, chg: rest.reduce((a, d) => a + d.chg_pct * d.value_m, 0) / v, g, rest: true });
+      }
+      const gv = list.reduce((a, d) => a + d.value_m, 0);
+      return { name: g, children: kids, gchg: list.reduce((a, d) => a + d.chg_pct * d.value_m, 0) / gv, gv, n: list.length,
+        up: list.filter((d) => d.chg_pct > 0).length, dn: list.filter((d) => d.chg_pct < 0).length };
+    });
+    const W = el.clientWidth || 800, H = W < 560 ? 520 : 480;
+    const root = d3.hierarchy({ children }).sum((d) => d.v || 0).sort((a, b) => b.value - a.value);
+    d3.treemap().size([W, H]).paddingTop(16).paddingInner(1).paddingOuter(1).round(true)(root);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '依產業分組的個股成交金額與漲跌幅地圖');
+    const fill = (c) => (c > 0.05 ? 'var(--color-bad)' : c < -0.05 ? 'var(--color-ok)' : 'var(--color-fg-muted)');
+    const op = (c) => (Math.abs(c) <= 0.05 ? 0.25 : 0.25 + 0.75 * Math.min(1, Math.abs(c) / 5));
+    const gs = svg.selectAll('g.grp').data(root.children).join('g').attr('class', 'grp');
+    gs.append('rect').attr('x', (d) => d.x0).attr('y', (d) => d.y0).attr('width', (d) => d.x1 - d.x0).attr('height', (d) => d.y1 - d.y0)
+      .style('fill', 'var(--color-bg)');
+    gs.append('text').attr('class', 'gl').attr('x', (d) => d.x0 + 4).attr('y', (d) => d.y0 + 12)
+      .text((d) => { const w = d.x1 - d.x0; const t = `${d.data.name} ${sgn(d.data.gchg, 1)}`; return w > t.length * 7 ? t : w > 40 ? d.data.name : ''; });
+    const info = () => document.querySelector('[data-draw="mk-heat-info"]');
+    const leaves = svg.selectAll('g.lf').data(root.leaves()).join('g').attr('class', 'lf');
+    const rects = leaves.append('rect').attr('class', 's').attr('x', (d) => d.x0).attr('y', (d) => d.y0)
+      .attr('width', (d) => Math.max(0, d.x1 - d.x0)).attr('height', (d) => Math.max(0, d.y1 - d.y0))
+      .style('fill', (d) => fill(d.data.chg)).style('fill-opacity', (d) => op(d.data.chg));
+    leaves.each(function (d) {
+      const w = d.x1 - d.x0, h = d.y1 - d.y0; if (w < 34 || h < 22) return;
+      const strong = op(d.data.chg) > 0.6, g = d3.select(this);
+      const fs = Math.max(9, Math.min(14, Math.sqrt(w * h) / 7));
+      const nm = d.data.name.length * fs > w - 4 ? d.data.name.slice(0, Math.max(1, Math.floor((w - 4) / fs))) : d.data.name;
+      g.append('text').attr('x', d.x0 + w / 2).attr('y', d.y0 + h / 2 - (h > 34 ? 2 : -4)).attr('text-anchor', 'middle')
+        .style('font-size', fs + 'px').style('fill', strong ? '#fff' : 'var(--color-fg)').text(nm + (d.data.mine ? '●' : ''));
+      if (h > 34) g.append('text').attr('x', d.x0 + w / 2).attr('y', d.y0 + h / 2 + fs).attr('text-anchor', 'middle')
+        .style('font-size', Math.max(9, fs - 2) + 'px').style('fill', strong ? '#fff' : 'var(--color-fg-muted)').text(sgn(d.data.chg, 1));
+    });
+    const show = (d) => {
+      rects.classed('on', (x) => x === d);
+      const p = d.parent.data, el2 = info(); if (!el2) return;
+      const B = (t, c) => E('b', c || '', t);
+      el2.replaceChildren(B(d.data.id ? `${d.data.id} ${d.data.name}` : `${p.name} ${d.data.name}`), ' ', B(sgn(d.data.chg), ud(d.data.chg)),
+        `，成交 ${TY.fmtInt(Math.round(d.data.v / 100))} 億。${p.name}：成交 ${TY.fmtInt(Math.round(p.gv / 100))} 億、加權平均 `, B(sgn(p.gchg), ud(p.gchg)),
+        `，${p.n} 檔中 ${p.up} 漲 ${p.dn} 跌。`);
+    };
+    rects.on('pointerenter', (ev, d) => show(d)).on('click', (ev, d) => show(d));
+  });
+
+  // ---------- 法人籌碼 ----------
+  const yy = (v, d = 1) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${(+v).toFixed(d)} 億`);
+  const zz = (v) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${TY.fmtInt(v)}`);
+  const instRows = () => { const r = dash.data('market_inst'); return r.status === 'ok' ? r.data.map((x) => ({ date: x.date, foreign: +x.foreign, trust: +x.trust, dealer: +x.dealer, total: +x.total })) : null; };
+  dash.draw('mk-inst-date', (el) => { const r = instRows(); el.textContent = r && r.length ? `資料日期 ${md(r[r.length - 1].date)}` : '—'; });
+  dash.draw('mk-inst-kpis', (el) => {
+    const r = instRows();
+    if (!r || !r.length) { TY.msg(el, dash.data('market_inst').status === 'error' ? '資料載入失敗' : '下一次資料更新後會出現。'); return; }
+    const t = r[r.length - 1], sum = (k) => r.reduce((a, x) => a + x[k], 0);
+    const streak = (k) => { let n = 0; const s0 = Math.sign(t[k]); for (let i = r.length - 1; i >= 0 && Math.sign(r[i][k]) === s0 && s0; i--) n++; return n >= 2 ? `，連 ${n} 日${s0 > 0 ? '買' : '賣'}` : ''; };
+    el.replaceChildren(...[['foreign', '外資'], ['trust', '投信'], ['dealer', '自營商'], ['total', '三大法人合計']].map(([k, lb]) =>
+      kpiTile(lb, yy(t[k]), E('span', 'c ' + ud(t[k]), t[k] > 0 ? '買超' : t[k] < 0 ? '賣超' : '持平'), `近 ${r.length} 日累計 ${yy(sum(k), 0)}${streak(k)}`)));
+    dash.draw('mk-inst-date'); dash.draw('mk-summary');
+  });
+  dash.draw('mk-inst-chart', (el) => {
+    const r = instRows();
+    if (!r || !r.length) { TY.msg(el, '—'); return; }
+    const keys = [['foreign', '外資'], ['trust', '投信'], ['dealer', '自營商']];
+    const W = el.clientWidth || 600, H = 220, m = { t: 26, r: 8, b: 22, l: 44 };
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '近 10 日三大法人買賣超');
+    const x0 = d3.scaleBand().domain(r.map((d) => d.date)).range([m.l, W - m.r]).padding(0.25);
+    const x1 = d3.scaleBand().domain(keys.map((k) => k[0])).range([0, x0.bandwidth()]).padding(0.08);
+    const ext = d3.extent(r.flatMap((d) => keys.map(([k]) => d[k])).concat([0]));
+    const y = d3.scaleLinear().domain([ext[0] * 1.1, ext[1] * 1.1]).nice().range([H - m.b, m.t]);
+    y.ticks(4).forEach((t) => {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', t === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)');
+      svg.append('text').attr('class', 'ty-axis').attr('x', m.l - 4).attr('y', y(t) + 4).attr('text-anchor', 'end').text(TY.fmtInt(t));
+    });
+    const g = svg.append('g').selectAll('g').data(r).join('g').attr('transform', (d) => `translate(${x0(d.date)},0)`);
+    keys.forEach(([k], i) => g.append('rect').attr('x', x1(k)).attr('width', x1.bandwidth())
+      .attr('y', (d) => y(Math.max(0, d[k]))).attr('height', (d) => Math.max(1, Math.abs(y(d[k]) - y(0)))).style('fill', dash.colors[i]));
+    svg.append('g').selectAll('text').data(r).join('text').attr('class', 'ty-axis').attr('x', (d) => x0(d.date) + x0.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((d) => md(d.date));
+    const lg = svg.append('g').attr('transform', `translate(${m.l},10)`);
+    keys.forEach(([, lb], i) => { const gx = lg.append('g').attr('transform', `translate(${i * 70},0)`); gx.append('rect').attr('width', 10).attr('height', 10).attr('y', -8).style('fill', dash.colors[i]); gx.append('text').attr('class', 'ty-axis').attr('x', 14).text(lb); });
+    const tp = TY.tip(el);
+    g.on('mousemove', (ev, d) => tp.show(ev, [md(d.date), ...keys.map(([k, lb]) => `${lb} ${yy(d[k])}`), `合計 ${yy(d.total)}`])).on('mouseleave', () => tp.hide());
+  });
+  TY.st.instK = 'foreign';
+  document.querySelectorAll('.ty-inst-k').forEach((b) => b.addEventListener('click', () => {
+    TY.st.instK = b.dataset.k; document.querySelectorAll('.ty-inst-k').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    dash.draw('mk-inst-top-lists');
+  }));
+  const holdSet = () => { const h = dash.data('holdings'); return new Set(h.status === 'ok' && Array.isArray(h.data) ? h.data.map((x) => String(x.stock || x.id)) : []); };
+  const topRows = () => { const r = dash.data('market_inst_top'); return r.status === 'ok' ? r.data.map((x) => ({ ...x, id: String(x.id), foreign: +x.foreign, trust: +x.trust, dealer: +x.dealer, total: +x.total, value: +x.value, foreign_value: +x.foreign_value, trust_value: +x.trust_value })) : null; };
+  dash.draw('mk-inst-top-title', (el) => { const r = topRows(); el.textContent = r && r.length ? `法人買賣超個股（${md(r[0].date)}）` : '法人買賣超個股'; });
+  dash.draw('mk-inst-top-lists', (el) => {
+    const r = topRows();
+    if (!r) { TY.msg(el, dash.data('market_inst_top').status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    if (!r.length) { TY.msg(el, '下一次資料更新後會出現。'); return; }
+    const k = TY.st.instK, vk = k === 'total' ? 'value' : k + '_value', mine = holdSet();
+    const mk = (title, list) => {
+      const box = E('div'); box.append(E('h3', null, title)); const ol = E('ol');
+      list.forEach((d) => {
+        const li = E('li'); const nm = E('span', 'nm', `${d.id} ${d.name}`);
+        if (mine.has(d.id)) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+        const v = E('span', 'v ' + ud(d[vk]), yy(d[vk], 2)); v.append(E('small', null, `${zz(d[k])} 張`));
+        li.append(nm, v); ol.append(li);
+      });
+      box.append(ol); return box;
+    };
+    const s2 = r.filter((d) => isFinite(d[vk]) && d[vk] !== 0);
+    el.replaceChildren(mk('買超前 10', [...s2].sort((a, b) => b[vk] - a[vk]).slice(0, 10).filter((d) => d[vk] > 0)),
+      mk('賣超前 10', [...s2].sort((a, b) => a[vk] - b[vk]).slice(0, 10).filter((d) => d[vk] < 0)));
+  });
+  dash.draw('mk-inst-mine-body', (tb) => {
+    const r = topRows(), td = (t, c) => E('td', c, t);
+    const one = (t) => { const tr = E('tr'); const c = td(t, 'ty-empty'); c.colSpan = 6; tr.append(c); tb.replaceChildren(tr); };
+    if (!r) return one('載入中…');
+    const h = dash.data('holdings'), mk = dash.data('mkt_rows');
+    if (h.status !== 'ok' || !Array.isArray(h.data) || !h.data.length) return one('新增持股後，這裡會列出法人對你的持股買賣多少張。');
+    const by = new Map(r.map((d) => [d.id, d]));
+    const fc = dash.data('forecast');
+    const nm = new Map([...(fc.status === 'ok' ? fc.data.map((d) => [String(d.id), d.name]) : []), ...(mk.status === 'ok' ? mk.data.map((d) => [d.id, d.name]) : [])]);
+    const ids = [...new Set(h.data.map((x) => String(x.stock || x.id)))];
+    const cell = (v) => td(v == null ? '—' : zz(v), 'num ' + ud(v));
+    tb.replaceChildren(...ids.map((id) => {
+      const d = by.get(id), tr = E('tr');
+      tr.append(td(id), td((d && d.name) || nm.get(id) || ''), cell(d ? d.foreign : null), cell(d ? d.trust : null), cell(d ? d.dealer : null), cell(d ? d.total : null));
+      return tr;
+    }));
+  });
+  const mgRows = () => { const r = dash.data('market_margin'); return r.status === 'ok' ? r.data.map((x) => ({ date: x.date, margin: +x.margin, margin_chg: +x.margin_chg, short: +x.short, short_chg: +x.short_chg })) : null; };
+  dash.draw('mk-margin-date', (el) => { const r = mgRows(); el.textContent = r && r.length ? `資料日期 ${md(r[r.length - 1].date)}` : '—'; });
+  dash.draw('mk-margin-kpis', (el) => {
+    const r = mgRows();
+    if (!r || !r.length) { TY.msg(el, dash.data('market_margin').status === 'error' ? '資料載入失敗' : '下一次資料更新後會出現。'); return; }
+    const t = r[r.length - 1], f = r[0], dm = t.margin - f.margin + f.margin_chg, ds = t.short - f.short + f.short_chg;
+    el.replaceChildren(
+      kpiTile('融資餘額', `${TY.fmtInt(Math.round(t.margin))} 億`, E('span', 'c ' + ud(t.margin_chg), `當日 ${yy(t.margin_chg)}`), `近 ${r.length} 日 ${yy(dm, 0)}`),
+      kpiTile('融券餘額', `${TY.fmtInt(t.short)} 張`, E('span', 'c ' + ud(t.short_chg), `當日 ${zz(t.short_chg)} 張`), `近 ${r.length} 日 ${zz(ds)} 張`));
+    dash.draw('mk-margin-date');
+  });
+  dash.draw('mk-margin-chart', (el) => {
+    const r = mgRows();
+    if (!r || !r.length) { TY.msg(el, '—'); return; }
+    const W = el.clientWidth || 600, H = 190, m = { t: 22, r: 8, b: 22, l: 44 };
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '近 10 日融資餘額增減');
+    const x = d3.scaleBand().domain(r.map((d) => d.date)).range([m.l, W - m.r]).padding(0.35);
+    const ext = d3.extent(r.map((d) => d.margin_chg).concat([0]));
+    const y = d3.scaleLinear().domain([ext[0] * 1.15, ext[1] * 1.15]).nice().range([H - m.b, m.t]);
+    y.ticks(4).forEach((t) => {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', t === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)');
+      svg.append('text').attr('class', 'ty-axis').attr('x', m.l - 4).attr('y', y(t) + 4).attr('text-anchor', 'end').text(TY.fmtInt(t));
+    });
+    svg.append('text').attr('class', 'ty-axis').attr('x', m.l).attr('y', 10).text('融資每日增減（億元）');
+    const g = svg.append('g').selectAll('g').data(r).join('g');
+    g.append('rect').attr('x', (d) => x(d.date)).attr('width', x.bandwidth()).attr('y', (d) => y(Math.max(0, d.margin_chg)))
+      .attr('height', (d) => Math.max(1, Math.abs(y(d.margin_chg) - y(0)))).style('fill', (d) => (d.margin_chg >= 0 ? 'var(--color-bad)' : 'var(--color-ok)')).style('opacity', 0.8);
+    svg.append('g').selectAll('text').data(r).join('text').attr('class', 'ty-axis').attr('x', (d) => x(d.date) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((d) => md(d.date));
+    const tp = TY.tip(el);
+    g.on('mousemove', (ev, d) => tp.show(ev, [md(d.date), `融資餘額 ${TY.fmtInt(Math.round(d.margin))} 億（${yy(d.margin_chg)}）`, `融券餘額 ${TY.fmtInt(d.short)} 張（${zz(d.short_chg)}）`])).on('mouseleave', () => tp.hide());
+  });
+
+  // ---------- 國際行情 ----------
+  const wRows = () => { const r = dash.data('market_world'); return r.status === 'ok' ? r.data.map((x) => ({ ...x, close: +x.close, chg_pct: +x.chg_pct, month_pct: +x.month_pct, s: String(x.series || '').split(';').map(Number).filter(isFinite) })) : null; };
+  const wpx = (d) => (d.symbol === '^TNX' ? `${d.close.toFixed(3)}%` : d.close >= 1000 ? TY.fmtInt(Math.round(d.close)) : d.close >= 100 ? d.close.toFixed(1) : d.close.toFixed(d.close >= 10 ? 2 : 3));
+  dash.draw('mk-world-sum', (el) => {
+    const r = wRows(); if (!r || !r.length) { el.textContent = ''; return; }
+    const g = (sym) => r.find((d) => d.symbol === sym);
+    const sox = g('^SOX'), tsm = g('TSM'), twd = g('TWD=X'), vix = g('^VIX');
+    const B = (t, c) => E('b', c || '', t), parts = [];
+    if (sox) parts.push('費城半導體 ', B(sgn(sox.chg_pct), ud(sox.chg_pct)));
+    if (tsm) parts.push('、台積電 ADR ', B(sgn(tsm.chg_pct), ud(tsm.chg_pct)));
+    if (sox && tsm) { const v = sox.chg_pct + tsm.chg_pct; parts.push(v > 1 ? '，對台股電子股偏多' : v < -1 ? '，對台股電子股偏空' : '，影響不大'); }
+    if (twd) parts.push('。新台幣', B(twd.chg_pct > 0.05 ? `貶值 ${Math.abs(twd.chg_pct).toFixed(2)}%` : twd.chg_pct < -0.05 ? `升值 ${Math.abs(twd.chg_pct).toFixed(2)}%` : '持平'), twd.chg_pct > 0.2 ? '（外資可能在賣）' : twd.chg_pct < -0.2 ? '（外資可能在買）' : '');
+    if (vix) parts.push(`。VIX ${vix.close.toFixed(1)}`, vix.close >= 30 ? '，市場恐慌' : vix.close >= 20 ? '，市場偏緊張' : '，市場情緒平穩');
+    parts.push('。');
+    el.replaceChildren(...parts);
+  });
+  dash.draw('mk-world-grid', (el) => {
+    const r = wRows();
+    if (!r) { TY.msg(el, dash.data('market_world').status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    if (!r.length) { TY.msg(el, '下一次資料更新後會出現。'); return; }
+    const wrap = E('div', 'ty-world');
+    [...new Set(r.map((d) => d.group))].forEach((grp) => {
+      const sec = E('div'); sec.append(E('h3', null, grp)); const tiles = E('div', 'ty-wtiles');
+      r.filter((d) => d.group === grp).forEach((d) => {
+        const t = E('div', 'ty-wt');
+        t.append(E('span', 'nm', d.name), E('span', 'px', wpx(d)), E('span', 'c ' + ud(d.chg_pct), sgn(d.chg_pct)));
+        if (d.s.length > 1) {
+          const w = 200, h = 30, ext = d3.extent(d.s), x = (i) => i / (d.s.length - 1) * w, y = (v) => h - 2 - (v - ext[0]) / ((ext[1] - ext[0]) || 1) * (h - 4);
+          const svg = d3.select(t).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('preserveAspectRatio', 'none').attr('aria-hidden', 'true');
+          svg.append('path').attr('d', d3.line().x((v, i) => x(i)).y(y)(d.s)).attr('fill', 'none').attr('stroke-width', 1.5)
+            .attr('vector-effect', 'non-scaling-stroke').style('stroke', d.month_pct >= 0 ? 'var(--color-bad)' : 'var(--color-ok)');
+        }
+        const ft = E('span', 'ft'); ft.append(E('span', null, `近 1 月 ${sgn(d.month_pct, 1)}`), E('span', null, d.time));
+        t.append(ft);
+        t.title = d.symbol === 'TWD=X' ? '數字變大＝台幣貶值' : d.symbol === '^VIX' ? '20 以上偏緊張、30 以上恐慌' : d.symbol === '^TNX' ? '殖利率上升通常壓抑股市評價' : d.name;
+        tiles.append(t);
+      });
+      sec.append(tiles); wrap.append(sec);
+    });
+    el.replaceChildren(wrap);
+  });
+  // 一句話總結
+  dash.draw('mk-summary', (el) => {
+    const m = summ(), r = dash.data('mkt_rows'), sec = dash.data('market_sector');
+    if (!m) { el.textContent = ''; return; }
+    const B = (t, cls) => E('b', cls || '', t);
+    const tp = num2(m.taiex_pct.t), t = num2(m.taiex.t);
+    const parts = ['加權指數 ', B(`${tp > 0 ? '▲' : tp < 0 ? '▼' : ''} ${sgn(tp)}`, ud(tp)), t != null ? `（${TY.fmtPx(t)}）` : ''];
+    const u = +m.up.t, d = +m.down.t;
+    parts.push('，', B(u >= d ? `上漲家數較多（${u} 漲 / ${d} 跌）` : `下跌家數較多（${u} 漲 / ${d} 跌）`));
+    const v = (num2(m.value_twse.t) || 0) + (num2(m.value_otc.t) || 0), v0 = (num2(m.value_twse.p) || 0) + (num2(m.value_otc.p) || 0);
+    if (v0 && m.session && m.session.t !== '盤中') { const vc = (v / v0 - 1) * 100; parts.push('，成交金額 ', B(yi(v)), `，${vc >= 0 ? '比前一日多' : '比前一日少'} ${Math.abs(vc).toFixed(0)}%`); }
+    else if (v0) parts.push('，盤中累計成交 ', B(yi(v)));
+    if (sec.status === 'ok' && sec.data.length) {
+      const it = sec.data.map((x) => ({ n: x.sector, v: num2(x.pct) })).filter((x) => x.v != null).sort((a, b) => b.v - a.v);
+      if (it.length > 1) parts.push('。最強類股 ', B(`${it[0].n} ${sgn(it[0].v, 1)}`, ud(it[0].v)), '、最弱 ', B(`${it[it.length - 1].n} ${sgn(it[it.length - 1].v, 1)}`, ud(it[it.length - 1].v)));
+    }
+    const ir = dash.data('market_inst');
+    if (ir.status === 'ok' && ir.data.length) {
+      const t = ir.data[ir.data.length - 1];
+      if (t.date === m.date.t) parts.push('。外資', B(+t.foreign >= 0 ? `買超 ${(+t.foreign).toFixed(0)} 億` : `賣超 ${Math.abs(+t.foreign).toFixed(0)} 億`, ud(+t.foreign)));
+    }
+    if (r.status === 'ok') {
+      const mine = r.data.filter((x) => x.mine && x.chg_pct != null);
+      if (mine.length) { const mu = mine.filter((x) => x.chg_pct > 0).length, mdn = mine.filter((x) => x.chg_pct < 0).length; parts.push('。你的持股 ', B(`${mu} 檔漲、${mdn} 檔跌`)); }
+    }
+    parts.push('。');
+    el.replaceChildren(...parts);
+  });
+  // 排行榜
+  TY.st.mv = { '個股': 'up', ETF: 'value' };
+  const MV = {
+    up: { hint: '今日漲幅最大（成交 100 張以上）', f: (d) => d.lots >= 100 && d.chg_pct != null, s: (a, b) => b.chg_pct - a.chg_pct },
+    down: { hint: '今日跌幅最大（成交 100 張以上）', f: (d) => d.lots >= 100 && d.chg_pct != null, s: (a, b) => a.chg_pct - b.chg_pct },
+    value: { hint: '今日成交金額最大', f: (d) => d.value_m > 0, s: (a, b) => b.value_m - a.value_m },
+    surge: { hint: '成交量比前一日放大最多（今日 1,000 張以上；盤中依經過時間換算全日量）', f: (d) => d.lots >= 1000 && d.vol_ratio != null, s: (a, b) => b.vol_ratio - a.vol_ratio },
+  };
+  function movers(el, scope) {
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const k = TY.st.mv[scope], cfg = MV[k];
+    const list = r.data.filter((d) => d.kind === scope && cfg.f(d)).sort(cfg.s).slice(0, 15);
+    if (!list.length) { TY.msg(el, '沒有資料'); return; }
+    const val = (d) => (k === 'value' ? d.value_m : k === 'surge' ? d.vol_ratio : Math.abs(d.chg_pct));
+    const max = Math.max(...list.map(val), 1e-9);
+    el.replaceChildren(...list.map((d, i) => {
+      const li = E('li', 'ty-mv-row');
+      const nm = E('span', 'nm', `${d.id} ${d.name}`);
+      nm.append(E('small', null, scope === 'ETF' ? d.etf_cat : (d.industry || '').split('/')[0]));
+      if (d.mine) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+      const bar = E('span', 'bar'); const b = E('b', k === 'up' ? 'u' : k === 'down' ? 'd' : ''); b.style.width = `${val(d) / max * 100}%`; bar.append(b);
+      const main = k === 'value' ? `${TY.fmtInt(Math.round(d.value_m / 100))} 億` : k === 'surge' ? `${d.vol_ratio.toFixed(1)} 倍` : sgn(d.chg_pct);
+      const a = E('span', 'a ' + (k === 'up' || k === 'down' ? ud(d.chg_pct) : ''), main);
+      const sub = k === 'surge' ? `${TY.fmtInt(d.lots)} 張 ${sgn(d.chg_pct)}` : k === 'value' ? sgn(d.chg_pct) : `前日 ${sgn(d.prev_chg_pct)}`;
+      const bb = E('span', 'b ' + (k === 'value' || k === 'surge' ? ud(d.chg_pct) : ''), sub);
+      li.title = `${d.id} ${d.name}｜收盤 ${TY.fmtPx(d.close)}｜今日 ${sgn(d.chg_pct)}、前一日 ${sgn(d.prev_chg_pct)}｜成交 ${TY.fmtInt(d.lots)} 張（前一日 ${d.prev_lots == null ? '—' : TY.fmtInt(d.prev_lots)} 張）`;
+      li.append(E('span', 'rk', String(i + 1)), nm, bar, a, bb);
+      return li;
+    }));
+  }
+  document.querySelectorAll('.ty-mv').forEach((b) => b.addEventListener('click', () => {
+    const sc = b.dataset.scope; TY.st.mv[sc] = b.dataset.k;
+    document.querySelectorAll(`.ty-mv[data-scope="${sc}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if (sc === 'ETF') { dash.draw('etf-movers'); dash.draw('etf-movers-hint'); }
+  }));
+  dash.draw('etf-movers', (el) => movers(el, 'ETF'));
+  dash.draw('mk-movers4', (el) => {
+    dash.draw('mk-summary');
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const L = [['up', '漲幅'], ['down', '跌幅'], ['value', '成交值'], ['surge', '爆量（比前一日）']];
+    el.replaceChildren(...L.map(([k, title]) => {
+      const cfg = MV[k];
+      const list = r.data.filter((d) => d.kind === '個股' && cfg.f(d)).sort(cfg.s).slice(0, 5);
+      const box = E('div'); box.append(E('h3', null, title));
+      const ol = E('ol');
+      list.forEach((d) => {
+        const li = E('li');
+        const nm = E('span', 'nm', `${d.id} ${d.name}`);
+        if (d.mine) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+        else nm.append(E('small', null, (d.industry || '').split('/')[0]));
+        const main = k === 'value' ? `${TY.fmtInt(Math.round(d.value_m / 100))} 億` : k === 'surge' ? `${d.vol_ratio.toFixed(1)} 倍` : sgn(d.chg_pct);
+        const v = E('span', 'v ' + (k === 'up' || k === 'down' ? ud(d.chg_pct) : ''), main);
+        if (k === 'value' || k === 'surge') { const sm = E('small', ud(d.chg_pct), sgn(d.chg_pct)); v.append(sm); }
+        li.title = `${d.id} ${d.name}｜收盤 ${TY.fmtPx(d.close)}｜今日 ${sgn(d.chg_pct)}、前一日 ${sgn(d.prev_chg_pct)}｜成交 ${TY.fmtInt(d.lots)} 張（前一日 ${d.prev_lots == null ? '—' : TY.fmtInt(d.prev_lots)} 張）`;
+        li.append(nm, v); ol.append(li);
+      });
+      if (!list.length) ol.append(E('li', null, '沒有資料'));
+      box.append(ol);
+      return box;
+    }));
+  });
+  dash.draw('etf-movers-hint', (el) => { el.textContent = MV[TY.st.mv.ETF].hint + '。停在列上可看前一日比較。'; });
+  dash.draw('mk-mine-bars', (el) => {
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    divBars(el, r.data.filter((d) => d.mine).map((d) => ({ label: `${d.id} ${d.name}`, t: d.chg_pct, p: d.prev_chg_pct })).sort((a, b) => (b.t ?? -99) - (a.t ?? -99)),
+      { empty: '還沒有持股資料。' });
+  });
+
+  // ETF 每日動態
+  dash.draw('etf-d-head', (el) => { const m = summ(); if (!m) { el.textContent = '—'; return; } const ses = m.session ? m.session.t : '收盤總匯'; el.textContent = `${ses === '盤中' ? `盤中 ${m.updated.t}` : ses === '收盤' ? `${md(m.date.t)} 收盤` : `${md(m.date.t)} 官方收盤`}，與前一交易日 ${md(m.date.p)} 收盤比較。上市櫃全部 ETF。`; });
+  dash.draw('etf-d-kpis', (el) => {
+    const r = dash.data('mkt_rows'), m = summ();
+    if (r.status !== 'ok' || !m) { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const etf = r.data.filter((d) => d.kind === 'ETF');
+    const u = +m.etf_up.t, d = +m.etf_down.t, f = +m.etf_flat.t, u0 = +m.etf_up.p, d0 = +m.etf_down.p, f0 = +m.etf_flat.p;
+    const bt = E('div'); bt.append(breadthBar(u, f, d), breadthBar(u0, f0, d0, true));
+    const v = num2(m.etf_value.t), v0 = num2(m.etf_value.p);
+    const top = etf.slice().sort((a, b) => b.value_m - a.value_m)[0];
+    const mine = etf.filter((x) => x.mine && x.chg_pct != null);
+    const avg = mine.length ? mine.reduce((s, x) => s + x.chg_pct, 0) / mine.length : null;
+    const avg0 = mine.length ? mine.reduce((s, x) => s + (x.prev_chg_pct || 0), 0) / mine.length : null;
+    el.replaceChildren(
+      kpiTile('ETF 檔數', `${etf.length} 檔`, null, `${etf.filter((x) => x.eval_status === '已評比').length} 檔納入配息評比`),
+      kpiTile('漲跌檔數', `${u} 漲 / ${d} 跌`, null, `前一日 ${u0} 漲 / ${d0} 跌（細條）`, bt),
+      kpiTile('ETF 成交金額', yi(v), E('span', 'c', `比前一日 ${sgn(v0 ? (v / v0 - 1) * 100 : null, 1)}`), `前一日 ${yi(v0)}`),
+      top ? kpiTile('成交最熱', `${top.id}`, E('span', 'c ' + ud(top.chg_pct), `${top.name} ${sgn(top.chg_pct)}`), `成交 ${TY.fmtInt(Math.round(top.value_m / 100))} 億`) : kpiTile('成交最熱', '—'),
+      ...(mine.length ? [kpiTile('我持有的 ETF 平均', sgn(avg), null, `前一日 ${sgn(avg0)}・${mine.length} 檔`)] : []),
+    );
+  });
+  dash.draw('etf-d-cat-bars', (el) => {
+    const r = dash.data('mkt_rows');
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const g = {};
+    r.data.filter((d) => d.kind === 'ETF' && d.chg_pct != null && d.lots > 0).forEach((d) => {
+      const k = d.etf_cat || '其他'; (g[k] = g[k] || { t: 0, p: 0, n: 0, np: 0 });
+      g[k].t += d.chg_pct; g[k].n++; if (d.prev_chg_pct != null) { g[k].p += d.prev_chg_pct; g[k].np++; }
+    });
+    divBars(el, Object.entries(g).map(([k, v]) => ({ label: `${k}（${v.n}）`, t: v.t / v.n, p: v.np ? v.p / v.np : null })).sort((a, b) => b.t - a.t));
+  });
+
+  // 除息行事曆：日期按鈕列（高度 = 檔數）＋所選日期的清單
+  TY.st.calScope = 'next'; TY.st.calFilter = 'all'; TY.st.calDay = null;
+  const calRows = () => {
+    const r = dash.data('mkt_rows'); if (r.status !== 'ok') return r;
+    const d0 = r.data[0] && r.data[0].date;
+    const from = d0 ? new Date(new Date(d0).getTime() - 30 * 864e5).toISOString().slice(0, 10) : '';
+    const key = TY.st.calScope === 'next' ? 'next_ex' : 'last_ex';
+    const data = r.data.filter((d) => d.kind === 'ETF' && d[key] && (key === 'next_ex' || (d.last_ex >= from && d.last_ex <= d0))
+      && (TY.st.calFilter === 'all' || (TY.st.calFilter === 'rated' ? d.score != null : d.mine)));
+    return { status: 'ok', data, key };
+  };
+  const calRedraw = () => ['etf-cal-title', 'etf-cal-count', 'etf-cal-days', 'etf-cal-list'].forEach((k) => dash.draw(k));
+  document.querySelectorAll('.ty-cal-scope').forEach((b) => b.addEventListener('click', () => {
+    TY.st.calScope = b.dataset.v; TY.st.calDay = null;
+    document.querySelectorAll('.ty-cal-scope').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); calRedraw();
+  }));
+  document.querySelectorAll('.ty-cal-filter').forEach((b) => b.addEventListener('click', () => {
+    TY.st.calFilter = b.dataset.v; TY.st.calDay = null;
+    document.querySelectorAll('.ty-cal-filter').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); calRedraw();
+  }));
+  const calGroups = (r) => {
+    const by = {}; r.data.forEach((d) => { (by[d[r.key]] = by[d[r.key]] || []).push(d); });
+    const days = Object.keys(by).sort(); if (r.key === 'last_ex') days.reverse();
+    const day = TY.st.calDay && by[TY.st.calDay] ? TY.st.calDay : days[0];
+    return { by, days, day };
+  };
+  const WD = '日一二三四五六';
+  const wdOf = (s) => WD[new Date(s + 'T00:00:00+08:00').getDay()];
+  dash.draw('etf-cal-title', (el) => { el.textContent = TY.st.calScope === 'next' ? '即將除息' : '近 30 天已除息'; });
+  dash.draw('etf-cal-count', (el) => { const r = calRows(); el.textContent = r.status === 'ok' ? `${r.data.length} 檔` : '—'; });
+  dash.draw('etf-cal-days', (el) => {
+    const r = calRows(); if (r.status !== 'ok') { el.replaceChildren(); return; }
+    const { by, days, day } = calGroups(r);
+    const max = Math.max(1, ...days.map((k) => by[k].length));
+    el.replaceChildren(...days.map((k) => {
+      const b = E('button', 'ty-day'); b.type = 'button'; b.setAttribute('aria-pressed', String(k === day));
+      const bar = E('i'); bar.style.height = `${8 + by[k].length / max * 36}px`;
+      const mine = by[k].some((d) => d.mine);
+      b.append(E('span', 'n', `${by[k].length}`), bar, E('b', null, md(k)), E('span', 'w', `週${wdOf(k)}`));
+      if (mine) b.append(E('span', 'ty-chip mine', '持有'));
+      b.setAttribute('aria-label', `${md(k)} 週${wdOf(k)}，${by[k].length} 檔${mine ? '，含你的持股' : ''}`);
+      b.addEventListener('click', () => { TY.st.calDay = k; dash.draw('etf-cal-days'); dash.draw('etf-cal-list'); });
+      return b;
+    }));
+  });
+  dash.draw('etf-cal-list', (el) => {
+    const r = calRows();
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const { by, day } = calGroups(r);
+    if (!day) { TY.msg(el, TY.st.calScope === 'next' ? '目前沒有符合的已公告除息日。' : '近 30 天沒有符合的 ETF 除息。'); return; }
+    const next = r.key === 'next_ex';
+    const list = by[day].map((d) => {
+      const amt = next ? (d.next_amt ?? d.last_amt) : d.last_amt;
+      return { ...d, amt, est: next && d.next_amt == null && d.last_amt != null, one: d.close && amt ? amt / d.close * 100 : null };
+    }).sort((a, b) => (b.mine - a.mine) || ((b.one ?? -1) - (a.one ?? -1)));
+    const max = Math.max(...list.map((d) => d.one || 0), 1e-9);
+    el.replaceChildren(...list.map((d, i) => {
+      const li = E('li', 'ty-mv-row');
+      const nm = E('span', 'nm', `${d.id} ${d.name}`);
+      nm.append(E('small', null, [d.freq_group, d.score != null ? `評比 ${d.score.toFixed(0)} 分` : ''].filter(Boolean).join(' · ')));
+      if (d.mine) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+      const bar = E('span', 'bar'); const b = E('b'); b.style.width = `${(d.one || 0) / max * 100}%`; bar.append(b);
+      const a = E('span', 'a', d.amt == null ? '—' : `${TY.div(d.amt)} 元`);
+      if (d.est) a.append(E('span', 'ty-est-tag', '估'));
+      li.title = `${d.id} ${d.name}｜收盤 ${TY.fmtPx(d.close)}｜單次配息約 ${d.one == null ? '—' : d.one.toFixed(2) + '%'}｜近一年殖利率 ${d.ttm_yield == null ? '—' : d.ttm_yield.toFixed(2) + '%'}`;
+      li.append(E('span', 'rk', String(i + 1)), nm, bar, a, E('span', 'b', d.one == null ? '—' : `單次 ${d.one.toFixed(2)}%`));
+      return li;
+    }));
+  });
+
+  // 全部 ETF
+  TY.st.allQ = ''; TY.st.allCat = '全部'; TY.st.allSort = 'lots';
+  document.querySelectorAll('#ty-etf-q').forEach((i) => i.addEventListener('input', () => { TY.st.allQ = i.value.trim().toLowerCase(); dash.draw('etf-all-body'); dash.draw('etf-all-count'); }));
+  document.querySelectorAll('.ty-all-sort').forEach((b) => b.addEventListener('click', () => { TY.st.allSort = b.dataset.k; dash.draw('etf-all-body'); }));
+  const allRows = () => {
+    const r = dash.data('mkt_rows'); if (r.status !== 'ok') return r;
+    const q = TY.st.allQ, k = TY.st.allSort;
+    return { status: 'ok', data: r.data.filter((d) => d.kind === 'ETF' && (TY.st.allCat === '全部' || d.etf_cat === TY.st.allCat)
+      && (!q || d.id.toLowerCase().includes(q) || d.name.toLowerCase().includes(q))).sort((a, b) => (b[k] ?? -1e9) - (a[k] ?? -1e9)) };
+  };
+  dash.draw('etf-all-cats', (el) => {
+    const r = dash.data('mkt_rows'); if (r.status !== 'ok') { el.replaceChildren(); return; }
+    const cnt = {}; r.data.filter((d) => d.kind === 'ETF').forEach((d) => { cnt[d.etf_cat] = (cnt[d.etf_cat] || 0) + 1; });
+    const cats = ['全部', ...Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])];
+    el.replaceChildren(...cats.map((c) => {
+      const b = E('button', 'ty-seg-btn', c === '全部' ? `全部 ${r.data.filter((d) => d.kind === 'ETF').length}` : `${c} ${cnt[c]}`); b.type = 'button';
+      b.setAttribute('aria-pressed', String(TY.st.allCat === c));
+      b.addEventListener('click', () => { TY.st.allCat = c; dash.draw('etf-all-cats'); dash.draw('etf-all-body'); dash.draw('etf-all-count'); });
+      return b;
+    }));
+  });
+  dash.draw('etf-all-count', (el) => { const r = allRows(); el.textContent = r.status === 'ok' ? `${r.data.length} 檔` : '—'; });
+  dash.draw('etf-all-body', (tb) => {
+    const r = allRows();
+    const td = (t, c) => E('td', c, t);
+    const empty = (t) => { const tr = E('tr'); const c = td(t, 'ty-empty'); c.colSpan = 11; tr.append(c); tb.replaceChildren(tr); };
+    if (r.status === 'error') return empty('資料載入失敗');
+    if (r.status !== 'ok') return empty('載入中…');
+    if (!r.data.length) return empty('沒有符合的 ETF。');
+    tb.replaceChildren(...r.data.map((d) => {
+      const tr = E('tr'); tr.dataset.key = encodeURIComponent(d.id);
+      const nm = td(`${d.id} ${d.name}`); if (d.mine) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+      const ev = td('', 'num');
+      if (d.score != null) ev.textContent = `${d.score.toFixed(0)} 分`; else { ev.append(E('span', 'ty-hint', d.eval_status || '—')); }
+      const vr = td(d.vol_ratio == null ? '—' : `${d.vol_ratio.toFixed(2)}×`, 'num' + (d.vol_ratio >= 2 ? ' ty-up' : ''));
+      tr.append(nm, td(d.etf_cat), td(d.close == null ? '—' : TY.fmtPx(d.close), 'num'), td(sgn(d.chg_pct), 'num ' + ud(d.chg_pct)), td(sgn(d.prev_chg_pct), 'num ' + ud(d.prev_chg_pct)),
+        td(TY.fmtInt(d.lots), 'num'), vr, td(d.ttm_yield == null ? '—' : `${d.ttm_yield.toFixed(2)}%`, 'num'), td(d.freq_group || '—', 'num'),
+        td(d.next_ex ? md(d.next_ex) : '—'), ev);
+      return tr;
+    }));
+  });
+
+  // ETF 子頁切換
+  // 子頁切換（ETF 專區、台股每日總覽各自獨立，並記住上次看的子頁）
+  const subKey = (panel) => (panel.id === 'market' ? 'ty-mk-sub' : 'ty-etf-sub');
+  const openSub = (id) => {
+    const view = document.getElementById(id); if (!view) return;
+    const panel = view.closest('.ty-panel');
+    panel.querySelectorAll('.ty-subtab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sub === id)));
+    panel.querySelectorAll('.ty-sub-view').forEach((v) => { v.hidden = v.id !== id; });
+    try { localStorage.setItem(subKey(panel), id); } catch (e) { /* 無法記住也沒關係 */ }
+    TY.redrawIn(view);
+  };
+  document.querySelectorAll('.ty-subtab').forEach((b) => b.addEventListener('click', () => openSub(b.dataset.sub)));
+  ['ty-etf-sub', 'ty-mk-sub'].forEach((k) => { try { const sv = localStorage.getItem(k); if (sv && document.getElementById(sv)) openSub(sv); } catch (e) { /* 預設第一個子頁 */ } });
+
+  // ---------- 每個框框可收合 ----------
+  const foldKey = (card, i) => 'ty-fold:' + (card.id || 'card-' + i);
+  const chevron = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const setFold = (card, btn, folded, key) => {
+    card.classList.toggle('is-folded', folded);
+    btn.setAttribute('aria-expanded', String(!folded));
+    btn.lastChild.textContent = folded ? '展開' : '收合';
+    try { localStorage.setItem(key, folded ? '1' : '0'); } catch (e) { /* 無法儲存時只在本次有效 */ }
+  };
+  const cards = [...document.querySelectorAll('.ty .ty-card')];
+  cards.forEach((card, i) => {
+    const h2 = card.querySelector(':scope > h2, :scope > .ty-table-head > h2');
+    if (!h2) return;
+    const head = document.createElement('div');
+    head.className = 'ty-fold-head';
+    const top = h2.parentElement === card ? h2 : h2.parentElement;
+    card.insertBefore(head, top);
+    head.append(top);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ty-fold';
+    btn.setAttribute('aria-label', `收合或展開「${h2.textContent.trim()}」`);
+    btn.innerHTML = chevron; btn.append(document.createElement('span'));
+    head.append(btn);
+    const key = foldKey(card, i);
+    let saved = false;
+    let v = null; try { v = localStorage.getItem(key); } catch (e) { v = null; }
+    saved = v === '1' || (v === null && card.dataset.foldDefault === '1');
+    setFold(card, btn, saved, key);
+    btn.addEventListener('click', () => setFold(card, btn, !card.classList.contains('is-folded'), key));
+    card._fold = (v) => setFold(card, btn, v, key);
+  });
+  document.querySelectorAll('.ty-panel').forEach((panel) => {
+    const own = [...panel.querySelectorAll('.ty-card')].filter((c) => c._fold);
+    if (own.length < 2) return;
+    const bar = document.createElement('div'); bar.className = 'ty-fold-bar';
+    const mkb = (text, v) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ty-btn ghost'; b.textContent = text; b.addEventListener('click', () => own.forEach((c) => c._fold(v))); return b; };
+    bar.append(mkb('全部展開', false), mkb('全部收合', true));
+    panel.insertBefore(bar, panel.firstChild);
   });
 })();
 </script>
