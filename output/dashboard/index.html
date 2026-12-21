@@ -256,8 +256,11 @@
   .ty-next li.done { opacity: .55; }
   .ty-next .dt { font-weight: var(--cds-font-weight-medium); }
   .ty-next .dt small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10px; }
-  .ty-next .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ty-next .nm .ty-chip { margin-left: 6px; font-size: 10px; padding: 0 6px; }
+  .ty-next .nm { min-width: 0; }
+  .ty-next .nm .t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-next .nm .ex { display: block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .ty-next .nm .ex b { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+  .ty-next .nm .ty-chip { margin-left: 6px; font-size: 10px; padding: 0 6px; line-height: 1.5; }
   .ty-next .am { text-align: right; font-weight: var(--cds-font-weight-medium); }
   .ty-next .am small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10px; }
   .ty-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-sm); margin: var(--cds-gap-md) 0 0; padding-top: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); }
@@ -417,7 +420,7 @@
         <button type="button" class="ty-btn ghost" id="ty-cal-all" aria-pressed="false">看全部</button>
       </div>
       <ol class="ty-next" data-draw="pf-next" data-source="pf_cal"></ol>
-      <p class="ty-hint">長條深色是已入帳、淺色是還沒入帳。「約」= 推估的入帳日（用過去除息到發放的平均天數）。金額已算進定期定額在除息前買到的股數，實際以公司公告為準。</p>
+      <p class="ty-hint">長條深色是已入帳、淺色是還沒入帳。左邊是股利發放（入帳）日，名稱下方是除息（權）日；除息日前一個交易日（含）以前買進才領得到。「約」= 推估的日期（用過去除息到發放的平均天數）。金額已算進定期定額在除息前買到的股數，實際以公司公告為準。</p>
     </section>
 
     <section class="ty-card" id="holdings">
@@ -1786,16 +1789,21 @@ dash.calc('sim_month', {
       const m = d.pay_date.slice(0, 7);
       if (m !== mon) { mon = m; out.push(li('mh', `${m.slice(0, 4)} 年 ${+m.slice(5)} 月`)); }
       const dt = sp('dt', `${+d.pay_date.slice(5, 7)}/${+d.pay_date.slice(8, 10)}`);
-      const small = document.createElement('small'); small.textContent = (d.pay_est ? '約・' : '') + '週' + wk[new Date(d.pay_date + 'T00:00:00').getDay()]; dt.append(small);
-      const nm = sp('nm', `${d.stock} ${d.name}`);
+      const small = document.createElement('small'); small.textContent = (d.pay_est ? '約' : '') + '發放・週' + wk[new Date(d.pay_date + 'T00:00:00').getDay()]; dt.append(small);
+      const nm = sp('nm'); const nmT = sp('t', `${d.stock} ${d.name}`); nm.append(nmT);
       const st = d.status === '已入帳' ? ['已入帳', ''] : d.status.startsWith('已除息') ? ['已除息', 'good'] : ['預估', 'warn'];
-      const chip = sp('ty-chip ' + st[1], st[0]); nm.append(chip);
+      const chip = sp('ty-chip ' + st[1], st[0]);
+      const exEst = d.status.startsWith('預估');
+      const ex = sp('ex', `${d.type === '現金' ? '除息' : '除權'} `);
+      ex.append(Object.assign(document.createElement('b'), { textContent: `${exEst ? '約' : ''}${+d.ex_date.slice(5, 7)}/${+d.ex_date.slice(8, 10)}` }),
+        d.ex_date < window.TY_TODAY ? '' : d.ex_date === window.TY_TODAY ? '・今天' : `・${Math.round((Date.parse(d.ex_date) - Date.parse(window.TY_TODAY)) / 864e5)} 天後`);
+      ex.append(chip); nm.append(ex);
       const am = sp('am ty-money', d.type === '現金' ? `${TY.fmtInt(d.cash)} 元` : `配股 ${TY.fmtInt(d.new_shares)} 股`);
       const sm = document.createElement('small');
       sm.textContent = (d.type === '現金' ? `每股 ${TY.div(d.per_share)} × ${TY.fmtInt(d.shares)} 股` : `每千股 ${(d.per_share * 1000).toFixed(1)} 股`) + (d.nhi ? `・健保 −${TY.fmtInt(d.nhi)}` : '');
       am.append(sm);
       const x = li(d.status === '已入帳' ? 'done' : '', dt, nm, am);
-      x.title = `除息（權）日 ${d.ex_date}，狀態：${d.status}`;
+      x.title = `除息（權）日 ${d.ex_date}、發放日 ${d.pay_date}${d.pay_est ? '（推估）' : ''}，狀態：${d.status}`;
       out.push(x);
     });
     if (!TY.st.calAll && c.up.length > list.length) out.push(li('mh', `還有 ${c.up.length - list.length} 筆，按「看全部」展開`));
