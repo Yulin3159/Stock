@@ -1219,7 +1219,7 @@ dash.calc('dca_rows', {
 dash.calc('pf_cal', {
   inputs: ['holdings', 'payments', 'forecast', 'dca'],
   title: '持股入帳行事曆',
-  description: '每一筆配息乘上除息時的股數：除息日前已持有的股數（有填買進日期的，除息日當天或之後才買的不算），加上定期定額在除息日前預計買到的股數。現金 = 股數 × 每股現金；配股 = 股數 × 每股配發股數（未滿 1 股不計）；二代健保 = 單筆現金（或配股按面額 10 元）達 20,000 元者 × 2.11%。只列 2026 年起入帳的項目。',
+  description: '狀態依今天日期判斷：已公告的配息，發放日已到算已入帳、除息日已過算已除息待入帳。每一筆配息乘上除息時的股數：除息日前已持有的股數（有填買進日期的，除息日當天或之後才買的不算），加上定期定額在除息日前預計買到的股數。現金 = 股數 × 每股現金；配股 = 股數 × 每股配發股數（未滿 1 股不計）；二代健保 = 單筆現金（或配股按面額 10 元）達 20,000 元者 × 2.11%。只列 2026 年起入帳的項目。',
   fn: (holdings, payments, forecast, dca) => {
     const hold = new Map(holdings.map((h) => [String(h.stock || h.id), h]));
     const plans = new Map();
@@ -1236,6 +1236,15 @@ dash.calc('pf_cal', {
       (plans.get(code) || []).forEach((p) => { n += window.TYbuy(+p.amount || 0, close) * window.TYdcaDates(+p.day || 1, ex).length; });
       return n;
     };
+    // 狀態依今天日期重新判斷：資料檔的狀態是產生當時的日期算的，盤中更新可能沿用較舊的基準日。
+    // 已公告（非預估）的配息：發放日已到 → 已入帳；除息日已過 → 已除息，待入帳。預估的維持原狀。
+    const today = window.TY_TODAY;
+    const statusNow = (p) => {
+      if (String(p.status).startsWith('預估')) return p.status;
+      if (p.pay_date <= today) return '已入帳';
+      if (p.ex_date < today) return '已除息，待入帳';
+      return p.status;
+    };
     return payments.filter((p) => (hold.has(p.id) || plans.has(p.id)) && p.pay_date >= '2026-01-01').map((p) => {
       const shares = heldAt(p.id, p.ex_date), amt = +p.amount;
       const isCash = p.type === '現金';
@@ -1244,7 +1253,7 @@ dash.calc('pf_cal', {
       const base = isCash ? cash : newShares * 10;
       return {
         key: `${p.id}|${p.type}|${p.ex_date}`, stock: p.id, name: fc.has(p.id) ? fc.get(p.id).name : '', type: p.type,
-        ex_date: p.ex_date, pay_date: p.pay_date, pay_est: p.pay_est === '1', status: p.status,
+        ex_date: p.ex_date, pay_date: p.pay_date, pay_est: p.pay_est === '1', status: statusNow(p),
         per_share: amt, shares, cash, new_shares: newShares,
         nhi: base >= 20000 ? Math.round(base * 0.0211) : 0,
       };
