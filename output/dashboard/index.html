@@ -202,17 +202,17 @@
   .ty-dbar .tr s { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--color-fg); text-decoration: none; }
   .ty-dbar .vl { text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
   .ty-movers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-  .ty-mv-row { display: grid; grid-template-columns: 1.8em minmax(7em, 13em) minmax(0, 1fr) 5.5em 5.5em; gap: 4px 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; }
+  .ty-mv-row { display: grid; grid-template-columns: 1.8em minmax(0, 1fr) minmax(60px, 160px) 5.5em 5.5em; gap: 4px 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; }
   .ty-mv-row:first-child { border-top: 0; }
   .ty-mv-row .rk { color: var(--color-fg-muted); text-align: center; }
-  .ty-mv-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ty-mv-row .nm small { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-left: 4px; }
+  .ty-mv-row .nm { overflow-wrap: anywhere; line-height: 1.35; }
+  .ty-mv-row .nm small { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-left: 4px; white-space: nowrap; }
   .ty-mv-row .bar { height: 10px; background: var(--color-bg); border-radius: 2px; overflow: hidden; }
   .ty-mv-row .bar b { display: block; height: 100%; border-radius: 2px; background: var(--color-fg); opacity: .5; }
   .ty-mv-row .bar b.u { background: var(--color-bad); opacity: .85; } .ty-mv-row .bar b.d { background: var(--color-ok); opacity: .85; }
   .ty-mv-row .a, .ty-mv-row .b { text-align: right; }
   .ty-mv-row .b { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  @media (max-width: 640px) { .ty-mv-row { grid-template-columns: 1.6em minmax(0, 1fr) 5em; } .ty-mv-row .bar { grid-column: 2 / 4; grid-row: 2; } .ty-mv-row .b { grid-column: 3; grid-row: 3; } }
+  @media (max-width: 640px) { .ty-mv-row { grid-template-columns: 1.6em minmax(0, 1fr) 5em; } .ty-mv-row .bar { grid-column: 2 / 4; grid-row: 2; width: 100%; max-width: 160px; } .ty-mv-row .b { grid-column: 3; grid-row: 3; } }
   .ty-subnav { display: flex; gap: 6px; flex-wrap: wrap; }
   .ty-subtab { font: inherit; font-size: var(--cds-font-size-body); padding: 6px 14px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
   .ty-subtab[aria-selected="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
@@ -256,8 +256,11 @@
   .ty-next li.done { opacity: .55; }
   .ty-next .dt { font-weight: var(--cds-font-weight-medium); }
   .ty-next .dt small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10px; }
-  .ty-next .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ty-next .nm .ty-chip { margin-left: 6px; font-size: 10px; padding: 0 6px; }
+  .ty-next .nm { min-width: 0; }
+  .ty-next .nm .t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ty-next .nm .ex { display: block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .ty-next .nm .ex b { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+  .ty-next .nm .ty-chip { margin-left: 6px; font-size: 10px; padding: 0 6px; line-height: 1.5; }
   .ty-next .am { text-align: right; font-weight: var(--cds-font-weight-medium); }
   .ty-next .am small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10px; }
   .ty-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-sm); margin: var(--cds-gap-md) 0 0; padding-top: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); }
@@ -417,7 +420,7 @@
         <button type="button" class="ty-btn ghost" id="ty-cal-all" aria-pressed="false">看全部</button>
       </div>
       <ol class="ty-next" data-draw="pf-next" data-source="pf_cal"></ol>
-      <p class="ty-hint">長條深色是已入帳、淺色是還沒入帳。「約」= 推估的入帳日（用過去除息到發放的平均天數）。金額已算進定期定額在除息前買到的股數，實際以公司公告為準。</p>
+      <p class="ty-hint">長條深色是已入帳、淺色是還沒入帳。左邊是股利發放（入帳）日，名稱下方是除息（權）日；除息日前一個交易日（含）以前買進才領得到。「約」= 推估的日期（用過去除息到發放的平均天數）。金額已算進定期定額在除息前買到的股數，實際以公司公告為準。</p>
     </section>
 
     <section class="ty-card" id="holdings">
@@ -1216,7 +1219,7 @@ dash.calc('dca_rows', {
 dash.calc('pf_cal', {
   inputs: ['holdings', 'payments', 'forecast', 'dca'],
   title: '持股入帳行事曆',
-  description: '每一筆配息乘上除息時的股數：除息日前已持有的股數（有填買進日期的，除息日當天或之後才買的不算），加上定期定額在除息日前預計買到的股數。現金 = 股數 × 每股現金；配股 = 股數 × 每股配發股數（未滿 1 股不計）；二代健保 = 單筆現金（或配股按面額 10 元）達 20,000 元者 × 2.11%。只列 2026 年起入帳的項目。',
+  description: '狀態依今天日期判斷：已公告的配息，發放日已到算已入帳、除息日已過算已除息待入帳。每一筆配息乘上除息時的股數：除息日前已持有的股數（有填買進日期的，除息日當天或之後才買的不算），加上定期定額在除息日前預計買到的股數。現金 = 股數 × 每股現金；配股 = 股數 × 每股配發股數（未滿 1 股不計）；二代健保 = 單筆現金（或配股按面額 10 元）達 20,000 元者 × 2.11%。只列 2026 年起入帳的項目。',
   fn: (holdings, payments, forecast, dca) => {
     const hold = new Map(holdings.map((h) => [String(h.stock || h.id), h]));
     const plans = new Map();
@@ -1233,6 +1236,15 @@ dash.calc('pf_cal', {
       (plans.get(code) || []).forEach((p) => { n += window.TYbuy(+p.amount || 0, close) * window.TYdcaDates(+p.day || 1, ex).length; });
       return n;
     };
+    // 狀態依今天日期重新判斷：資料檔的狀態是產生當時的日期算的，盤中更新可能沿用較舊的基準日。
+    // 已公告（非預估）的配息：發放日已到 → 已入帳；除息日已過 → 已除息，待入帳。預估的維持原狀。
+    const today = window.TY_TODAY;
+    const statusNow = (p) => {
+      if (String(p.status).startsWith('預估')) return p.status;
+      if (p.pay_date <= today) return '已入帳';
+      if (p.ex_date < today) return '已除息，待入帳';
+      return p.status;
+    };
     return payments.filter((p) => (hold.has(p.id) || plans.has(p.id)) && p.pay_date >= '2026-01-01').map((p) => {
       const shares = heldAt(p.id, p.ex_date), amt = +p.amount;
       const isCash = p.type === '現金';
@@ -1241,7 +1253,7 @@ dash.calc('pf_cal', {
       const base = isCash ? cash : newShares * 10;
       return {
         key: `${p.id}|${p.type}|${p.ex_date}`, stock: p.id, name: fc.has(p.id) ? fc.get(p.id).name : '', type: p.type,
-        ex_date: p.ex_date, pay_date: p.pay_date, pay_est: p.pay_est === '1', status: p.status,
+        ex_date: p.ex_date, pay_date: p.pay_date, pay_est: p.pay_est === '1', status: statusNow(p),
         per_share: amt, shares, cash, new_shares: newShares,
         nhi: base >= 20000 ? Math.round(base * 0.0211) : 0,
       };
@@ -1786,16 +1798,21 @@ dash.calc('sim_month', {
       const m = d.pay_date.slice(0, 7);
       if (m !== mon) { mon = m; out.push(li('mh', `${m.slice(0, 4)} 年 ${+m.slice(5)} 月`)); }
       const dt = sp('dt', `${+d.pay_date.slice(5, 7)}/${+d.pay_date.slice(8, 10)}`);
-      const small = document.createElement('small'); small.textContent = (d.pay_est ? '約・' : '') + '週' + wk[new Date(d.pay_date + 'T00:00:00').getDay()]; dt.append(small);
-      const nm = sp('nm', `${d.stock} ${d.name}`);
+      const small = document.createElement('small'); small.textContent = (d.pay_est ? '約' : '') + '發放・週' + wk[new Date(d.pay_date + 'T00:00:00').getDay()]; dt.append(small);
+      const nm = sp('nm'); const nmT = sp('t', `${d.stock} ${d.name}`); nm.append(nmT);
       const st = d.status === '已入帳' ? ['已入帳', ''] : d.status.startsWith('已除息') ? ['已除息', 'good'] : ['預估', 'warn'];
-      const chip = sp('ty-chip ' + st[1], st[0]); nm.append(chip);
+      const chip = sp('ty-chip ' + st[1], st[0]);
+      const exEst = d.status.startsWith('預估');
+      const ex = sp('ex', `${d.type === '現金' ? '除息' : '除權'} `);
+      ex.append(Object.assign(document.createElement('b'), { textContent: `${exEst ? '約' : ''}${+d.ex_date.slice(5, 7)}/${+d.ex_date.slice(8, 10)}` }),
+        d.ex_date < window.TY_TODAY ? '' : d.ex_date === window.TY_TODAY ? '・今天' : `・${Math.round((Date.parse(d.ex_date) - Date.parse(window.TY_TODAY)) / 864e5)} 天後`);
+      ex.append(chip); nm.append(ex);
       const am = sp('am ty-money', d.type === '現金' ? `${TY.fmtInt(d.cash)} 元` : `配股 ${TY.fmtInt(d.new_shares)} 股`);
       const sm = document.createElement('small');
       sm.textContent = (d.type === '現金' ? `每股 ${TY.div(d.per_share)} × ${TY.fmtInt(d.shares)} 股` : `每千股 ${(d.per_share * 1000).toFixed(1)} 股`) + (d.nhi ? `・健保 −${TY.fmtInt(d.nhi)}` : '');
       am.append(sm);
       const x = li(d.status === '已入帳' ? 'done' : '', dt, nm, am);
-      x.title = `除息（權）日 ${d.ex_date}，狀態：${d.status}`;
+      x.title = `除息（權）日 ${d.ex_date}、發放日 ${d.pay_date}${d.pay_est ? '（推估）' : ''}，狀態：${d.status}`;
       out.push(x);
     });
     if (!TY.st.calAll && c.up.length > list.length) out.push(li('mh', `還有 ${c.up.length - list.length} 筆，按「看全部」展開`));
