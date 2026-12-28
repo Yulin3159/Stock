@@ -352,6 +352,10 @@
   .ty-months .m i { display: block; width: 70%; max-width: 34px; background: var(--color-fg); opacity: .7; border-radius: 3px 3px 0 0; min-height: 1px; }
   .ty-months .m small { font-size: 10px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; max-width: 100%; }
   .ty-months .m span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ty-sd-row .nm .dv { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ty-sd-row .nm .dv small { margin-left: 0; }
+  .ty-table td.ty-why { white-space: normal; min-width: 150px; max-width: 260px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.45; }
+  .ty-sd-ok { color: var(--color-fg); }
 </style>
 
 <div class="ty">
@@ -363,6 +367,7 @@
   <div class="ty-tabs" role="tablist" aria-label="頁面">
     <button type="button" class="ty-tab" role="tab" id="tab-market" data-tab="market" aria-selected="true">台股每日總覽</button>
     <button type="button" class="ty-tab" role="tab" id="tab-ranking" data-tab="ranking-tab" aria-selected="false">高殖利率排行</button>
+    <button type="button" class="ty-tab" role="tab" id="tab-steady" data-tab="steady-tab" aria-selected="false">穩健存股</button>
     <button type="button" class="ty-tab" role="tab" id="tab-etf" data-tab="etf-tab" aria-selected="false">ETF 專區</button>
     <button type="button" class="ty-tab" role="tab" id="tab-portfolio" data-tab="portfolio" aria-selected="false">我的持股</button>
   </div>
@@ -857,6 +862,86 @@
       <li>資料來源：股票清單取自 FinMind，股價與股利取自 Yahoo Finance。僅供研究參考，不構成投資建議。</li>
     </ul>
   </details>
+  <section class="ty-panel" id="steady-tab" role="tabpanel" aria-labelledby="tab-steady" hidden>
+    <p class="ty-lede" lang="zh-TW">近三年平均現金股利 ÷ 最新股價，只留股利穩定、股價沒大跌、成交量夠的標的。<span data-draw="sd-lede" data-source="steady">—</span></p>
+    <div class="ty-controls">
+      <div class="ty-seg ty-seg-sm" role="group" aria-label="類型">
+        <button type="button" class="ty-seg-btn ty-sd-kind" data-v="個股" aria-pressed="true">個股</button>
+        <button type="button" class="ty-seg-btn ty-sd-kind" data-v="ETF" aria-pressed="false">ETF</button>
+      </div>
+      <select id="ty-sd-ind" class="dash-select" aria-label="產業" data-draw="sd-inds" data-source="steady"><option value="">全部產業</option></select>
+      <input type="search" class="ty-search" id="ty-sd-q" placeholder="搜尋代號或名稱" aria-label="搜尋股票">
+      <div class="ty-seg ty-seg-sm" role="group" aria-label="範圍">
+        <button type="button" class="ty-seg-btn ty-sd-scope" data-v="ok" aria-pressed="true">只看通過條件</button>
+        <button type="button" class="ty-seg-btn ty-sd-scope" data-v="all" aria-pressed="false">全部（含未通過原因）</button>
+      </div>
+    </div>
+
+    <section class="ty-card" id="sd-top10">
+      <h2 data-draw="sd-top-title" data-source="steady">前 10 名</h2>
+      <p class="ty-hint">長條是三年平均殖利率，小字是近三年每年現金股利（元，舊→新）。右側灰字是三年含息報酬（股價漲跌加上領到的股息）。</p>
+      <ol class="ty-movers" data-draw="sd-top10" data-source="steady"></ol>
+    </section>
+
+    <section class="ty-card" id="sd-table">
+      <div class="ty-table-head">
+        <h2>篩選結果</h2>
+        <span class="ty-count" data-draw="sd-count" data-source="steady">—</span>
+      </div>
+      <p class="ty-hint">點欄位名稱排序。切到「全部」可以查任何一檔為什麼沒有通過。資料截止 <span data-draw="sd-asof" data-source="steady">—</span>。</p>
+      <div class="ty-table-wrap">
+        <table class="ty-table" data-source="steady" data-row-key="id">
+          <thead><tr>
+            <th class="num">名次</th>
+            <th>股票</th>
+            <th>產業</th>
+            <th class="num">近三年股利（元）</th>
+            <th class="num"><button type="button" class="ty-btn ghost ty-sd-sort" data-k="avg_div">三年平均</button></th>
+            <th class="num"><button type="button" class="ty-btn ghost ty-sd-sort" data-k="close">收盤</button></th>
+            <th class="num"><button type="button" class="ty-btn ghost ty-sd-sort" data-k="yield3">三年平均殖利率</button></th>
+            <th class="num"><button type="button" class="ty-btn ghost ty-sd-sort" data-k="ret3">三年含息報酬</button></th>
+            <th class="num"><button type="button" class="ty-btn ghost ty-sd-sort" data-k="px3">三年股價</button></th>
+            <th class="num"><button type="button" class="ty-btn ghost ty-sd-sort" data-k="lots">日均量（張）</button></th>
+            <th class="num">近 8 年配息</th>
+            <th>狀態</th>
+          </tr></thead>
+          <tbody data-draw="sd-body" data-source="steady"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ty-card" id="sd-method" data-fold-default="1">
+      <h2>篩選條件與注意事項</h2>
+      <div class="ty-tax">
+        <div>
+          <h3>怎麼算</h3>
+          <ul>
+            <li>近三年 = 從資料截止日往回切 3 段各 12 個月（<span data-draw="sd-wins" data-source="steady">—</span>）。</li>
+            <li>三年平均殖利率 = 三段現金股利的平均 ÷ 最新收盤價。股價、股利都已依配股與分割調整。</li>
+            <li>三年含息報酬用還原股價計算，等於股價漲跌加上領到的股息。</li>
+          </ul>
+          <h3>「穩健」要全部符合</h3>
+          <ul>
+            <li>上市櫃滿 3 年，近三年每年都有配息。</li>
+            <li>股利沒有大幅縮水：每一年都不低於前面年度最高的 6 成，最近一年不低於三年平均的 8 成。股利逐年成長不扣分。</li>
+            <li>沒有任何一年殖利率達 12%，排除一次性配發或減資退錢。</li>
+            <li>三年股價跌幅不超過 2 成，三年含息報酬是正的，避免領了股息卻賠掉價差。</li>
+            <li>近一年日均量至少 500 張，近 8 年至少 7 年有配息。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>看名單之前要知道</h3>
+          <ul>
+            <li>這是過去三年的紀錄，不保證未來配一樣多；實際配息以公司公告為準。</li>
+            <li>營建、鋼鐵、水泥、航運等景氣循環股，賺錢多的年份配得多，景氣轉弱時股利容易縮水，長期持有建議分散產業。</li>
+            <li>殖利率很高但含息報酬很低的，代表股價這幾年沒有成長，報酬幾乎全靠股息。</li>
+            <li>現金股利併入綜合所得，可用 8.5% 抵減（每戶上限 8 萬元）；單筆 2 萬元以上扣 2.11% 二代健保。</li>
+            <li>資料來源：股價與股利取自 Yahoo Finance，每天早上 8 點與下午 5 點更新。僅供研究參考，不構成投資建議。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </section>
   <section class="ty-panel" id="etf-tab" role="tabpanel" aria-labelledby="tab-etf" hidden>
     <div class="ty-subnav" role="tablist" aria-label="ETF 專區">
       <button type="button" class="ty-subtab" role="tab" data-sub="etf-daily" aria-selected="true">每日動態</button>
@@ -1538,6 +1623,7 @@ dash.calc('sim_month', {
   if (location.hash === '#ranking-tab') openTab('ranking-tab');
   if (location.hash === '#analysis') openTab('portfolio');
   if (location.hash === '#etf-tab') openTab('etf-tab');
+  if (location.hash === '#steady-tab') openTab('steady-tab');
   if (location.hash === '#market') openTab('market');
   if (location.hash === '#portfolio') openTab('portfolio');
 
@@ -3300,3 +3386,125 @@ dash.calc('sim_month', {
   });
 })();
 </script>
+<script>
+(function () {
+  // ---------- 穩健存股 ----------
+  const E = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const n = (v) => (v === '' || v == null ? NaN : +v);
+  const sgn = (v, d = 1) => (!isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(d)}%`);
+  const ud = (v) => (v > 0 ? 'ty-up' : v < 0 ? 'ty-down' : '');
+  const dv = (v) => { const x = n(v); return !isFinite(x) ? '—' : x.toFixed(x >= 10 ? 2 : x >= 1 ? 2 : 3).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''); };
+  const st = { kind: '個股', scope: 'ok', ind: '', q: '', sort: 'yield3' };
+  const FIELDS = ['d1', 'd2', 'd3', 'avg_div', 'close', 'yield3', 'y_hi', 'ret3', 'px3', 'lots', 'paid8', 'ok', 'rank'];
+  let cacheSrc = null, cache = null;
+  const base = () => {
+    const r = dash.data('steady');
+    if (r.status !== 'ok') return r;
+    if (cacheSrc !== r.data) {
+      cacheSrc = r.data;
+      cache = r.data.map((d) => { const o = { ...d, id: String(d.id) }; FIELDS.forEach((k) => { o[k] = n(d[k]); }); return o; });
+    }
+    return { status: 'ok', data: cache };
+  };
+  const mine = () => {
+    const h = dash.data('holdings');
+    return new Set(h.status === 'ok' ? h.data.map((d) => String(d.stock || d.id || '')) : []);
+  };
+  const view = () => {
+    const r = base(); if (r.status !== 'ok') return r;
+    const q = st.q.trim().toLowerCase();
+    const k = st.sort;
+    const data = r.data.filter((d) => d.kind === st.kind && (st.scope === 'all' || d.ok === 1)
+      && (!st.ind || d.industry === st.ind) && (!q || d.id.toLowerCase().includes(q) || String(d.name).toLowerCase().includes(q)))
+      .sort((a, b) => (isFinite(b[k]) ? b[k] : -1e9) - (isFinite(a[k]) ? a[k] : -1e9));
+    return { status: 'ok', data };
+  };
+  const redraw = () => ['sd-asof', 'sd-lede', 'sd-inds', 'sd-top-title', 'sd-top10', 'sd-count', 'sd-body', 'sd-wins'].forEach((d) => dash.draw(d));
+
+  document.querySelectorAll('.ty-sd-kind').forEach((b) => b.addEventListener('click', () => {
+    st.kind = b.dataset.v; st.ind = '';
+    document.querySelectorAll('.ty-sd-kind').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    redraw();
+  }));
+  document.querySelectorAll('.ty-sd-scope').forEach((b) => b.addEventListener('click', () => {
+    st.scope = b.dataset.v;
+    document.querySelectorAll('.ty-sd-scope').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    redraw();
+  }));
+  document.querySelectorAll('#ty-sd-q').forEach((i) => i.addEventListener('input', () => { st.q = i.value; dash.draw('sd-count'); dash.draw('sd-body'); dash.draw('sd-top10'); dash.draw('sd-top-title'); }));
+  document.querySelectorAll('#ty-sd-ind').forEach((s) => s.addEventListener('change', () => { st.ind = s.value; dash.draw('sd-count'); dash.draw('sd-body'); dash.draw('sd-top10'); dash.draw('sd-top-title'); }));
+  document.querySelectorAll('.ty-sd-sort').forEach((b) => b.addEventListener('click', () => { st.sort = b.dataset.k; dash.draw('sd-body'); }));
+
+  dash.draw('sd-lede', (el) => {
+    const r = base();
+    if (r.status !== 'ok') { el.textContent = r.status === 'error' ? '資料載入失敗。' : ''; return; }
+    const ok = r.data.filter((d) => d.ok === 1);
+    const s = ok.filter((d) => d.kind === '個股'), e = ok.filter((d) => d.kind === 'ETF');
+    const top = (a) => a.slice().sort((x, y) => y.yield3 - x.yield3)[0];
+    const ts = top(s), te = top(e);
+    el.textContent = ` 個股通過 ${s.length} 檔、ETF ${e.length} 檔` + (ts ? `，個股第一名是 ${ts.name}（${ts.yield3.toFixed(2)}%）` : '') + '。';
+  });
+  dash.draw('sd-asof', (el) => { const r = base(); el.textContent = r.status === 'ok' && r.data[0] ? `${r.data[0].end}，共 ${r.data.length.toLocaleString()} 檔有配息紀錄` : '—'; });
+  dash.draw('sd-wins', (el) => {
+    const r = base(); if (r.status !== 'ok' || !r.data[0]) { el.textContent = '—'; return; }
+    const end = new Date(r.data[0].end + 'T00:00:00');
+    const f = (y) => { const d = new Date(end); d.setFullYear(d.getFullYear() - y); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+    el.textContent = `${f(3)}～${f(2)}、${f(2)}～${f(1)}、${f(1)}～${f(0)}`;
+  });
+  dash.draw('sd-inds', (el) => {
+    const r = base(); if (r.status !== 'ok') return;
+    const cnt = {};
+    r.data.filter((d) => d.kind === st.kind && (st.scope === 'all' || d.ok === 1)).forEach((d) => { const k = d.industry || '其他'; cnt[k] = (cnt[k] || 0) + 1; });
+    const keys = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+    if (st.ind && !cnt[st.ind]) st.ind = '';
+    const all = E('option', null, '全部產業'); all.value = '';
+    el.replaceChildren(all, ...keys.map((k) => { const o = E('option', null, `${k}（${cnt[k]}）`); o.value = k; return o; }));
+    el.value = st.ind;
+  });
+  dash.draw('sd-top-title', (el) => {
+    el.textContent = `前 10 名：${st.kind}${st.ind ? '・' + st.ind : ''}${st.scope === 'all' ? '（含未通過）' : ''}`;
+  });
+  dash.draw('sd-count', (el) => { const r = view(); el.textContent = r.status === 'ok' ? `${r.data.length} 檔` : '—'; });
+  dash.draw('sd-top10', (el) => {
+    const r = view();
+    if (r.status !== 'ok') { TY.msg(el, r.status === 'error' ? '資料載入失敗' : '載入中…'); return; }
+    const list = r.data.slice().sort((a, b) => b.yield3 - a.yield3).slice(0, 10);
+    if (!list.length) { TY.msg(el, '沒有符合的標的。'); return; }
+    const own = mine();
+    const max = Math.max(...list.map((d) => d.yield3 || 0), 1e-9);
+    el.replaceChildren(...list.map((d, i) => {
+      const li = E('li', 'ty-mv-row ty-sd-row');
+      const nm = E('span', 'nm', `${d.id} ${d.name}`);
+      nm.append(E('small', null, d.industry || ''));
+      if (own.has(d.id)) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+      if (d.ok !== 1) { nm.append(' '); nm.append(E('span', 'ty-chip warn', '未通過')); }
+      nm.append(E('span', 'dv', `股利 ${dv(d.d1)} / ${dv(d.d2)} / ${dv(d.d3)}・收盤 ${TY.fmtPx(d.close)}`));
+      const bar = E('span', 'bar'); const b = E('b'); b.style.width = `${(d.yield3 || 0) / max * 100}%`; bar.append(b);
+      li.title = `${d.id} ${d.name}｜三年平均股利 ${dv(d.avg_div)} 元｜殖利率 ${d.yield3.toFixed(2)}%｜三年含息報酬 ${sgn(d.ret3)}｜三年股價 ${sgn(d.px3)}｜日均量 ${TY.fmtInt(d.lots)} 張${d.reason ? '｜' + d.reason : ''}`;
+      li.append(E('span', 'rk', String(i + 1)), nm, bar, E('span', 'a', `${d.yield3.toFixed(2)}%`), E('span', 'b ' + ud(d.ret3), `含息 ${sgn(d.ret3, 0)}`));
+      return li;
+    }));
+  });
+  dash.draw('sd-body', (tb) => {
+    const r = view();
+    const td = (t, c) => E('td', c, t);
+    const empty = (t) => { const tr = E('tr'); const c = td(t, 'ty-empty'); c.colSpan = 12; tr.append(c); tb.replaceChildren(tr); };
+    if (r.status === 'error') return empty('資料載入失敗');
+    if (r.status !== 'ok') return empty('載入中…');
+    if (!r.data.length) return empty('沒有符合的標的。');
+    const own = mine();
+    tb.replaceChildren(...r.data.slice(0, 300).map((d) => {
+      const tr = E('tr'); tr.dataset.key = encodeURIComponent(d.id);
+      const nm = td(`${d.id} ${d.name}`); if (own.has(d.id)) { nm.append(' '); nm.append(E('span', 'ty-chip mine', '持有')); }
+      const stc = d.ok === 1 ? td('通過', 'ty-sd-ok') : td(d.reason || '未通過', 'ty-why');
+      tr.append(td(isFinite(d.rank) ? String(d.rank) : '—', 'num'), nm, td(d.industry || '—', 'ty-ind'),
+        td(`${dv(d.d1)} / ${dv(d.d2)} / ${dv(d.d3)}`, 'num'), td(dv(d.avg_div), 'num'), td(TY.fmtPx(d.close), 'num'),
+        td(`${d.yield3.toFixed(2)}%`, 'num'), td(sgn(d.ret3), 'num ' + ud(d.ret3)), td(sgn(d.px3), 'num ' + ud(d.px3)),
+        td(TY.fmtInt(d.lots), 'num'), td(`${d.paid8} / 8`, 'num'), stc);
+      return tr;
+    }));
+    if (r.data.length > 300) { const tr = E('tr'); const c = td(`只列前 300 檔，共 ${r.data.length} 檔；用搜尋或產業篩選找其他標的。`, 'ty-empty'); c.colSpan = 12; tr.append(c); tb.append(tr); }
+  });
+})();
+</script>
+
