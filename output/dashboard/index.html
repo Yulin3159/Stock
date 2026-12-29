@@ -1361,7 +1361,7 @@ dash.calc('pf_rows', {
       const lots = window.TYlots(h);
       const shares = lots ? lots.reduce((s, x) => s + x.shares, 0) : (+h.shares || 0);
       const cost = h.cost === '' || h.cost == null ? null : +h.cost;
-      const lots_text = lots ? lots.map((x) => `${x.date ? x.date.slice(5).replace('-', '/') : '更早'} ${x.shares} 股`).join('、') : '';
+      const lots_text = lots ? lots.map((x) => `${x.date ? x.date.slice(5).replace('-', '/') : '更早'} ${x.shares < 0 ? '賣出 ' + -x.shares : x.shares} 股`).join('、') : '';
       if (!f) return { stock: code, name: '查無資料', shares, cost, found: false, lots_text };
       const close = +f.close;
       const recv = +(year === '2027' ? f.recv_2027 : f.recv_2026) || 0;
