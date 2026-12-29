@@ -360,6 +360,14 @@
   .ty-yrs .bar b { opacity: .7; }
   .ty-yrs .bar b.p { opacity: .22; }
   .ty-yrs-t td small { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ty-tr-btn { font-size: var(--cds-font-size-caption); padding: 0 6px; margin-top: 2px; }
+  .ty-table tr.ty-tr-row { cursor: default; }
+  .ty-table tr.ty-tr-row > td { background: var(--color-bg); padding: 6px 10px 10px 24px; }
+  .ty-trades { border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .ty-trades th { color: var(--color-fg-muted); font-weight: 400; text-align: left; padding: 2px 16px 2px 0; position: static; background: none; border: 0; }
+  .ty-trades td { padding: 2px 16px 2px 0; border: 0; white-space: nowrap; }
+  .ty-trades .num { text-align: right; }
+  .ty-pnl-pct { display: block; font-size: var(--cds-font-size-caption); opacity: .85; }
 </style>
 
 <div class="ty">
@@ -466,6 +474,8 @@
               <th data-field="chg_1d" class="num">今日</th>
               <th data-field="value" class="num">市值</th>
               <th data-field="weight" class="num">占比</th>
+              <th data-field="cost" class="num">平均成本</th>
+              <th data-field="pnl" class="num">未實現損益</th>
               <th data-field="income" class="num"><span data-draw="yr">—</span> 入帳現金</th>
               <th data-field="recv_yield" class="num">入帳殖利率</th>
               <th data-field="recv_ps" class="num ty-x"><span data-draw="yr">—</span> 每股現金</th>
@@ -1267,7 +1277,7 @@ window.TY = (function () {
   };
   window.TYlots = lotsOf;
   const div = (v) => { const n = num(v); return isFinite(n) ? n.toFixed(n >= 10 ? 2 : 3).replace(/0$/, '') : '—'; };
-  return { div, st, num, pct, fmtInt, fmtPx, rows, catRows, list, selected, select, redraw, status, tip, msg, exCell };
+  return { trOpen: new Set(), div, st, num, pct, fmtInt, fmtPx, rows, catRows, list, selected, select, redraw, status, tip, msg, exCell };
 })();
 
 dash.calc('kpi', {
@@ -1379,14 +1389,19 @@ dash.calc('pf_rows', {
       const lots = window.TYlots(h);
       const shares = lots ? lots.reduce((s, x) => s + x.shares, 0) : (+h.shares || 0);
       const cost = h.cost === '' || h.cost == null ? null : +h.cost;
-      const lots_text = lots ? lots.map((x) => `${x.date ? x.date.slice(5).replace('-', '/') : '更早'} ${x.shares < 0 ? '賣出 ' + -x.shares : x.shares} 股`).join('、') : '';
-      if (!f) return { stock: code, name: '查無資料', shares, cost, found: false, lots_text };
+      // 交易紀錄：依日期排序並算出每筆之後的累計股數（沒有日期的是期初持股）
+      let raw = h.lots, run = 0;
+      if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { raw = null; } }
+      const trades = (Array.isArray(raw) ? raw : []).map((x) => ({ date: String(x.date || ''), shares: +x.shares || 0, note: String(x.note || '') }))
+        .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((x) => ({ ...x, total: (run += x.shares) }));
+      if (!f) return { stock: code, name: '查無資料', shares, cost, found: false, trades };
       const close = +f.close;
       const recv = +(year === '2027' ? f.recv_2027 : f.recv_2026) || 0;
       const mine = pf_cal.filter((r) => r.stock === code && r.pay_date.startsWith(year));
       return {
-        stock: code, name: f.name, kind: f.kind, shares, cost, found: true, lots_text, dca_only: !hold.has(code),
+        stock: code, name: f.name, kind: f.kind, shares, cost, found: true, trades, dca_only: !hold.has(code),
         close, value: Math.round(shares * close),
+        pnl: cost ? Math.round((close - cost) * shares) : null, pnl_pct: cost ? (close / cost - 1) * 100 : null,
         div_2025: +f.div_2025, yield_2025: f.yield_2025 === '' ? null : +f.yield_2025,
         recv_ps: recv, income: mine.reduce((s, r) => s + r.cash, 0),
         new_shares: mine.reduce((s, r) => s + r.new_shares, 0),
@@ -1934,7 +1949,7 @@ dash.calc('sim_month', {
     const an = dash.data('an_rows');
     const am = new Map(an.status === 'ok' && Array.isArray(an.data) ? an.data.map((x) => [x.stock, x]) : []);
     const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; return c; };
-    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 15; tr.append(c); tb.replaceChildren(tr); };
+    const empty = (text) => { const tr = document.createElement('tr'); const c = td(text, 'ty-empty'); c.colSpan = 17; tr.append(c); tb.replaceChildren(tr); };
     if (r.status === 'error') return empty('持股資料載入失敗');
     if (r.status !== 'ok' || !Array.isArray(r.data)) return empty(r.status === 'connect' || r.status === 'declined' ? '需要登入才能讀取你的持股' : '載入中…');
     if (!r.data.length) return empty('還沒有持股。展開下方「新增或修改持股」輸入代號和股數；也可以在「高殖利率排行」點選個股後按「加入我的持股」。');
@@ -1944,10 +1959,35 @@ dash.calc('sim_month', {
       const c = td(d.name);
       if (a && a.notes) { const f = document.createElement('span'); f.className = 'ty-flag'; f.textContent = '⚠'; f.title = a.notes; f.setAttribute('aria-label', '提醒：' + a.notes); c.append(f); }
       if (d.dca_only) { const sm = document.createElement('div'); sm.className = 'ty-est'; sm.style.fontSize = 'var(--cds-font-size-caption)'; sm.textContent = '目前未持有，僅定期定額'; c.append(sm); }
-      if (d.lots_text) { const sm = document.createElement('div'); sm.className = 'ty-est ty-money ty-x-note'; sm.style.fontSize = 'var(--cds-font-size-caption)'; sm.textContent = '分批：' + d.lots_text; c.append(sm); }
+      if (d.trades && d.trades.some((x) => x.date)) {
+        const open = TY.trOpen.has(d.stock);
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ty-btn ghost ty-tr-btn'; b.setAttribute('aria-expanded', String(open));
+        b.textContent = `${open ? '▾' : '▸'} 交易 ${d.trades.filter((x) => x.date).length} 筆`;
+        b.addEventListener('click', (ev) => { ev.stopPropagation(); if (open) TY.trOpen.delete(d.stock); else TY.trOpen.add(d.stock); dash.draw('pf-body'); });
+        const w = document.createElement('div'); w.append(b); c.append(w);
+      }
       return c;
     };
-    tb.replaceChildren(...r.data.map((d) => {
+    // 展開的交易紀錄：日期、動作、股數、之後累計
+    const tradeRow = (d) => {
+      const tr = document.createElement('tr'); tr.className = 'ty-tr-row';
+      const c = document.createElement('td'); c.colSpan = 17;
+      const t = document.createElement('table'); t.className = 'ty-trades';
+      const hd = document.createElement('tr');
+      ['日期', '動作', '股數', '之後持有', '備註'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i === 2 || i === 3) th.className = 'num'; hd.append(th); });
+      t.append(hd);
+      d.trades.forEach((x) => {
+        const row = document.createElement('tr');
+        const act = !x.date ? '期初' : x.shares < 0 ? '賣出' : /配股/.test(x.note) ? '配股' : '買進';
+        const note = x.note === '賣出' || x.note === '配股' ? '' : x.note;
+        row.append(td(x.date ? x.date.replace(/-/g, '/') : '—'), td(act, x.shares < 0 ? 'ty-down' : ''),
+          td(TY.fmtInt(Math.abs(x.shares)), 'num ty-money'), td(TY.fmtInt(x.total), 'num ty-money'), td(note, 'ty-est'));
+        t.append(row);
+      });
+      c.append(t); tr.append(c); return tr;
+    };
+    tb.replaceChildren(...r.data.flatMap((d) => {
       const tr = document.createElement('tr');
       tr.dataset.key = encodeURIComponent(d.stock);
       const a = am.get(d.stock);
@@ -1967,18 +2007,22 @@ dash.calc('sim_month', {
       del.append(b);
       if (!d.found) {
         tr.append(td(d.stock), td(d.name), td(TY.fmtInt(d.shares), 'num ty-money'));
-        const c = td('這個代號沒有在上市櫃資料中，可能已下市或是興櫃股票。', 'ty-est'); c.colSpan = 6; tr.append(c, del);
+        const c = td('這個代號沒有在上市櫃資料中，可能已下市或是興櫃股票。', 'ty-est'); c.colSpan = 8; tr.append(c, del);
         return tr;
       }
+      const pnl = td('', 'num ' + (d.pnl > 0 ? 'ty-up' : d.pnl < 0 ? 'ty-down' : ''));
+      if (d.pnl == null) pnl.textContent = '—';
+      else { const v = document.createElement('span'); v.className = 'ty-money'; v.textContent = `${d.pnl > 0 ? '+' : ''}${TY.fmtInt(d.pnl)}`; const sm = document.createElement('small'); sm.className = 'ty-pnl-pct'; sm.textContent = `${d.pnl_pct > 0 ? '+' : ''}${d.pnl_pct.toFixed(1)}%`; pnl.append(v, sm); }
       tr.append(
         td(d.stock), nameCell(d, a), td(TY.fmtInt(d.shares), 'num ty-money'), td(TY.fmtPx(d.close), 'num'),
         chg(a ? a.chg_1d : null), td(money(d.value), 'num ty-money'), td(a ? `${a.weight.toFixed(1)}%` : '—', 'num'),
+        td(d.cost == null ? '—' : TY.fmtPx(d.cost), 'num ty-money'), pnl,
         td(money(d.income), 'num ty-money'), td(TY.pct(d.recv_yield), 'num'),
         td(TY.div(d.recv_ps), 'num ty-x'), td(d.new_shares ? TY.fmtInt(d.new_shares) : '0', 'num ty-money ty-x'),
         td(TY.div(d.div_2025), 'num ty-x'), td(TY.pct(d.yield_2025), 'num ty-x'),
         td(d.cost_yield == null ? '—' : TY.pct(d.cost_yield), 'num ty-money ty-x'), del,
       );
-      return tr;
+      return TY.trOpen.has(d.stock) && d.trades.length ? [tr, tradeRow(d)] : [tr];
     }));
   });
 
