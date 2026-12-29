@@ -1392,7 +1392,7 @@ dash.calc('pf_rows', {
       // 交易紀錄：依日期排序並算出每筆之後的累計股數（沒有日期的是期初持股）
       let raw = h.lots, run = 0;
       if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { raw = null; } }
-      const trades = (Array.isArray(raw) ? raw : []).map((x) => ({ date: String(x.date || ''), shares: +x.shares || 0, note: String(x.note || '') }))
+      const trades = (Array.isArray(raw) ? raw : []).map((x) => ({ date: String(x.date || ''), shares: +x.shares || 0, note: String(x.note || ''), price: x.price == null || x.price === '' ? null : +x.price, amount: x.amount == null || x.amount === '' ? null : +x.amount }))
         .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).map((x) => ({ ...x, total: (run += x.shares) }));
       if (!f) return { stock: code, name: '查無資料', shares, cost, found: false, trades };
       const close = +f.close;
@@ -1975,17 +1975,21 @@ dash.calc('sim_month', {
       const c = document.createElement('td'); c.colSpan = 17;
       const t = document.createElement('table'); t.className = 'ty-trades';
       const hd = document.createElement('tr');
-      ['日期', '動作', '股數', '之後持有', '備註'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i === 2 || i === 3) th.className = 'num'; hd.append(th); });
+      ['日期', '動作', '股數', '成交價', '金額（含費用）', '之後持有', '備註'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i >= 2 && i <= 5) th.className = 'num'; hd.append(th); });
       t.append(hd);
       d.trades.forEach((x) => {
         const row = document.createElement('tr');
         const act = !x.date ? '期初' : x.shares < 0 ? '賣出' : /配股/.test(x.note) ? '配股' : '買進';
         const note = x.note === '賣出' || x.note === '配股' ? '' : x.note;
         row.append(td(x.date ? x.date.replace(/-/g, '/') : '—'), td(act, x.shares < 0 ? 'ty-down' : ''),
-          td(TY.fmtInt(Math.abs(x.shares)), 'num ty-money'), td(TY.fmtInt(x.total), 'num ty-money'), td(note, 'ty-est'));
+          td(TY.fmtInt(Math.abs(x.shares)), 'num ty-money'), td(x.price == null ? '—' : TY.fmtPx(x.price), 'num'),
+          td(x.amount == null ? '—' : (x.shares < 0 ? '收 ' : '付 ') + TY.fmtInt(x.amount), 'num ty-money'),
+          td(TY.fmtInt(x.total), 'num ty-money'), td(note, 'ty-est'));
         t.append(row);
       });
-      c.append(t); tr.append(c); return tr;
+      const hint = document.createElement('p'); hint.className = 'ty-hint'; hint.style.margin = '6px 0 0';
+      hint.textContent = '買進金額含手續費，賣出金額已扣手續費與交易稅。期初那一筆是當時的平均成本。';
+      c.append(t, hint); tr.append(c); return tr;
     };
     tb.replaceChildren(...r.data.flatMap((d) => {
       const tr = document.createElement('tr');
