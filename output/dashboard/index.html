@@ -443,7 +443,7 @@
           <tbody data-draw="pf-hist-body" data-source="received"></tbody>
         </table>
       </div>
-      <p class="ty-hint">2024、2025 年是對帳單上的實際入帳金額（006208 在對帳單上叫「富邦台灣采吉50」）。2026 年是依持股和配息資料計算，深色是已入帳、淺色是今年還沒入帳，還沒扣二代健保。成長率用前一年全部入帳計算。</p>
+      <p class="ty-hint">深色是對帳單上的實際入帳金額（已扣匯費，006208 在對帳單上叫「富邦台灣采吉50」）。還沒有對帳單的月份用持股和配息資料計算，以淺色顯示，還沒扣匯費與二代健保。成長率用前一年全部入帳計算。</p>
     </section>
 
     <section class="ty-card" id="holdings">
@@ -3535,14 +3535,18 @@ dash.calc('sim_month', {
     const r = dash.data('received'), c = dash.data('pf_cal');
     if (r.status === 'error') return { status: 'error' };
     if (r.status !== 'ok' || c.status !== 'ok') return { status: 'loading' };
-    const rows = [];
+    const rows = [], thru = {};
+    r.data.forEach((d) => { if (d.through) thru[String(d.year)] = String(d.through); });
     r.data.forEach((d) => {
       let it = d.items;
       if (typeof it === 'string') { try { it = JSON.parse(it); } catch (e) { it = []; } }
       (Array.isArray(it) ? it : []).forEach((x) => rows.push({ year: String(x.date || d.year).slice(0, 4), key: String(x.stock || x.name), name: x.stock ? `${x.stock} ${x.name}` : String(x.name), amount: +x.amount || 0, done: true }));
     });
-    c.data.filter((x) => x.pay_date.startsWith('2026') && x.cash > 0).forEach((x) => rows.push({ year: '2026', key: x.stock, name: `${x.stock} ${x.name}`, amount: x.cash, done: x.status === '已入帳' }));
-    return { status: 'ok', rows };
+    // 有對帳單的期間用實際入帳；之後的月份用持股計算值補上（淺色）
+    const t26 = thru['2026'];
+    c.data.filter((x) => x.pay_date.startsWith('2026') && x.cash > 0 && !(t26 && x.pay_date <= t26))
+      .forEach((x) => rows.push({ year: '2026', key: x.stock, name: `${x.stock} ${x.name}`, amount: x.cash, done: t26 ? false : x.status === '已入帳' }));
+    return { status: 'ok', rows, lite: t26 ? '計算 ' : '待入帳 ', t26 };
   };
   dash.draw('pf-hist', (el) => {
     const r = load();
@@ -3556,8 +3560,8 @@ dash.calc('sim_month', {
       const li = E('li', 'ty-mv-row');
       const prev = i ? tot[i - 1].all : 0;
       const g = prev ? (t.all / prev - 1) * 100 : null;
-      const nm = E('span', 'nm', t.y === '2026' ? '2026（計算）' : t.y);
-      if (t.y === '2026' && t.all > t.done) { const sm = E('small', null, '已入帳 '); sm.append(money(t.done)); nm.append(sm); }
+      const nm = E('span', 'nm', t.y === '2026' && !r.t26 ? '2026（計算）' : t.y);
+      if (t.y === '2026' && t.all > t.done) { const sm = E('small', null, r.t26 ? `1～${+r.t26.slice(5, 7)} 月對帳單 ` : '已入帳 '); sm.append(money(t.done)); nm.append(sm); }
       const bar = E('span', 'bar');
       const b1 = E('b'); b1.style.width = `${t.done / max * 100}%`;
       const b2 = E('b', 'p'); b2.style.width = `${(t.all - t.done) / max * 100}%`;
@@ -3587,7 +3591,7 @@ dash.calc('sim_month', {
       YEARS.forEach((y) => {
         const c = E('td', 'num');
         if (o.y[y]) c.append(money(o.y[y])); else c.textContent = '—';
-        if (y === '2026' && o.pend) { const sm = E('small', null, '待入帳 '); sm.append(money(o.pend)); c.append(sm); }
+        if (y === '2026' && o.pend) { const sm = E('small', null, r.lite); sm.append(money(o.pend)); c.append(sm); }
         tr.append(c);
       });
       return tr;
